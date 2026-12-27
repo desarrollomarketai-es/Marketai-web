@@ -235,29 +235,8 @@ app.post('/api/auth/register', authRateLimit, async (req: Request, res: Response
 
     const userId = (userRes as any).insertId;
 
-    // Create trial subscription & cryptographic license
-    const [plans] = await connection.query('SELECT id, product_id, trial_days FROM plans WHERE id = 1 AND is_active = TRUE LIMIT 1');
-    if ((plans as any[]).length > 0 && Number((plans as any[])[0].trial_days) > 0) {
-      const plan = (plans as any[])[0];
-      const planId = plan.id;
-      const productId = plan.product_id;
-      const startDate = new Date();
-      const endDate = new Date();
-      endDate.setDate(startDate.getDate() + Number(plan.trial_days));
-
-      const [subRes] = await connection.query(
-        'INSERT INTO subscriptions (user_id, plan_id, status, current_period_start, current_period_end, trial_end) VALUES (?, ?, "trialing", ?, ?, ?)',
-        [userId, planId, startDate, endDate, endDate]
-      );
-      const subId = (subRes as any).insertId;
-
-      // Cryptographically secure license key generation
-      const licenseKey = 'MKT-PRO-' + crypto.randomBytes(8).toString('hex').toUpperCase();
-      await connection.query(
-        'INSERT INTO licenses (user_id, product_id, subscription_id, license_key, status, max_devices, expires_at) VALUES (?, ?, ?, ?, "active", 1, ?)',
-        [userId, productId, subId, licenseKey, endDate]
-      );
-    }
+    // Registration creates an account only. Trials, subscriptions and licenses
+    // must be granted by an explicit, separately authorized commercial flow.
 
     await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "USER_REGISTER", ?)', [userId, JSON.stringify({ email_domain: normalizedEmail.split('@')[1] || '' })]);
 
@@ -650,7 +629,16 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req: AuthReq
     const [usersCount] = await pool.query('SELECT COUNT(*) as count FROM users');
     const [activeSubs] = await pool.query('SELECT COUNT(*) as count FROM subscriptions WHERE status IN ("active", "trialing") AND current_period_end > NOW()');
     const [totalRevenue] = await pool.query('SELECT SUM(amount) as total FROM orders WHERE status = "approved"');
-    const [activeLicenses] = await pool.query('SELECT COUNT(*) as count FROM licenses WHERE status = "active" AND expires_at > NOW()');
+    const [activeLicenses] = await pool.query(
+      `SELECT COUNT(*) AS count FROM licenses l
+       WHERE l.status = 'active' AND l.expires_at > NOW()
+         AND (l.subscription_id IS NULL OR EXISTS (
+           SELECT 1 FROM subscriptions s
+           WHERE s.id = l.subscription_id
+             AND s.status IN ('active', 'trialing')
+             AND s.current_period_end > NOW()
+         ))`
+    );
     const [newInquiries] = await pool.query('SELECT COUNT(*) as count FROM contact_inquiries WHERE status = "new"');
     const [recentOrders] = await pool.query('SELECT o.*, u.email FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.created_at DESC LIMIT 5');
 
