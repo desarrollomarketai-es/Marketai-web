@@ -595,6 +595,7 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req: AuthReq
     const [activeSubs] = await pool.query('SELECT COUNT(*) as count FROM subscriptions WHERE status = "active" OR status = "trialing"');
     const [totalRevenue] = await pool.query('SELECT SUM(amount) as total FROM orders WHERE status = "approved"');
     const [activeLicenses] = await pool.query('SELECT COUNT(*) as count FROM licenses WHERE status = "active"');
+    const [newInquiries] = await pool.query('SELECT COUNT(*) as count FROM contact_inquiries WHERE status = "new"');
     const [recentOrders] = await pool.query('SELECT o.*, u.email FROM orders o JOIN users u ON o.user_id = u.id ORDER BY o.created_at DESC LIMIT 5');
 
     res.json({
@@ -602,7 +603,8 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req: AuthReq
         totalUsers: (usersCount as any)[0].count || 0,
         activeSubscriptions: (activeSubs as any)[0].count || 0,
         totalRevenue: (totalRevenue as any)[0].total || 0,
-        activeLicenses: (activeLicenses as any)[0].count || 0
+        activeLicenses: (activeLicenses as any)[0].count || 0,
+        newInquiries: (newInquiries as any)[0].count || 0
       },
       recentOrders
     });
