@@ -32,6 +32,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const [savingTicket, setSavingTicket] = useState<number | null>(null);
   const [savingInquiry, setSavingInquiry] = useState<number | null>(null);
   const [savingLicense, setSavingLicense] = useState<number | null>(null);
+  const [savingUser, setSavingUser] = useState<number | null>(null);
   const [catalogSaving, setCatalogSaving] = useState(false);
   const [catalogMessage, setCatalogMessage] = useState('');
   const [catalogError, setCatalogError] = useState('');
@@ -167,6 +168,29 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   };
 
 
+
+  const updateUserAccount = async (userId: number, status: 'active' | 'suspended') => {
+    if (!token || savingUser !== null) return;
+    setSavingUser(userId); setError('');
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'No se pudo actualizar la cuenta');
+      setData((current: any) => ({
+        ...current,
+        users: current.users.map((item: any) => item.id === userId ? { ...item, account_status: status } : item)
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error al actualizar la cuenta');
+    } finally {
+      setSavingUser(null);
+    }
+  };
+
   const updateLicense = async (licenseId: number, status: 'active' | 'revoked') => {
     if (!token || savingLicense !== null) return;
     setSavingLicense(licenseId); setError('');
@@ -195,7 +219,16 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const empty = (label: string) => <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 px-5 py-10 text-center text-xs text-slate-500">{label}</div>;
   const tableShell = (headers: string[], rows: React.ReactNode[]) => <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0d1527]"><div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-xs"><thead className="bg-white/[0.035] text-[9px] font-bold uppercase tracking-[.14em] text-slate-500"><tr>{headers.map((header) => <th key={header} className="px-5 py-4">{header}</th>)}</tr></thead><tbody className="divide-y divide-white/[0.06]">{rows}</tbody></table></div></div>;
 
-  const clientsView = () => <div className="space-y-3"><p className="text-[11px] leading-5 text-slate-500">Listado de cuentas en modo lectura. Los cambios de roles o acceso requieren un flujo de seguridad y auditoría específico.</p>{list(data?.users).length ? tableShell(['Cliente','Correo','Rol','Verificación','Alta'], data.users.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-semibold text-white">{item.full_name}</td><td className="px-5 py-4">{item.email}</td><td className="px-5 py-4 uppercase text-slate-400">{item.role}</td><td className="px-5 py-4">{item.email_verified ? 'Verificado' : 'Pendiente'}</td><td className="px-5 py-4 text-slate-500">{dateLabel(item.created_at)}</td></tr>)) : empty('Todavía no hay clientes registrados.')}</div>;
+  const clientsView = () => <div className="space-y-3"><p className="text-[11px] leading-5 text-slate-500">Podés suspender o reactivar cuentas de clientes. Los roles administrativos y de soporte no se modifican desde este flujo.</p>{list(data?.users).length ? tableShell(['Cliente','Correo','Rol','Cuenta','Verificación','Alta','Acción'], data.users.map((item: any) => {
+    const isClient = item.role === 'client';
+    const isActive = item.account_status !== 'suspended';
+    return <tr key={item.id} className="text-slate-300">
+      <td className="px-5 py-4 font-semibold text-white">{item.full_name}</td><td className="px-5 py-4">{item.email}</td>
+      <td className="px-5 py-4 uppercase text-slate-400">{item.role}</td><td className="px-5 py-4">{item.account_status || 'active'}</td>
+      <td className="px-5 py-4">{item.email_verified ? 'Verificado' : 'Pendiente'}</td><td className="px-5 py-4 text-slate-500">{dateLabel(item.created_at)}</td>
+      <td className="px-5 py-4"><button type="button" disabled={!isClient || savingUser !== null} onClick={() => updateUserAccount(item.id, isActive ? 'suspended' : 'active')} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">{savingUser === item.id ? t('admin.actions.saving') : !isClient ? '—' : isActive ? 'Suspender' : t('admin.actions.reactivate')}</button></td>
+    </tr>;
+  })) : empty('Todavía no hay clientes registrados.')}</div>;
   const catalogView = () => <div className="space-y-6">
     {catalogError && <div role="alert" className="rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-xs text-rose-200">{catalogError}</div>}
     {catalogMessage && <div role="status" className="rounded-xl border border-teal-400/20 bg-teal-400/10 px-4 py-3 text-xs text-teal-200">{catalogMessage}</div>}
