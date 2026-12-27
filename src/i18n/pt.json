@@ -137,5 +137,31 @@
     "privacy": "Política de Privacidade",
     "cookies": "Política de Cookies",
     "subscriptionsPolicy": "Condições de Assinatura"
+  },
+  "solutionPage": {
+    "eyebrowProblem": "O DESAFIO",
+    "problemTitle": "A tecnologia precisa resolver",
+    "problemAccent": "algo concreto.",
+    "includes": "O QUE ESTÁ INCLUÍDO",
+    "includesTitle": "Uma solução pensada",
+    "includesAccent": "para sua realidade.",
+    "value": "VALOR PARA SEU NEGÓCIO",
+    "valueTitle": "Mais clareza.",
+    "valueAccent": "Melhores ferramentas.",
+    "process": "COMO TRABALHAMOS",
+    "processTitle": "Da ideia a uma solução",
+    "processAccent": "que você pode usar.",
+    "faq": "PERGUNTAS FREQUENTES",
+    "faqTitle": "Antes de começar,",
+    "faqAccent": "vamos esclarecer suas dúvidas.",
+    "next": "O PRÓXIMO PASSO",
+    "nextTitle": "Conte o que você precisa.",
+    "nextAccent": "Vamos pensar juntos.",
+    "nextText": "Receba orientação para definir o escopo e a solução adequados ao seu projeto.",
+    "consult": "Consultar esta solução",
+    "explore": "Explorar MarketAI",
+    "products": "Ver Conductores Pro",
+    "brandLine": "PLATAFORMAS DE E-COMMERCE",
+    "caption": "MARKETAI / SOLUÇÕES DIGITAIS"
   }
 }
