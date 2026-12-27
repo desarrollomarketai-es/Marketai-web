@@ -35,7 +35,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const [catalogMessage, setCatalogMessage] = useState('');
   const [catalogError, setCatalogError] = useState('');
   const [productForm, setProductForm] = useState({ name: '', slug: '', tagline: '', description: '' });
-  const [planForm, setPlanForm] = useState({ product_id: '', name: '', description: '', price: '3500', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' });
+  const [planForm, setPlanForm] = useState({ product_id: '', name: '', description: '', price: '', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' });
 
   const loadData = useCallback(async () => {
     if (!token || !isAdmin) return;
