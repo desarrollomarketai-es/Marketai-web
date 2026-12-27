@@ -129,12 +129,15 @@ function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) 
       // A role change or deleted account therefore takes effect immediately,
       // rather than remaining trusted until the JWT expires.
       const [rows] = await getDbPool().query(
-        'SELECT id, email, role, full_name FROM users WHERE id = ? LIMIT 1',
+        'SELECT id, email, role, full_name, account_status FROM users WHERE id = ? LIMIT 1',
         [userId]
       );
       const currentUser = (rows as any[])[0];
       if (!currentUser) {
         return res.status(401).json({ error: 'La cuenta ya no está disponible. Iniciá sesión nuevamente.' });
+      }
+      if (currentUser.account_status === 'suspended') {
+        return res.status(403).json({ error: 'La cuenta está suspendida. Contactá al equipo de MarketAI.' });
       }
       req.user = currentUser as AuthRequest['user'];
       // Authenticated responses may contain account, billing or license data.
@@ -286,6 +289,9 @@ app.post('/api/auth/login', authRateLimit, async (req: Request, res: Response) =
     const validPassword = await bcrypt.compare(password, user.password_hash || '');
     if (!validPassword) {
       return res.status(401).json({ error: 'Credenciales inválidas' });
+    }
+    if (user.account_status === 'suspended') {
+      return res.status(403).json({ error: 'La cuenta está suspendida. Contactá al equipo de MarketAI.' });
     }
 
     const tokenData = { id: user.id, email: user.email, role: user.role, full_name: user.full_name };
@@ -676,7 +682,7 @@ app.get('/api/admin/operations', authenticateToken, requireAdmin, async (_req: A
   try {
     const pool = getDbPool();
     const [users, products, plans, subscriptions, orders, licenses, tickets, inquiries] = await Promise.all([
-      pool.query('SELECT id, email, full_name, role, email_verified, created_at FROM users ORDER BY created_at DESC LIMIT 200'),
+      pool.query('SELECT id, email, full_name, role, account_status, email_verified, created_at FROM users ORDER BY created_at DESC LIMIT 200'),
       pool.query('SELECT * FROM products ORDER BY created_at DESC LIMIT 200'),
       pool.query('SELECT pl.*, p.name AS product_name FROM plans pl JOIN products p ON p.id = pl.product_id ORDER BY pl.created_at DESC LIMIT 200'),
       pool.query('SELECT s.*, u.email, u.full_name, pl.name AS plan_name FROM subscriptions s JOIN users u ON u.id = s.user_id JOIN plans pl ON pl.id = s.plan_id ORDER BY s.created_at DESC LIMIT 200'),
@@ -891,6 +897,50 @@ app.patch('/api/admin/inquiries/:inquiryId', authenticateToken, requireAdmin, as
   }
 });
 
+
+
+app.patch('/api/admin/users/:userId/status', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const userId = Number(req.params.userId);
+  const status = req.body?.status;
+  if (!Number.isSafeInteger(userId) || userId <= 0 || !['active', 'suspended'].includes(status)) {
+    return res.status(400).json({ error: 'Identificador o estado de cuenta inválido.' });
+  }
+  if (userId === req.user?.id) {
+    return res.status(400).json({ error: 'No podés cambiar el estado de tu propia cuenta administrativa.' });
+  }
+
+  let connection: mysql.PoolConnection | undefined;
+  try {
+    connection = await getDbPool().getConnection();
+    await connection.beginTransaction();
+    const [rows] = await connection.query(
+      'SELECT id, role, account_status FROM users WHERE id = ? FOR UPDATE',
+      [userId]
+    );
+    const target = (rows as any[])[0];
+    if (!target) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'Cuenta no encontrada.' });
+    }
+    if (target.role !== 'client') {
+      await connection.rollback();
+      return res.status(403).json({ error: 'Por seguridad, este flujo solo permite suspender o reactivar cuentas de clientes.' });
+    }
+    await connection.query('UPDATE users SET account_status = ? WHERE id = ?', [status, userId]);
+    await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_USER_ACCOUNT_STATUS", ?)', [
+      req.user?.id,
+      JSON.stringify({ target_user_id: userId, previous_status: target.account_status, status })
+    ]);
+    await connection.commit();
+    res.json({ message: 'Estado de la cuenta actualizado.', userId, status });
+  } catch (error) {
+    if (connection) await connection.rollback();
+    console.error('Admin account status update failed:', error);
+    res.status(500).json({ error: 'No se pudo actualizar el estado de la cuenta.' });
+  } finally {
+    connection?.release();
+  }
+});
 
 app.patch('/api/admin/licenses/:licenseId', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
   const licenseId = Number(req.params.licenseId);
