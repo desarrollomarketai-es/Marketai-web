@@ -16,19 +16,8 @@ VALUES (
     TRUE
 ) ON DUPLICATE KEY UPDATE name=VALUES(name);
 
--- 2. Subscription Plan for Conductores Pro
-INSERT INTO plans (id, product_id, name, description, price, currency, billing_interval, trial_days, is_active)
-VALUES (
-    1,
-    1,
-    'Plan Mensual Pro',
-    'Acceso completo a todas las funciones profesionales de Conductores Pro con 7 días de prueba gratis.',
-    3500.00,
-    'ARS',
-    'monthly',
-    7,
-    TRUE
-) ON DUPLICATE KEY UPDATE price=VALUES(price);
+-- Subscription plans are intentionally not seeded with placeholder prices.
+-- Create a plan from the admin catalog only after its commercial price and terms are approved.
 
 -- Product releases are intentionally not seeded. Publish a verified APK and checksum
 -- before inserting a downloadable release record.
