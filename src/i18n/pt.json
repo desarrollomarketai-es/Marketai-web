@@ -25,7 +25,7 @@
     "title": "Nossos Produtos e Soluções",
     "subtitle": "Ferramentas projetadas com rigor técnico, segurança e desempenho superior.",
     "learnMore": "Ver Ficha Técnica",
-    "trialBadge": "7 dias de teste grátis"
+    "trialBadge": "Consulte as condições comerciais"
   },
   "conductores": {
     "title": "Conductores Pro",
@@ -55,7 +55,7 @@
     "registerTitle": "Criar Conta na MarketAI",
     "registerSubtitle": "Crie sua conta MarketAI para acessar os produtos, serviços, licenças e solicitações associados à sua conta.",
     "fullNameLabel": "Nome Completo",
-    "registerBtn": "Cadastrar Grátis",
+    "registerBtn": "Criar conta",
     "hasAccount": "Já tem uma conta?",
     "loginHere": "Faça login"
   },
@@ -67,7 +67,7 @@
     "orders": "Histórico de Pedidos",
     "downloads": "Downloads de Software",
     "support": "Central de Suporte",
-    "downloadApk": "Baixar APK",
+    "downloadApk": "Baixar versão",
     "key": "Chave de Licença",
     "devices": "Dispositivos Ativos",
     "expires": "Expira em",
@@ -84,7 +84,52 @@
     "tabUsers": "Usuários",
     "tabProducts": "Produtos",
     "tabLicenses": "Licenças",
-    "tabOrders": "Vendas e Pagamentos"
+    "tabOrders": "Vendas e Pagamentos",
+    "tabs": {
+      "overview": "Resumo",
+      "clients": "Clientes",
+      "catalog": "Catálogo",
+      "subscriptions": "Assinaturas",
+      "payments": "Pedidos",
+      "licenses": "Licenças",
+      "support": "Suporte",
+      "inquiries": "Consultas comerciais"
+    },
+    "metrics": {
+      "users": "Usuários registrados",
+      "subscriptions": "Assinaturas vigentes",
+      "revenue": "Receita aprovada",
+      "licenses": "Licenças ativas",
+      "inquiries": "Novas consultas"
+    },
+    "actions": {
+      "refresh": "Atualizar dados",
+      "createProduct": "Criar produto",
+      "createPlan": "Criar plano",
+      "revoke": "Revogar",
+      "reactivate": "Reativar",
+      "save": "Salvar",
+      "saving": "Salvando…"
+    },
+    "labels": {
+      "email": "E-mail",
+      "role": "Função",
+      "verification": "Verificação",
+      "registered": "Cadastro",
+      "product": "Produto",
+      "slug": "Identificador",
+      "status": "Status",
+      "description": "Descrição",
+      "plan": "Plano",
+      "amount": "Valor",
+      "period": "Período",
+      "trial": "Teste",
+      "expires": "Vencimento",
+      "action": "Ação",
+      "customer": "Cliente",
+      "license": "Chave de licença",
+      "devices": "Dispositivos"
+    }
   },
   "footer": {
     "rights": "Todos os direitos reservados.",
