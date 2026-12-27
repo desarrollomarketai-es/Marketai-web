@@ -17,7 +17,7 @@ MarketAI is the external commercial platform for MarketAI products and services:
 4. Install dependencies with `npm install`.
 5. Start the app with `npm run dev`.
 
-For an existing MariaDB database, apply new scripts from `db/migrations/` once, in filename order. The current migrations are: `001_contact_inquiries.sql` creates the public commercial inquiry inbox table; `002_disable_implicit_plan_trials.sql` changes the default trial period for newly created plans to zero days. Existing plan trial values are preserved. Fresh databases receive the inquiry table and zero-day default through `db/schema.sql`.
+For an existing MariaDB database, apply new scripts from `db/migrations/` once, in filename order. The current migrations are: `001_contact_inquiries.sql` creates the public commercial inquiry inbox table; `002_disable_implicit_plan_trials.sql` changes the default trial period for newly created plans to zero days (existing values are preserved); `003_restrict_license_subscription_delete.sql` prevents deleting a subscription while a license still references it, so the foreign-key action cannot silently convert a subscription-bound license into a standalone one. Fresh databases receive the inquiry table and zero-day default through `db/schema.sql`.
 
 Useful checks:
 
