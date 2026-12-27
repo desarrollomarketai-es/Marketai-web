@@ -53,7 +53,45 @@ try {
     throw new Error('License subscription foreign key must use ON DELETE RESTRICT');
   }
 
-  console.log('MariaDB schema and migrations verified: 11 required tables, zero-day trial default, RESTRICT license FK, migrations safely repeatable.');
+  // Prove the FK blocks deleting a subscription that still owns a license.
+  await connection.beginTransaction();
+  try {
+    const [userResult] = await connection.query(
+      "INSERT INTO users (email, full_name, role) VALUES ('schema-check@example.invalid', 'Schema Check', 'client')"
+    );
+    const userId = (userResult as any).insertId;
+    const [productResult] = await connection.query(
+      "INSERT INTO products (name, slug) VALUES ('Schema Check Product', 'schema-check-product')"
+    );
+    const productId = (productResult as any).insertId;
+    const [planResult] = await connection.query(
+      "INSERT INTO plans (product_id, name, price) VALUES (?, 'Schema Check Plan', 0)",
+      [productId]
+    );
+    const planId = (planResult as any).insertId;
+    const [subscriptionResult] = await connection.query(
+      "INSERT INTO subscriptions (user_id, plan_id, status, current_period_start, current_period_end) VALUES (?, ?, 'active', NOW(), DATE_ADD(NOW(), INTERVAL 30 DAY))",
+      [userId, planId]
+    );
+    const subscriptionId = (subscriptionResult as any).insertId;
+    await connection.query(
+      "INSERT INTO licenses (user_id, product_id, subscription_id, license_key, expires_at) VALUES (?, ?, ?, 'MKT-SCHEMA-CHECK-0001', DATE_ADD(NOW(), INTERVAL 30 DAY))",
+      [userId, productId, subscriptionId]
+    );
+
+    let deletionBlocked = false;
+    try {
+      await connection.query('DELETE FROM subscriptions WHERE id = ?', [subscriptionId]);
+    } catch (error) {
+      if ((error as any)?.code === 'ER_ROW_IS_REFERENCED_2') deletionBlocked = true;
+      else throw error;
+    }
+    if (!deletionBlocked) throw new Error('MariaDB allowed deletion of a subscription that still owns a license');
+  } finally {
+    await connection.rollback();
+  }
+
+  console.log('MariaDB schema and migrations verified: required tables, zero-day trial default, RESTRICT license FK, deletion guard and repeatable migrations.');
 } finally {
   await connection.end();
 }
