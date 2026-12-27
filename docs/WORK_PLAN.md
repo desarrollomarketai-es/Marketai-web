@@ -1,0 +1,97 @@
+# MarketAI — Plan de trabajo y control de calidad
+
+Rama de trabajo: `marketai/redesign-and-functional-audit`  
+Rama protegida de referencia: `main`
+
+## Objetivo
+
+Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional: identidad visual futurista y consistente, experiencia responsive, módulos conectados a operaciones reales, backend seguro y base MariaDB lista para desplegar. Mercado Pago se habilitará recién después del despliegue, con credenciales oficiales y validación real del proveedor.
+
+## Etapa 1 — Inventario y línea base
+
+- [x] Inventario recursivo del repositorio.
+- [x] Crear rama de trabajo independiente.
+- [x] Identificar stack, pantallas, esquema de datos y rutas API.
+- [x] Ejecutar build y verificación TypeScript en GitHub Actions con Node.js 24.
+- [ ] Completar matriz pantalla → acción → endpoint → tabla.
+
+## Etapa 2 — Identidad visual y experiencia
+
+- [x] Definir experiencia visual oscura, premium y tecnológica.
+- [x] Rediseñar Home con composición visual de IA, profundidad, iluminación, tarjetas y secciones comerciales.
+- [x] Rediseñar navegación y footer.
+- [x] Establecer tema oscuro como predeterminado.
+- [x] Rediseñar página comercial de Conductores Pro.
+- [x] Rediseñar panel administrativo con datos operativos reales y estados de tickets.
+- [x] Rediseñar acceso, registro y soporte con el sistema visual MarketAI.
+- [x] Aplicar el sistema oscuro premium al portal cliente.
+- [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
+- [ ] Revisar responsive, accesibilidad, estados de carga, error y vacío.
+
+## Etapa 3 — Funcionalidad y datos
+
+- [x] Normalizar correo y validar longitudes de registro/login.
+- [x] Restringir rutas administrativas al rol admin.
+- [x] Incorporar lectura operativa de clientes, productos, planes, suscripciones, órdenes, licencias y tickets.
+- [x] Incorporar actualización del estado de tickets con auditoría.
+- [x] Eliminar métricas, estados, campañas, creatividades y enlaces ficticios del portal cliente.
+- [x] Mostrar historial real de órdenes y suscripciones en el Portal Cliente.
+- [x] Incorporar alta y activación/desactivación de productos y planes desde administración, con auditoría.
+- [ ] Completar edición integral y operaciones de clientes, órdenes y licencias.
+- [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
+- [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, validación de ruta y protección contra symlinks.
+- [ ] Probar descarga con MariaDB y archivo real en entorno de integración.
+- [ ] Revisar consistencia transaccional y manejo de errores.
+
+## Etapa 4 — Seguridad y preparación de producción
+
+- [x] Desactivar la preferencia de pago simulada y el webhook que podía aprobar órdenes sin consultar al proveedor.
+- [x] Endurecer CORS y exigir configuración de producción.
+- [x] Reemplazar credenciales MariaDB fijas en Docker por variables de entorno.
+- [x] Agregar cabeceras HTTP básicas y límite de JSON a 1 MB.
+- [x] Agregar `.gitignore` para secretos y archivos locales.
+- [x] Agregar rate limiting básico a registro, login, validación de licencias y soporte.
+- [x] Validar formato de email y longitudes de datos principales.
+- [ ] Revisar rate limiting distribuido y cabeceras de seguridad adicionales.
+- [ ] Revisar permisos de soporte/finanzas/admin con mínimo privilegio.
+- [ ] Revisar logs y datos personales.
+- [ ] Preparar variables de entorno y despliegue MariaDB.
+
+## Etapa 5 — Pruebas y cierre de hoy
+
+- [x] TypeScript sin errores: GitHub Actions, Node.js 24, ejecución 27/12/2026.
+- [x] Build de producción: GitHub Actions, Node.js 24, ejecución 27/12/2026.
+- [ ] Pruebas automatizadas reales (el script existente contiene simulaciones y debe sustituirse).
+- [ ] Pruebas de circuitos de registro, login, portal, soporte, administración y licencias.
+- [ ] Auditoría final de enlaces, botones y navegación.
+- [ ] Publicar resumen de hallazgos resueltos y pendientes.
+
+## Etapa 6 — Despliegue y Mercado Pago (mañana)
+
+- [ ] Contratar y preparar VPS.
+- [ ] Instalar runtime, reverse proxy, HTTPS y MariaDB.
+- [ ] Desplegar MarketAI con secretos de producción.
+- [ ] Verificar health checks, logs, backups y restauración.
+- [ ] Configurar Mercado Pago Sandbox con credenciales oficiales.
+- [ ] Crear preferencias reales, verificar firma del webhook y consultar estado del pago a la API oficial.
+- [ ] Probar idempotencia, pagos rechazados, reembolsos y renovación/cancelación antes de habilitar producción.
+
+## Hallazgos iniciales confirmados
+
+1. El endpoint anterior de creación de pagos fabricaba un identificador de preferencia y una URL, no una preferencia emitida por Mercado Pago.
+2. El webhook anterior podía marcar una orden arbitraria como aprobada sin validar firma ni consultar el pago al proveedor.
+3. La página de Conductores Pro llamaba a ese flujo de pago simulado. Se retiró esa llamada y se informa que la contratación se habilitará tras el despliegue.
+4. El panel cliente contenía métricas y creatividades de demostración; se retiraron y ahora muestra estados honestos sin conexión o sin datos.
+5. El panel administrativo ahora consulta datos reales, permite gestionar altas y activación/desactivación de productos y planes, y actualizar tickets con auditoría. La edición completa y gestión de clientes, órdenes y licencias siguen pendientes.
+6. El seed apuntaba a un APK no presente en el repositorio y a una versión no verificada; se eliminó la publicación automática. Se añadió descarga privada condicionada a licencia activa, pero no se puede probar hasta publicar un APK verificado.
+7. El proyecto dispone de un script de auditoría que simula comprobaciones; no constituye por sí solo pruebas de integración ni valida las rutas reales.
+8. La configuración anterior incluía credenciales MariaDB fijas en Docker, metadatos genéricos y un README de plantilla; se corrigieron.
+
+## Reglas de trabajo
+
+- No modificar `main` durante la implementación.
+- No considerar una pantalla terminada por su apariencia: sus acciones deben estar conectadas y probadas.
+- No presentar datos de ejemplo como datos reales.
+- No aprobar ni simular pagos.
+- No afirmar que una prueba pasó si no se ejecutó y verificó.
+- Mantener una única rama de trabajo y preparar una entrega consolidada.

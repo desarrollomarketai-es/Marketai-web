@@ -12,7 +12,8 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    return (localStorage.getItem('marketai_theme') as Theme) || 'system';
+    const saved = localStorage.getItem('marketai_theme');
+    return saved === 'light' ? 'light' : 'dark';
   });
 
   const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('dark');

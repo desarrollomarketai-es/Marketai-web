@@ -10,8 +10,8 @@ VALUES (
     'Conductores Pro', 
     'conductores-pro', 
     'La aplicación definitiva para conductores de plataformas de transporte', 
-    'Conductores Pro optimiza tus rutas, calcula ganancias netas en tiempo real, alerta sobre zonas de alta demanda y protege tu cuenta con herramientas avanzadas de telemetría y seguridad para Uber, Cabify y Didi.',
-    '["Optimización de rutas con IA", "Cálculo de ganancias netas y comisiones", "Alertas de zonas de alta demanda", "Control automático de velocidad y descanso", "Soporte prioritario 24/7"]',
+    'Conductores Pro ayuda a conductores de plataformas a revisar ofertas, gestionar viajes y registrar su actividad desde una experiencia Android unificada.',
+    '["Detección y visualización de ofertas", "Información de origen y destino", "Gestión manual de aceptación y rechazo", "Seguimiento y finalización de viajes", "Registro de importes cobrados"]',
     '{"os": "Android 8.0 o superior", "storage": "45 MB", "permissions": "Ubicación en segundo plano, Accesibilidad"}',
     TRUE
 ) ON DUPLICATE KEY UPDATE name=VALUES(name);
@@ -30,14 +30,5 @@ VALUES (
     TRUE
 ) ON DUPLICATE KEY UPDATE price=VALUES(price);
 
--- 3. Initial Product Release
-INSERT INTO product_releases (id, product_id, version_number, changelog, file_path, file_size, is_latest)
-VALUES (
-    1,
-    1,
-    'v2.4.0',
-    'Lanzamiento oficial versión 2.4.0. Mejoras de estabilidad en GPS y optimización de batería.',
-    '/downloads/conductores-pro-v2.4.0.apk',
-    18450000,
-    TRUE
-) ON DUPLICATE KEY UPDATE version_number=VALUES(version_number);
+-- Product releases are intentionally not seeded. Publish a verified APK and checksum
+-- before inserting a downloadable release record.

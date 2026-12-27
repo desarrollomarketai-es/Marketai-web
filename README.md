@@ -1,20 +1,52 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# MarketAI
 
-# Run and deploy your AI Studio app
+MarketAI is the external commercial platform for MarketAI products and services: public website, product catalog, customer accounts, client portal, licensing, support and commercial operations.
 
-This contains everything you need to run your app locally.
+## Stack
 
-View your app in AI Studio: https://ai.studio/apps/f25d61dc-0c7e-4b86-9e24-9d1f666a1a22
+- React 19, Vite 8, TypeScript 7 and Tailwind CSS 4
+- Node.js 22.18+ with Express
+- MariaDB 10.11+ / InnoDB / utf8mb4
+- JWT authentication and bcrypt password hashing
 
-## Run Locally
+## Local development
 
-**Prerequisites:**  Node.js
+1. Copy `.env.example` to `.env`.
+2. Set unique local database passwords and a long random `JWT_SECRET`.
+3. Start MariaDB with `docker compose up -d`.
+4. Install dependencies with `npm install`.
+5. Start the app with `npm run dev`.
 
+Useful checks:
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+- `npm run lint` — TypeScript verification.
+- `npm run build` — production frontend build.
+- `npm run test:audit` — legacy audit script (currently contains simulations and is not a substitute for integration tests).
+
+## Production
+
+- Use Node.js 22.18 or newer.
+- Set `NODE_ENV=production`.
+- Configure every required variable from `.env.example`; production startup intentionally fails when required secrets or database settings are missing.
+- Keep MariaDB bound to localhost/private networking; do not expose port 3306 publicly.
+- Put the Express server behind HTTPS with a reverse proxy.
+- Configure exact public origins in `ALLOWED_ORIGINS`.
+
+## Private software downloads
+
+- Store APKs and other release files outside `public/` and `dist/`, for example `/var/lib/marketai/downloads`.
+- Set `DOWNLOADS_DIR` to that private directory. `product_releases.file_path` must contain a relative path inside it (for example `conductores-pro/1.8.0.apk`), never a public URL or absolute path.
+- The client portal streams downloads through an authenticated endpoint that checks an active, unexpired product license. Do not expose this directory through the reverse proxy or static file server.
+- The repository intentionally contains no APK. Publish only a verified release after checking its checksum and device compatibility.
+
+## Payment status
+
+Mercado Pago preference creation and webhook processing are intentionally disabled. The previous implementation generated a fake checkout URL and could mark an order approved without provider verification. Do not enable payments until official credentials, signature verification, provider API status checks, idempotency and end-to-end tests are implemented after VPS deployment.
+
+## Architecture boundary
+
+MarketAI handles external commercial activity and customer-facing operations. NEXORA is a separate internal operating platform; they must not share production databases or credentials.
+
+## Current development branch
+
+`marketai/redesign-and-functional-audit` — redesign, functional audit and production preparation. The `main` branch remains untouched until review and verification.

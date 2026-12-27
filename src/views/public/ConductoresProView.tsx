@@ -1,270 +1,58 @@
-import React, { useState } from 'react';
-import { useLanguage } from '../../context/LanguageContext';
+import React from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { CheckCircle2, Download, ShieldCheck, Zap, ArrowRight, Smartphone, Clock, Award, AlertCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Clock3, MapPinned, ShieldCheck, Smartphone, Sparkles, Wallet, Zap } from 'lucide-react';
 
-interface ConductoresProViewProps {
-  setCurrentView: (view: string) => void;
-}
+interface ConductoresProViewProps { setCurrentView: (view: string) => void; }
 
 export function ConductoresProView({ setCurrentView }: ConductoresProViewProps) {
-  const { t } = useLanguage();
-  const { isAuthenticated, token } = useAuth();
-  const [loadingCheckout, setLoadingCheckout] = useState(false);
-  const [checkoutError, setCheckoutError] = useState('');
+  const { isAuthenticated } = useAuth();
+  const startRequest = () => setCurrentView(isAuthenticated ? 'support' : 'register');
 
-  const handleSubscribe = async () => {
-    if (!isAuthenticated) {
-      setCurrentView('login');
-      return;
-    }
-
-    setLoadingCheckout(true);
-    setCheckoutError('');
-
-    try {
-      const res = await fetch('/api/payments/create-preference', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
-        body: JSON.stringify({ plan_id: 1 })
-      });
-
-      const data = await res.json();
-      if (res.ok && data.init_point) {
-        // Redirect to Mercado Pago Sandbox checkout
-        window.location.href = data.init_point;
-      } else {
-        setCheckoutError(data.error || 'Error al iniciar la pasarela de pagos');
-      }
-    } catch (err) {
-      setCheckoutError('Error de conexión con el servidor de pagos');
-    } finally {
-      setLoadingCheckout(false);
-    }
-  };
-
-  return (
-    <div className="space-y-20 pb-20">
-      
-      {/* Product Hero */}
-      <section className="relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28 bg-gradient-to-b from-blue-50/60 via-transparent to-transparent dark:from-blue-950/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            
-            <div className="space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
-                <Zap className="w-3.5 h-3.5" />
-                7 días de prueba gratis sin compromiso
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-                {t('conductores.title')}
-              </h1>
-
-              <p className="text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-                {t('conductores.description')}
-              </p>
-
-              <div className="flex flex-wrap gap-4 pt-2">
-                <button
-                  onClick={handleSubscribe}
-                  disabled={loadingCheckout}
-                  className="px-8 py-4 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-all shadow-xl shadow-blue-600/25 flex items-center gap-2"
-                >
-                  {loadingCheckout ? 'Procesando...' : t('conductores.subscribeBtn')}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <a
-                  href="#download-section"
-                  className="px-8 py-4 text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-slate-50 transition-all flex items-center gap-2"
-                >
-                  <Download className="w-4 h-4" />
-                  {t('client.downloadApk')}
-                </a>
-              </div>
-
-              {checkoutError && (
-                <div className="p-3 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-lg text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  {checkoutError}
-                </div>
-              )}
-            </div>
-
-            {/* Product Mockup / Badge Box */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-xl space-y-6">
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xl">
-                    CP
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-slate-900 dark:text-white">Conductores Pro v2.4</h3>
-                    <p className="text-xs text-slate-500">Android 8.0+</p>
-                  </div>
-                </div>
-                <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400">
-                  Activo
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                  <span className="text-slate-500">Optimización de Rutas IA</span>
-                  <span className="font-semibold text-emerald-600">Activado</span>
-                </div>
-                <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                  <span className="text-slate-500">Cálculo de Ganancias Netas</span>
-                  <span className="font-semibold text-emerald-600">En tiempo real</span>
-                </div>
-                <div className="flex items-center justify-between text-xs p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-                  <span className="text-slate-500">Alertas de Alta Demanda</span>
-                  <span className="font-semibold text-emerald-600">Sincronizado</span>
-                </div>
-              </div>
-
-              <div className="pt-2 text-center text-xs text-slate-500">
-                Licenciamiento centralizado automatizado por MarketAI
-              </div>
-            </div>
-
-          </div>
+  return <div className="min-h-screen overflow-hidden bg-[#070b16] text-white">
+    <section className="relative border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_76%_42%,rgba(49,92,245,.22),transparent_38%),radial-gradient(ellipse_at_15%_85%,rgba(24,182,164,.10),transparent_34%)] py-20 lg:py-28">
+      <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(117,145,210,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(117,145,210,.12)_1px,transparent_1px)] [background-size:58px_58px]" />
+      <div className="relative mx-auto grid max-w-[1180px] items-center gap-14 px-6 lg:grid-cols-[1.05fr_.95fr] sm:px-8">
+        <div>
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-4 py-2 text-[10px] font-bold tracking-[.16em] text-blue-200"><span className="h-1.5 w-1.5 rounded-full bg-teal-300 shadow-[0_0_12px_#18b6a4]"/> TECNOLOGÍA PARA CONDUCTORES</div>
+          <div className="mb-5 flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#315CF5] to-[#18B6A4] text-sm font-black shadow-[0_12px_35px_rgba(49,92,245,.35)]">CP</span><span className="text-xs font-bold tracking-[.2em] text-slate-300">CONDUCTORES <b className="text-blue-300">PRO</b></span></div>
+          <h1 className="font-['Space_Grotesk'] text-5xl font-semibold leading-[1.05] tracking-[-.055em] sm:text-6xl">Tu jornada.<br/><span className="bg-gradient-to-r from-[#78a0ff] via-[#42d8d0] to-[#b18aff] bg-clip-text text-transparent">Bajo tu control.</span></h1>
+          <p className="mt-7 max-w-xl text-base leading-8 text-slate-300">Una herramienta para conductores de plataformas que quieren evaluar sus ofertas, organizar sus viajes y tener una visión más clara de su actividad.</p>
+          <div className="mt-8 flex flex-wrap gap-3"><span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold tracking-wider text-slate-300">UBER</span><span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold tracking-wider text-slate-300">DIDI</span><span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold tracking-wider text-slate-300">CABIFY</span></div>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><button onClick={startRequest} className="inline-flex items-center justify-center gap-3 rounded-xl border border-blue-300/30 bg-gradient-to-r from-[#315CF5] to-[#694de8] px-6 py-4 text-xs font-bold text-white shadow-[0_12px_35px_rgba(49,92,245,.3)] transition hover:-translate-y-1">Quiero conocer los planes <ArrowUpRight size={17}/></button><button onClick={() => setCurrentView('support')} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 text-xs font-bold text-slate-200 transition hover:bg-white/[0.08]">Consultar <ArrowRight size={16}/></button></div>
+          <p className="mt-5 text-[10px] leading-5 text-slate-500">La contratación y los pagos online se habilitarán cuando MarketAI esté desplegado y verificado.</p>
         </div>
-      </section>
-
-      {/* Features Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {t('conductores.featuresTitle')}
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm">
-            Diseñado específicamente para resolver los desafíos diarios de los conductores profesionales.
-          </p>
+        <div className="relative flex min-h-[510px] items-center justify-center">
+          <div className="absolute h-[420px] w-[420px] rounded-full border border-blue-400/20 shadow-[0_0_100px_rgba(49,92,245,.18)]"/>
+          <div className="absolute h-[340px] w-[490px] rotate-[-32deg] rounded-[50%] border border-teal-300/20"/>
+          <div className="absolute h-[470px] w-[300px] rotate-[55deg] rounded-[50%] border border-violet-400/20"/>
+          <div className="relative z-10 w-[265px] rotate-[-5deg] rounded-[36px] border-2 border-slate-600 bg-gradient-to-br from-slate-700 to-slate-950 p-2 shadow-[0_40px_100px_rgba(0,0,0,.65),0_0_65px_rgba(49,92,245,.2)]">
+            <div className="overflow-hidden rounded-[28px] bg-[#0d172a] px-4 pb-5 pt-7">
+              <div className="mb-5 flex items-center justify-between"><div className="text-[9px] font-black tracking-widest">CONDUCTORES <span className="text-blue-300">PRO</span></div><span className="rounded-full bg-teal-400/10 px-2 py-1 text-[7px] font-bold text-teal-300">● ACTIVO</span></div>
+              <div className="rounded-2xl border border-white/10 bg-[#111f37] p-3"><div className="mb-3 flex items-center justify-between text-[8px] text-slate-400"><span>NUEVA OFERTA</span><span>UBER</span></div><div className="text-3xl font-bold tracking-tight">$ 8.450</div><div className="mt-1 text-[8px] text-slate-400">Importe ofrecido</div><div className="my-4 grid grid-cols-2 gap-2"><div className="rounded-lg bg-white/[0.04] p-2"><small className="block text-[7px] text-slate-500">ORIGEN</small><b className="mt-1 block text-[9px]">Punto de partida</b></div><div className="rounded-lg bg-white/[0.04] p-2"><small className="block text-[7px] text-slate-500">DESTINO</small><b className="mt-1 block text-[9px]">Destino del viaje</b></div></div><div className="grid grid-cols-2 gap-2"><span className="rounded-lg bg-teal-500 py-2.5 text-center text-[8px] font-black text-slate-950">ACEPTAR</span><span className="rounded-lg border border-white/10 py-2.5 text-center text-[8px] font-black text-slate-300">RECHAZAR</span></div></div>
+              <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.035] p-3"><div className="mb-3 flex items-center justify-between text-[8px] text-slate-400"><span>RESUMEN DE JORNADA</span><Wallet size={13}/></div><div className="text-2xl font-bold">$ 48.250</div><div className="mt-1 text-[8px] text-teal-300">Actividad registrada</div><div className="mt-4 h-12 rounded-lg bg-[linear-gradient(160deg,transparent_40%,rgba(49,92,245,.35)_41%,rgba(24,182,164,.12)_100%)]"><svg viewBox="0 0 220 48" className="h-full w-full"><path d="M0 39 C28 34 31 14 57 24 S88 38 112 18 S153 28 174 10 S198 18 220 3" fill="none" stroke="#4c9bff" strokeWidth="2.5"/></svg></div></div>
+              <div className="mt-4 flex justify-around text-[7px] font-bold tracking-wider text-slate-500"><span>OFERTAS</span><span>VIAJES</span><span>RESUMEN</span></div>
+            </div>
+          </div>
+          <div className="absolute right-0 top-20 rounded-xl border border-white/10 bg-[#101a30]/90 p-3 shadow-xl backdrop-blur-xl"><div className="flex items-center gap-2 text-[9px] font-bold text-slate-200"><Zap size={14} className="text-teal-300"/> CONTROL EN TIEMPO REAL</div></div>
+          <div className="absolute bottom-16 left-0 rounded-xl border border-white/10 bg-[#101a30]/90 p-3 shadow-xl backdrop-blur-xl"><div className="flex items-center gap-2 text-[9px] font-bold text-slate-200"><MapPinned size={14} className="text-blue-300"/> TUS VIAJES, MÁS CLAROS</div></div>
         </div>
+      </div>
+    </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center font-bold">
-              01
-            </div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Rutas Inteligentes</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Algoritmos avanzados para evitar congestiones y maximizar los viajes completados por hora.
-            </p>
-          </div>
+    <section className="mx-auto max-w-[1180px] px-6 py-24 sm:px-8">
+      <div className="mb-12 max-w-2xl"><div className="mb-3 text-[10px] font-bold tracking-[.2em] text-blue-300">HERRAMIENTAS PARA TU JORNADA</div><h2 className="font-['Space_Grotesk'] text-4xl font-semibold tracking-tight sm:text-5xl">Información para decidir.<br/><span className="text-teal-300">Control para avanzar.</span></h2><p className="mt-5 text-sm leading-7 text-slate-400">Funciones pensadas para acompañarte desde que recibís una oferta hasta que cerrás tu jornada.</p></div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[{icon:Zap,title:'Ofertas centralizadas',text:'Visualizá la información de las ofertas detectadas en una experiencia unificada.'},{icon:MapPinned,title:'Datos del recorrido',text:'Consultá origen, destino y detalles del viaje para tener mejor contexto.'},{icon:Wallet,title:'Registro de cobros',text:'Registrá el importe cobrado y mantené tu historial de actividad.'},{icon:ShieldCheck,title:'Control del conductor',text:'Vos decidís cuándo aceptar, rechazar y finalizar cada viaje.'}].map((item,index)=>{const Icon=item.icon;return <article key={item.title} className="rounded-2xl border border-white/10 bg-gradient-to-br from-[#121d34] to-[#0a1120] p-6 transition hover:-translate-y-1 hover:border-blue-400/40"><span className="mb-7 grid h-11 w-11 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-300"><Icon size={21}/></span><div className="mb-2 text-[9px] font-bold tracking-[.18em] text-slate-600">0{index+1} / FEATURE</div><h3 className="text-base font-bold text-white">{item.title}</h3><p className="mt-3 text-xs leading-6 text-slate-400">{item.text}</p></article>;})}
+      </div>
+    </section>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center font-bold">
-              02
-            </div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Ganancias Netas</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Descuento automático de combustible, desgaste y comisiones de plataforma para conocer tu utilidad real.
-            </p>
-          </div>
+    <section className="border-y border-white/[0.07] bg-[radial-gradient(ellipse_at_50%_50%,rgba(49,92,245,.14),transparent_60%),#0a1020] py-20">
+      <div className="mx-auto grid max-w-[1180px] gap-12 px-6 md:grid-cols-[.8fr_1.2fr] md:items-center sm:px-8">
+        <div><div className="mb-3 text-[10px] font-bold tracking-[.2em] text-teal-300">SIMPLE. DIRECTO. TUYO.</div><h2 className="font-['Space_Grotesk'] text-4xl font-semibold tracking-tight">La decisión siempre<br/><span className="text-blue-300">es del conductor.</span></h2><p className="mt-5 text-sm leading-7 text-slate-400">Conductores Pro está pensado como una herramienta de asistencia. No acepta ni rechaza viajes por vos: la decisión y el control siguen en tus manos.</p></div>
+        <div className="grid gap-4 sm:grid-cols-3"><div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><Smartphone className="mb-5 text-blue-300" size={22}/><b className="block text-sm">Tu dispositivo</b><small className="mt-2 block text-[11px] leading-5 text-slate-500">Experiencia Android diseñada para acompañar tu trabajo.</small></div><div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><Clock3 className="mb-5 text-teal-300" size={22}/><b className="block text-sm">Tu ritmo</b><small className="mt-2 block text-[11px] leading-5 text-slate-500">Información disponible cuando la necesitás.</small></div><div className="rounded-2xl border border-white/10 bg-white/[0.035] p-5"><ShieldCheck className="mb-5 text-violet-300" size={22}/><b className="block text-sm">Tu control</b><small className="mt-2 block text-[11px] leading-5 text-slate-500">Confirmaciones explícitas y acciones bajo tu decisión.</small></div></div>
+      </div>
+    </section>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950 text-purple-600 flex items-center justify-center font-bold">
-              03
-            </div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Zonas de Demanda</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Predicción en vivo de tarifas dinámicas y áreas con mayor concentración de pasajeros solicitantes.
-            </p>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 flex items-center justify-center font-bold">
-              04
-            </div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">Seguridad Avanzada</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Monitoreo de velocidad, alertas de fatiga y botones de emergencia integrados en la interfaz.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            {t('conductores.pricingTitle')}
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm">
-            Comienza gratis hoy mismo. Sin contratos de permanencia.
-          </p>
-        </div>
-
-        <div className="bg-white dark:bg-slate-900 border-2 border-blue-600 rounded-3xl p-8 lg:p-12 shadow-xl max-w-xl mx-auto space-y-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 bg-blue-600 text-white text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-bl-xl">
-            Más Popular
-          </div>
-
-          <div className="space-y-2">
-            <h3 className="text-2xl font-bold text-slate-900 dark:text-white">{t('conductores.monthlyPlan')}</h3>
-            <p className="text-xs text-slate-500">Acceso total a Conductores Pro en 1 dispositivo</p>
-          </div>
-
-          <div className="flex items-baseline gap-2">
-            <span className="text-4xl font-extrabold text-slate-900 dark:text-white">{t('conductores.priceMonthly')}</span>
-            <span className="text-xs text-slate-500">/ mes</span>
-          </div>
-
-          <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-            <div className="flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
-              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" /> {t('conductores.feature1')}
-            </div>
-            <div className="flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
-              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" /> {t('conductores.feature2')}
-            </div>
-            <div className="flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
-              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" /> {t('conductores.feature3')}
-            </div>
-            <div className="flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
-              <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" /> {t('conductores.feature4')}
-            </div>
-          </div>
-
-          <button
-            onClick={handleSubscribe}
-            disabled={loadingCheckout}
-            className="w-full py-4 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-colors shadow-lg shadow-blue-600/20"
-          >
-            {loadingCheckout ? 'Conectando con Mercado Pago...' : t('conductores.subscribeBtn')}
-          </button>
-
-          <p className="text-[11px] text-center text-slate-500">
-            {t('conductores.trialNotice')} · Pagos seguros procesados por Mercado Pago Sandbox.
-          </p>
-        </div>
-      </section>
-
-      {/* Download Section */}
-      <section id="download-section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-slate-100 dark:bg-slate-900/50 rounded-3xl p-8 lg:p-16 border border-slate-200 dark:border-slate-800 text-center space-y-6">
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-          Descarga la aplicación oficial
-        </h2>
-        <p className="text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto">
-          Obtén el archivo APK oficial de Conductores Pro v2.4. Requiere suscripción activa o licencia válida para operar.
-        </p>
-        <div className="pt-2 flex justify-center">
-          <a
-            href="/downloads/conductores-pro-v2.4.0.apk"
-            className="px-8 py-4 text-sm font-semibold text-white bg-slate-900 dark:bg-blue-600 rounded-xl hover:opacity-90 transition-all flex items-center gap-2 shadow-lg"
-            download
-          >
-            <Download className="w-4 h-4" />
-            Descargar Conductores Pro APK (v2.4.0)
-          </a>
-        </div>
-      </section>
-
-    </div>
-  );
+    <section className="mx-auto max-w-[1180px] px-6 py-24 text-center sm:px-8"><div className="mx-auto max-w-2xl"><span className="mx-auto mb-6 grid h-12 w-12 place-items-center rounded-2xl border border-violet-300/20 bg-violet-400/10 text-violet-200"><Sparkles size={22}/></span><div className="text-[10px] font-bold tracking-[.2em] text-violet-300">PRÓXIMAMENTE EN MARKETAI</div><h2 className="mt-4 font-['Space_Grotesk'] text-4xl font-semibold tracking-tight sm:text-5xl">Preparado para salir<br/><span className="text-blue-300">a la ruta.</span></h2><p className="mt-5 text-sm leading-7 text-slate-400">Estamos preparando el lanzamiento comercial, la contratación y la distribución segura de la aplicación. Dejá tu consulta y te contamos las novedades.</p><button onClick={startRequest} className="mt-8 inline-flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#315CF5] to-[#694de8] px-7 py-4 text-xs font-bold text-white shadow-[0_12px_35px_rgba(49,92,245,.3)] transition hover:-translate-y-1">Consultar por Conductores Pro <ArrowUpRight size={17}/></button></div></section>
+  </div>;
 }

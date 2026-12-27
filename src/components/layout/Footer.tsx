@@ -1,69 +1,25 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
+import { Sparkles, ArrowUpRight, Globe2 } from 'lucide-react';
 
-interface FooterProps {
-  setCurrentView: (view: string) => void;
-}
+interface FooterProps { setCurrentView: (view: string) => void; }
 
 export function Footer({ setCurrentView }: FooterProps) {
   const { t } = useLanguage();
   const currentYear = new Date().getFullYear();
-
-  return (
-    <footer className="bg-white dark:bg-[#060911] border-t border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          
-          <div className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-lg">
-                M
-              </div>
-              <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                Market<span className="text-blue-600">AI</span>
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Plataforma comercial y tecnológica oficial para la distribución global de software profesional, licencias y servicios corporativos.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider mb-4">Productos</h4>
-            <ul className="space-y-2 text-xs">
-              <li><button onClick={() => setCurrentView('conductores-pro')} className="hover:text-blue-600 transition-colors">Conductores Pro</button></li>
-              <li><span className="text-slate-400 cursor-not-allowed">MarketAI Cloud (Próximamente)</span></li>
-              <li><span className="text-slate-400 cursor-not-allowed">Fleet Analytics API</span></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider mb-4">Soporte y Ayuda</h4>
-            <ul className="space-y-2 text-xs">
-              <li><button onClick={() => setCurrentView('support')} className="hover:text-blue-600 transition-colors">Centro de Soporte</button></li>
-              <li><button onClick={() => setCurrentView('legal')} className="hover:text-blue-600 transition-colors">{t('footer.terms')}</button></li>
-              <li><button onClick={() => setCurrentView('legal')} className="hover:text-blue-600 transition-colors">{t('footer.privacy')}</button></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider mb-4">Seguridad Comercial</h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Pagos protegidos con Mercado Pago y cifrado SSL de extremo a extremo. Licenciamiento centralizado automatizado.
-            </p>
-          </div>
-
+  return <footer className="border-t border-white/[0.08] bg-[#060a14] text-slate-400">
+    <div className="mx-auto max-w-[1180px] px-6 py-16 sm:px-8">
+      <div className="grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="max-w-sm">
+          <div className="mb-5 flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#315CF5] to-[#18B6A4] text-white"><Sparkles size={19}/></span><span className="font-['Space_Grotesk'] text-xl font-bold tracking-tight text-white">Market<span className="text-blue-400">AI</span></span></div>
+          <p className="text-xs leading-7 text-slate-500">Tecnología, inteligencia artificial y soluciones digitales para llevar ideas ambiciosas a resultados reales.</p>
+          <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-[9px] font-bold tracking-[.15em] text-slate-400"><Globe2 size={13} className="text-teal-300"/> INTELLIGENCE IN MOTION</div>
         </div>
-
-        <div className="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {currentYear} MarketAI Technologies Inc. {t('footer.rights')}</p>
-          <div className="flex items-center gap-6">
-            <button onClick={() => setCurrentView('legal')} className="hover:text-slate-900 dark:hover:text-white transition-colors">{t('footer.terms')}</button>
-            <button onClick={() => setCurrentView('legal')} className="hover:text-slate-900 dark:hover:text-white transition-colors">{t('footer.privacy')}</button>
-            <button onClick={() => setCurrentView('legal')} className="hover:text-slate-900 dark:hover:text-white transition-colors">{t('footer.subscriptionsPolicy')}</button>
-          </div>
-        </div>
+        <div><h4 className="mb-5 text-[10px] font-bold tracking-[.18em] text-white">EXPLORAR</h4><div className="flex flex-col gap-3 text-xs"><button onClick={() => setCurrentView('home')} className="text-left hover:text-white">Inicio</button><button onClick={() => setCurrentView('conductores-pro')} className="text-left hover:text-white">Conductores Pro</button><button onClick={() => setCurrentView('register')} className="text-left hover:text-white">Crear cuenta</button></div></div>
+        <div><h4 className="mb-5 text-[10px] font-bold tracking-[.18em] text-white">ACOMPAÑAMIENTO</h4><div className="flex flex-col gap-3 text-xs"><button onClick={() => setCurrentView('support')} className="text-left hover:text-white">Soporte y consultas</button><button onClick={() => setCurrentView('client-dashboard')} className="text-left hover:text-white">Portal del cliente</button><button onClick={() => setCurrentView('legal')} className="text-left hover:text-white">Privacidad y términos</button></div></div>
+        <div><h4 className="mb-5 text-[10px] font-bold tracking-[.18em] text-white">HABLEMOS</h4><p className="text-xs leading-6 text-slate-500">¿Tenés un desafío? Podemos ayudarte a convertirlo en una solución.</p><button onClick={() => setCurrentView('support')} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-blue-300 hover:text-white">Contactar MarketAI <ArrowUpRight size={14}/></button></div>
       </div>
-    </footer>
-  );
+      <div className="mt-14 flex flex-col justify-between gap-4 border-t border-white/[0.08] pt-7 text-[10px] text-slate-600 sm:flex-row"><p>© {currentYear} MarketAI. {t('footer.rights')}</p><div className="flex gap-5"><button onClick={() => setCurrentView('legal')} className="hover:text-slate-300">{t('footer.terms')}</button><button onClick={() => setCurrentView('legal')} className="hover:text-slate-300">{t('footer.privacy')}</button><button onClick={() => setCurrentView('legal')} className="hover:text-slate-300">{t('footer.subscriptionsPolicy')}</button></div></div>
+    </div>
+  </footer>;
 }

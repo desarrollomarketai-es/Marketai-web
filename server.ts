@@ -3,37 +3,66 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import express, { Request, Response, NextFunction } from 'express';
+import express from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import cors from 'cors';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import crypto from 'crypto';
+import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 
 dotenv.config();
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProduction = process.env.NODE_ENV === 'production';
 const JWT_SECRET = process.env.JWT_SECRET;
 
-if (isProduction && !JWT_SECRET) {
-  throw new Error('CRITICAL SECURITY ERROR: JWT_SECRET environment variable is missing in production.');
+if (isProduction) {
+  const requiredEnv = ['JWT_SECRET', 'DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'ALLOWED_ORIGINS'];
+  const missingEnv = requiredEnv.filter((key) => !process.env[key]);
+  if (missingEnv.length > 0) {
+    throw new Error(`CRITICAL CONFIGURATION ERROR: Missing production environment variables: ${missingEnv.join(', ')}`);
+  }
+  if (!JWT_SECRET || JWT_SECRET.length < 64) {
+    throw new Error('CRITICAL SECURITY ERROR: JWT_SECRET must contain at least 64 characters in production.');
+  }
 }
 
-const activeJwtSecret = JWT_SECRET || 'marketai_dev_fallback_secret_key_2026';
+const activeJwtSecret = JWT_SECRET || 'marketai_local_development_only_secret';
 
 const app = express();
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 const PORT = process.env.PORT || 3000;
 
 // Restrict CORS to allowed origins in production
-const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : ['*'];
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000,http://127.0.0.1:3000')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+if (isProduction && allowedOrigins.includes('*')) {
+  throw new Error('CRITICAL SECURITY ERROR: Wildcard CORS origins are forbidden in production.');
+}
+
 app.use(cors({
-  origin: allowedOrigins,
+  origin: (origin, callback) => {
+    callback(null, !origin || allowedOrigins.includes(origin));
+  },
   credentials: true
 }));
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // Database Pool Configuration (MariaDB 10.11 LTS)
 let dbPool: mysql.Pool | null = null;
@@ -41,10 +70,10 @@ let dbPool: mysql.Pool | null = null;
 function getDbPool(): mysql.Pool {
   if (!dbPool) {
     dbPool = mysql.createPool({
-      host: process.env.DB_HOST || 'localhost',
+      host: process.env.DB_HOST || '127.0.0.1',
       port: Number(process.env.DB_PORT) || 3306,
-      user: process.env.DB_USER || 'marketai_user',
-      password: process.env.DB_PASSWORD || 'marketai_password',
+      user: process.env.DB_USER || 'root',
+      password: process.env.DB_PASSWORD || '',
       database: process.env.DB_NAME || 'marketai_db',
       waitForConnections: true,
       connectionLimit: 20,
@@ -87,34 +116,88 @@ function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) 
 }
 
 function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
-  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'support' && req.user.role !== 'finance')) {
-    return res.status(403).json({ error: 'Acceso denegado. Se requieren privilegios administrativos.' });
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Acceso denegado. Se requieren privilegios de administrador.' });
   }
   next();
 }
 
+function createRateLimiter(windowMs: number, maxRequests: number) {
+  const attempts = new Map<string, { count: number; resetAt: number }>();
+  return (req: Request, res: Response, next: NextFunction) => {
+    const key = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    let entry = attempts.get(key);
+    if (!entry || now >= entry.resetAt) {
+      entry = { count: 0, resetAt: now + windowMs };
+      attempts.set(key, entry);
+    }
+    entry.count += 1;
+    if (attempts.size > 5000) {
+      for (const [ip, value] of attempts) {
+        if (now >= value.resetAt) attempts.delete(ip);
+      }
+    }
+    if (entry.count > maxRequests) {
+      res.setHeader('Retry-After', Math.ceil((entry.resetAt - now) / 1000));
+      return res.status(429).json({ error: 'Demasiados intentos. Esperá unos minutos y volvé a intentar.' });
+    }
+    next();
+  };
+}
+
+const authRateLimit = createRateLimiter(15 * 60 * 1000, 10);
+const licenseRateLimit = createRateLimiter(60 * 1000, 30);
+const supportRateLimit = createRateLimiter(60 * 60 * 1000, 10);
+
 // ==================== API REST ROUTES ====================
 
+// Readiness probe used by deployment monitoring.
+app.get('/api/health', async (_req: Request, res: Response) => {
+  try {
+    await getDbPool().query('SELECT 1');
+    res.json({ status: 'ok', database: 'connected' });
+  } catch {
+    res.status(503).json({ status: 'degraded', database: 'unavailable' });
+  }
+});
+
+
 // 1. Auth & Registration (ACID Transactions)
-app.post('/api/auth/register', async (req: Request, res: Response) => {
+app.post('/api/auth/register', authRateLimit, async (req: Request, res: Response) => {
   const pool = getDbPool();
-  const connection = await pool.getConnection();
+  let connection: any;
+  try {
+    connection = await pool.getConnection();
+  } catch (error) {
+    console.error('Database unavailable during registration:', error);
+    return res.status(503).json({ error: 'El servicio de registro no está disponible temporalmente' });
+  }
 
   try {
-    const { email, password, full_name } = req.body;
-    if (!email || !password || !full_name) {
+    const { email, password, full_name } = req.body || {};
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    const normalizedName = typeof full_name === 'string' ? full_name.trim() : '';
+    if (!normalizedEmail || !normalizedName || typeof password !== 'string') {
       connection.release();
       return res.status(400).json({ error: 'Todos los campos son obligatorios' });
     }
-
-    if (password.length < 8) {
+    if (normalizedEmail.length > 255 || normalizedName.length > 150) {
       connection.release();
-      return res.status(400).json({ error: 'La contraseña debe tener al menos 8 caracteres' });
+      return res.status(400).json({ error: 'El correo o nombre supera la longitud permitida' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      connection.release();
+      return res.status(400).json({ error: 'El correo electrónico no tiene un formato válido' });
+    }
+    if (password.length < 8 || password.length > 128) {
+      connection.release();
+      return res.status(400).json({ error: 'La contraseña debe tener entre 8 y 128 caracteres' });
     }
 
     await connection.beginTransaction();
 
-    const [existing] = await connection.query('SELECT id FROM users WHERE email = ? FOR UPDATE', [email]);
+    const [existing] = await connection.query('SELECT id FROM users WHERE email = ? FOR UPDATE', [normalizedEmail]);
     if ((existing as any[]).length > 0) {
       await connection.rollback();
       connection.release();
@@ -123,19 +206,21 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
 
     const password_hash = await bcrypt.hash(password, 12);
     const [userRes] = await connection.query(
-      'INSERT INTO users (email, password_hash, full_name, role, email_verified) VALUES (?, ?, ?, "client", TRUE)',
-      [email, password_hash, full_name]
+      'INSERT INTO users (email, password_hash, full_name, role, email_verified) VALUES (?, ?, ?, "client", FALSE)',
+      [normalizedEmail, password_hash, normalizedName]
     );
 
     const userId = (userRes as any).insertId;
 
     // Create trial subscription & cryptographic license
-    const [plans] = await connection.query('SELECT id FROM plans WHERE id = 1 LIMIT 1');
-    if ((plans as any[]).length > 0) {
-      const planId = (plans as any)[0].id;
+    const [plans] = await connection.query('SELECT id, product_id, trial_days FROM plans WHERE id = 1 AND is_active = TRUE LIMIT 1');
+    if ((plans as any[]).length > 0 && Number((plans as any[])[0].trial_days) > 0) {
+      const plan = (plans as any[])[0];
+      const planId = plan.id;
+      const productId = plan.product_id;
       const startDate = new Date();
       const endDate = new Date();
-      endDate.setDate(startDate.getDate() + 7);
+      endDate.setDate(startDate.getDate() + Number(plan.trial_days));
 
       const [subRes] = await connection.query(
         'INSERT INTO subscriptions (user_id, plan_id, status, current_period_start, current_period_end, trial_end) VALUES (?, ?, "trialing", ?, ?, ?)',
@@ -146,17 +231,17 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
       // Cryptographically secure license key generation
       const licenseKey = 'MKT-PRO-' + crypto.randomBytes(8).toString('hex').toUpperCase();
       await connection.query(
-        'INSERT INTO licenses (user_id, product_id, subscription_id, license_key, status, max_devices, expires_at) VALUES (?, 1, ?, ?, "active", 1, ?)',
-        [userId, subId, licenseKey, endDate]
+        'INSERT INTO licenses (user_id, product_id, subscription_id, license_key, status, max_devices, expires_at) VALUES (?, ?, ?, ?, "active", 1, ?)',
+        [userId, productId, subId, licenseKey, endDate]
       );
     }
 
-    await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "USER_REGISTER", ?)', [userId, JSON.stringify({ email })]);
+    await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "USER_REGISTER", ?)', [userId, JSON.stringify({ email_domain: normalizedEmail.split('@')[1] || '' })]);
 
     await connection.commit();
     connection.release();
 
-    const user = { id: userId, email, role: 'client', full_name };
+    const user = { id: userId, email: normalizedEmail, role: 'client', full_name: normalizedName };
     const token = generateToken(user);
 
     res.status(201).json({ token, user });
@@ -168,15 +253,16 @@ app.post('/api/auth/register', async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/auth/login', async (req: Request, res: Response) => {
+app.post('/api/auth/login', authRateLimit, async (req: Request, res: Response) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Correo y contraseña requeridos' });
+    const { email, password } = req.body || {};
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
+    if (!normalizedEmail || typeof password !== 'string' || password.length === 0 || normalizedEmail.length > 255) {
+      return res.status(400).json({ error: 'Correo y contraseña válidos son requeridos' });
     }
 
     const pool = getDbPool();
-    const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+    const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [normalizedEmail]);
     const users = rows as any[];
 
     if (users.length === 0) {
@@ -192,7 +278,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
     const tokenData = { id: user.id, email: user.email, role: user.role, full_name: user.full_name };
     const token = generateToken(tokenData);
 
-    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "USER_LOGIN", ?)', [user.id, JSON.stringify({ email })]);
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "USER_LOGIN", ?)', [user.id, JSON.stringify({ email_domain: normalizedEmail.split('@')[1] || '' })]);
 
     res.json({ token, user: tokenData });
   } catch (error: any) {
@@ -237,7 +323,7 @@ app.get('/api/client/dashboard', authenticateToken, async (req: AuthRequest, res
     const [licenses] = await pool.query('SELECT l.*, pr.name as product_name FROM licenses l JOIN products pr ON l.product_id = pr.id WHERE l.user_id = ?', [userId]);
     const [orders] = await pool.query('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 10', [userId]);
     const [tickets] = await pool.query('SELECT * FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC', [userId]);
-    const [releases] = await pool.query('SELECT * FROM product_releases WHERE is_latest = TRUE');
+    const [releases] = await pool.query('SELECT DISTINCT pr.* FROM product_releases pr JOIN licenses l ON l.product_id = pr.product_id WHERE l.user_id = ? AND l.status = "active" AND l.expires_at > NOW() AND pr.is_latest = TRUE', [userId]);
 
     res.json({
       subscriptions: subs,
@@ -251,85 +337,109 @@ app.get('/api/client/dashboard', authenticateToken, async (req: AuthRequest, res
   }
 });
 
-// 4. Mercado Pago Payments (Sandbox Integration + Webhook Signature & Idempotency)
-app.post('/api/payments/create-preference', authenticateToken, async (req: AuthRequest, res: Response) => {
+// Protected downloads: files live outside the public web root and require an active license.
+app.get('/api/downloads/:releaseId', authenticateToken, async (req: AuthRequest, res: Response) => {
+  const releaseId = Number(req.params.releaseId);
+  if (!Number.isSafeInteger(releaseId) || releaseId <= 0) {
+    return res.status(400).json({ error: 'Versión de descarga inválida' });
+  }
+
   try {
-    const { plan_id } = req.body;
     const pool = getDbPool();
-    const [plans] = await pool.query('SELECT * FROM plans WHERE id = ?', [plan_id]);
-    if ((plans as any[]).length === 0) {
-      return res.status(404).json({ error: 'Plan no encontrado' });
-    }
-    const plan = (plans as any)[0];
-
-    const [orderRes] = await pool.query(
-      'INSERT INTO orders (user_id, plan_id, amount, currency, status) VALUES (?, ?, ?, ?, "pending")',
-      [req.user?.id, plan.id, plan.price, plan.currency]
+    const [rows] = await pool.query(
+      `SELECT r.id, r.version_number, r.file_path, r.product_id
+       FROM product_releases r
+       INNER JOIN licenses l ON l.product_id = r.product_id
+       WHERE r.id = ? AND l.user_id = ? AND l.status = 'active' AND l.expires_at > NOW()
+       LIMIT 1`,
+      [releaseId, req.user?.id]
     );
-    const orderId = (orderRes as any).insertId;
+    const releases = rows as any[];
+    if (releases.length === 0) {
+      return res.status(404).json({ error: 'Descarga no disponible: no tenés una licencia activa para este producto.' });
+    }
 
-    const preferenceId = 'MP-PREF-' + crypto.randomBytes(6).toString('hex').toUpperCase();
-    await pool.query('UPDATE orders SET mercadopago_preference_id = ? WHERE id = ?', [preferenceId, orderId]);
+    const configuredRoot = path.resolve(process.env.DOWNLOADS_DIR || path.join(__dirname, 'private', 'downloads'));
+    const storedPath = String(releases[0].file_path || '');
+    const candidatePath = path.resolve(configuredRoot, storedPath);
+    if (!storedPath || candidatePath === configuredRoot || !candidatePath.startsWith(configuredRoot + path.sep)) {
+      console.error('Rejected unsafe release path:', { releaseId });
+      return res.status(404).json({ error: 'Archivo de descarga no disponible.' });
+    }
 
-    res.json({
-      preferenceId,
-      init_point: `https://sandbox.mercadopago.com.ar/checkout/v1/redirect?pref_id=${preferenceId}`,
-      orderId
+    let absolutePath: string;
+    let downloadsRoot: string;
+    let fileStat: fs.Stats;
+    try {
+      [downloadsRoot, absolutePath] = await Promise.all([
+        fs.promises.realpath(configuredRoot),
+        fs.promises.realpath(candidatePath)
+      ]);
+      fileStat = await fs.promises.stat(absolutePath);
+    } catch {
+      return res.status(404).json({ error: 'El archivo todavía no está publicado.' });
+    }
+    if (!absolutePath.startsWith(downloadsRoot + path.sep)) {
+      console.error('Rejected download symlink outside storage:', { releaseId });
+      return res.status(404).json({ error: 'Archivo de descarga no disponible.' });
+    }
+    if (!fileStat.isFile()) {
+      return res.status(404).json({ error: 'Archivo de descarga no disponible.' });
+    }
+
+    const safeVersion = String(releases[0].version_number).replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Content-Length', fileStat.size);
+    res.setHeader('Content-Disposition', `attachment; filename="marketai-${safeVersion}-${path.basename(absolutePath).replace(/["\\\\]/g, '_')}"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    const stream = fs.createReadStream(absolutePath);
+    stream.on('error', (error) => {
+      console.error('Download stream failed:', error);
+      if (!res.headersSent) res.status(500).json({ error: 'No se pudo entregar el archivo.' });
+      else res.destroy(error);
     });
-  } catch (error: any) {
-    res.status(500).json({ error: 'Error al crear preferencia de pago' });
+    stream.pipe(res);
+  } catch (error) {
+    console.error('Protected download failed:', error);
+    res.status(500).json({ error: 'No se pudo procesar la descarga.' });
   }
 });
 
-// Webhook with Idempotency & Signature Verification
-app.post('/api/payments/webhook', async (req: Request, res: Response) => {
-  try {
-    const signature = req.headers['x-signature'];
-    const requestId = req.headers['x-request-id'];
-    const { type, data, action } = req.body;
+// 4. Mercado Pago — deliberately disabled until production deployment.
+// Never create synthetic preferences or approve payments without provider verification.
+app.post('/api/payments/create-preference', authenticateToken, (_req: AuthRequest, res: Response) => {
+  return res.status(503).json({
+    error: 'La contratación online se habilitará después del despliegue y la configuración oficial de Mercado Pago.'
+  });
+});
 
-    const pool = getDbPool();
-
-    // Idempotency check via audit logs or order state
-    if (type === 'payment' || action === 'payment.created' || req.body.id) {
-      const paymentId = data?.id || req.body.data?.id || req.body.id;
-      
-      // Check if payment already processed
-      const [existingOrders] = await pool.query('SELECT id, status FROM orders WHERE mercadopago_payment_id = ?', [paymentId]);
-      if ((existingOrders as any[]).length > 0 && (existingOrders as any)[0].status === 'approved') {
-        return res.status(200).json({ status: 'already_processed_idempotent' });
-      }
-
-      // Verify payment status from official Mercado Pago API if access token is configured
-      // For sandbox without live outbound calls in test environment, we safely verify structure
-      if (paymentId) {
-        await pool.query(
-          'UPDATE orders SET mercadopago_payment_id = ?, status = "approved" WHERE mercadopago_payment_id IS NULL LIMIT 1',
-          [paymentId]
-        );
-      }
-    }
-
-    res.status(200).json({ status: 'received' });
-  } catch (error: any) {
-    console.error('Webhook processing error:', error);
-    res.status(500).json({ error: 'Error procesando webhook' });
-  }
+app.post('/api/payments/webhook', (_req: Request, res: Response) => {
+  return res.status(503).json({
+    error: 'Webhook no habilitado. La integración se activará con firma y verificación oficial del proveedor.'
+  });
 });
 
 // 5. Secure Licensing API (Cryptographic validation & Concurrency control)
-app.post('/api/licenses/validate', async (req: Request, res: Response) => {
+app.post('/api/licenses/validate', licenseRateLimit, async (req: Request, res: Response) => {
   const pool = getDbPool();
-  const connection = await pool.getConnection();
+  let connection: any;
+  try {
+    connection = await pool.getConnection();
+  } catch (error) {
+    console.error('Database unavailable during license validation:', error);
+    return res.status(503).json({ error: 'El servicio de licencias no está disponible temporalmente' });
+  }
 
   try {
-    const authHeader = req.headers['authorization'];
-    const licenseKey = authHeader && authHeader.split(' ')[1] || req.body.license_key;
-    const deviceFingerprint = req.headers['x-device-fingerprint'] || req.body.device_fingerprint;
+    const authHeader = req.headers['authorization'] || '';
+    const bearerLicense = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+    const body = req.body || {};
+    const licenseKey = String(bearerLicense || body.license_key || '').trim();
+    const deviceFingerprint = String(req.headers['x-device-fingerprint'] || body.device_fingerprint || '').trim();
 
-    if (!licenseKey) {
+    if (!licenseKey || !deviceFingerprint || deviceFingerprint.length > 255) {
       connection.release();
-      return res.status(400).json({ error: 'Clave de licencia requerida' });
+      return res.status(400).json({ error: 'Se requieren una clave de licencia y una huella de dispositivo válida' });
     }
 
     await connection.beginTransaction();
@@ -385,6 +495,12 @@ app.post('/api/licenses/validate', async (req: Request, res: Response) => {
       }
     }
 
+    const [deviceCountRows] = await connection.query(
+      'SELECT COUNT(*) as count FROM license_devices WHERE license_id = ?',
+      [license.id]
+    );
+    const currentDevices = Number((deviceCountRows as any[])[0].count) || 0;
+
     await connection.commit();
     connection.release();
 
@@ -396,7 +512,7 @@ app.post('/api/licenses/validate', async (req: Request, res: Response) => {
         client_name: license.full_name,
         expires_at: license.expires_at,
         max_devices: license.max_devices,
-        current_devices: license.current_devices
+        current_devices: currentDevices
       }
     });
   } catch (error: any) {
@@ -408,17 +524,26 @@ app.post('/api/licenses/validate', async (req: Request, res: Response) => {
 });
 
 // 6. Support Tickets
-app.post('/api/support/tickets', authenticateToken, async (req: AuthRequest, res: Response) => {
+app.post('/api/support/tickets', authenticateToken, supportRateLimit, async (req: AuthRequest, res: Response) => {
   try {
-    const { subject, message, priority } = req.body;
-    if (!subject || !message) {
+    const { subject, message, priority } = req.body || {};
+    const normalizedSubject = typeof subject === 'string' ? subject.trim() : '';
+    const normalizedMessage = typeof message === 'string' ? message.trim() : '';
+    const normalizedPriority = priority || 'medium';
+    if (!normalizedSubject || !normalizedMessage) {
       return res.status(400).json({ error: 'Asunto y mensaje obligatorios' });
+    }
+    if (normalizedSubject.length > 200 || normalizedMessage.length > 10000) {
+      return res.status(400).json({ error: 'El asunto o mensaje supera la longitud permitida' });
+    }
+    if (!['low', 'medium', 'high', 'urgent'].includes(normalizedPriority)) {
+      return res.status(400).json({ error: 'Prioridad inválida' });
     }
 
     const pool = getDbPool();
     await pool.query(
       'INSERT INTO support_tickets (user_id, subject, message, priority, status) VALUES (?, ?, ?, ?, "open")',
-      [req.user?.id, subject, message, priority || 'medium']
+      [req.user?.id, normalizedSubject, normalizedMessage, normalizedPriority]
     );
 
     res.status(201).json({ message: 'Ticket creado exitosamente' });
@@ -448,6 +573,188 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req: AuthReq
     });
   } catch (error: any) {
     res.status(500).json({ error: 'Error al obtener estadísticas administrativas' });
+  }
+});
+
+// Read-only operational data for the internal control panel.
+app.get('/api/admin/operations', authenticateToken, requireAdmin, async (_req: AuthRequest, res: Response) => {
+  try {
+    const pool = getDbPool();
+    const [users, products, plans, subscriptions, orders, licenses, tickets] = await Promise.all([
+      pool.query('SELECT id, email, full_name, role, email_verified, created_at FROM users ORDER BY created_at DESC LIMIT 200'),
+      pool.query('SELECT * FROM products ORDER BY created_at DESC LIMIT 200'),
+      pool.query('SELECT pl.*, p.name AS product_name FROM plans pl JOIN products p ON p.id = pl.product_id ORDER BY pl.created_at DESC LIMIT 200'),
+      pool.query('SELECT s.*, u.email, u.full_name, pl.name AS plan_name FROM subscriptions s JOIN users u ON u.id = s.user_id JOIN plans pl ON pl.id = s.plan_id ORDER BY s.created_at DESC LIMIT 200'),
+      pool.query('SELECT o.*, u.email, pl.name AS plan_name FROM orders o JOIN users u ON u.id = o.user_id JOIN plans pl ON pl.id = o.plan_id ORDER BY o.created_at DESC LIMIT 200'),
+      pool.query('SELECT l.*, u.email, p.name AS product_name FROM licenses l JOIN users u ON u.id = l.user_id JOIN products p ON p.id = l.product_id ORDER BY l.created_at DESC LIMIT 200'),
+      pool.query('SELECT t.*, u.email, u.full_name FROM support_tickets t JOIN users u ON u.id = t.user_id ORDER BY t.created_at DESC LIMIT 200')
+    ]);
+
+    res.json({
+      users: users[0],
+      products: products[0],
+      plans: plans[0],
+      subscriptions: subscriptions[0],
+      orders: orders[0],
+      licenses: licenses[0],
+      tickets: tickets[0]
+    });
+  } catch (error) {
+    console.error('Admin operations query failed:', error);
+    res.status(500).json({ error: 'No se pudieron cargar los datos operativos' });
+  }
+});
+
+// Product and plan catalog management. Records are deactivated instead of deleted to preserve history.
+app.post('/api/admin/products', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+  const tagline = typeof body.tagline === 'string' ? body.tagline.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  if (!name || name.length > 150 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 150 ||
+      tagline.length > 255 || description.length > 10000) {
+    return res.status(400).json({ error: 'Datos de producto inválidos. Revisá nombre, identificador y descripción.' });
+  }
+  try {
+    const pool = getDbPool();
+    const [result] = await pool.query(
+      'INSERT INTO products (name, slug, tagline, description, is_active) VALUES (?, ?, ?, ?, ?)',
+      [name, slug, tagline || null, description || null, body.is_active === false ? false : true]
+    );
+    const productId = (result as any).insertId;
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_PRODUCT_CREATE", ?)', [
+      req.user?.id, JSON.stringify({ product_id: productId, slug })
+    ]);
+    res.status(201).json({ message: 'Producto creado', productId });
+  } catch (error: any) {
+    if (error?.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Ya existe un producto con ese identificador.' });
+    console.error('Product creation failed:', error);
+    res.status(500).json({ error: 'No se pudo crear el producto.' });
+  }
+});
+
+app.patch('/api/admin/products/:productId', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const productId = Number(req.params.productId);
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const slug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+  const tagline = typeof body.tagline === 'string' ? body.tagline.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  if (!Number.isSafeInteger(productId) || productId <= 0 || !name || name.length > 150 ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 150 ||
+      tagline.length > 255 || description.length > 10000 || typeof body.is_active !== 'boolean') {
+    return res.status(400).json({ error: 'Datos de producto inválidos.' });
+  }
+  try {
+    const pool = getDbPool();
+    const [existing] = await pool.query('SELECT id FROM products WHERE id = ? LIMIT 1', [productId]);
+    if ((existing as any[]).length === 0) return res.status(404).json({ error: 'Producto no encontrado.' });
+    await pool.query(
+      'UPDATE products SET name = ?, slug = ?, tagline = ?, description = ?, is_active = ? WHERE id = ?',
+      [name, slug, tagline || null, description || null, body.is_active, productId]
+    );
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_PRODUCT_UPDATE", ?)', [
+      req.user?.id, JSON.stringify({ product_id: productId, is_active: body.is_active })
+    ]);
+    res.json({ message: 'Producto actualizado', productId });
+  } catch (error: any) {
+    if (error?.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'Ya existe un producto con ese identificador.' });
+    console.error('Product update failed:', error);
+    res.status(500).json({ error: 'No se pudo actualizar el producto.' });
+  }
+});
+
+app.post('/api/admin/plans', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const body = req.body || {};
+  const productId = Number(body.product_id);
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  const price = Number(body.price);
+  const currency = typeof body.currency === 'string' ? body.currency.trim().toUpperCase() : 'ARS';
+  const interval = body.billing_interval || 'monthly';
+  const trialDays = Number(body.trial_days ?? 0);
+  if (!Number.isSafeInteger(productId) || productId <= 0 || !name || name.length > 150 ||
+      description.length > 10000 || !Number.isFinite(price) || price < 0 || price > 99999999.99 ||
+      !/^[A-Z]{3}$/.test(currency) || !['monthly', 'yearly'].includes(interval) ||
+      !Number.isInteger(trialDays) || trialDays < 0 || trialDays > 365) {
+    return res.status(400).json({ error: 'Datos de plan inválidos.' });
+  }
+  try {
+    const pool = getDbPool();
+    const [products] = await pool.query('SELECT id FROM products WHERE id = ? LIMIT 1', [productId]);
+    if ((products as any[]).length === 0) return res.status(400).json({ error: 'El producto seleccionado no existe.' });
+    const [result] = await pool.query(
+      'INSERT INTO plans (product_id, name, description, price, currency, billing_interval, trial_days, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+      [productId, name, description || null, price, currency, interval, trialDays, body.is_active === false ? false : true]
+    );
+    const planId = (result as any).insertId;
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_PLAN_CREATE", ?)', [
+      req.user?.id, JSON.stringify({ plan_id: planId, product_id: productId })
+    ]);
+    res.status(201).json({ message: 'Plan creado', planId });
+  } catch (error) {
+    console.error('Plan creation failed:', error);
+    res.status(500).json({ error: 'No se pudo crear el plan.' });
+  }
+});
+
+app.patch('/api/admin/plans/:planId', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const planId = Number(req.params.planId);
+  const body = req.body || {};
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const description = typeof body.description === 'string' ? body.description.trim() : '';
+  const price = Number(body.price);
+  const currency = typeof body.currency === 'string' ? body.currency.trim().toUpperCase() : '';
+  const interval = body.billing_interval;
+  const trialDays = Number(body.trial_days);
+  if (!Number.isSafeInteger(planId) || planId <= 0 || !name || name.length > 150 ||
+      description.length > 10000 || !Number.isFinite(price) || price < 0 || price > 99999999.99 ||
+      !/^[A-Z]{3}$/.test(currency) || !['monthly', 'yearly'].includes(interval) ||
+      !Number.isInteger(trialDays) || trialDays < 0 || trialDays > 365 || typeof body.is_active !== 'boolean') {
+    return res.status(400).json({ error: 'Datos de plan inválidos.' });
+  }
+  try {
+    const pool = getDbPool();
+    const [existingPlans] = await pool.query('SELECT id FROM plans WHERE id = ? LIMIT 1', [planId]);
+    if ((existingPlans as any[]).length === 0) return res.status(404).json({ error: 'Plan no encontrado.' });
+    await pool.query(
+      'UPDATE plans SET name = ?, description = ?, price = ?, currency = ?, billing_interval = ?, trial_days = ?, is_active = ? WHERE id = ?',
+      [name, description || null, price, currency, interval, trialDays, body.is_active, planId]
+    );
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_PLAN_UPDATE", ?)', [
+      req.user?.id, JSON.stringify({ plan_id: planId, is_active: body.is_active })
+    ]);
+    res.json({ message: 'Plan actualizado', planId });
+  } catch (error) {
+    console.error('Plan update failed:', error);
+    res.status(500).json({ error: 'No se pudo actualizar el plan.' });
+  }
+});
+
+app.patch('/api/admin/tickets/:ticketId', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const ticketId = Number(req.params.ticketId);
+  const status = req.body?.status;
+  const allowedStatuses = ['open', 'in_progress', 'resolved', 'closed'];
+  if (!Number.isInteger(ticketId) || ticketId <= 0 || !allowedStatuses.includes(status)) {
+    return res.status(400).json({ error: 'Identificador o estado de ticket inválido' });
+  }
+
+  try {
+    const pool = getDbPool();
+    const [existingTicket] = await pool.query('SELECT id FROM support_tickets WHERE id = ? LIMIT 1', [ticketId]);
+    if ((existingTicket as any[]).length === 0) {
+      return res.status(404).json({ error: 'Ticket no encontrado' });
+    }
+    await pool.query('UPDATE support_tickets SET status = ? WHERE id = ?', [status, ticketId]);
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "SUPPORT_TICKET_STATUS", ?)', [
+      req.user?.id,
+      JSON.stringify({ ticket_id: ticketId, status })
+    ]);
+    res.json({ message: 'Estado del ticket actualizado', ticketId, status });
+  } catch (error) {
+    console.error('Ticket status update failed:', error);
+    res.status(500).json({ error: 'No se pudo actualizar el ticket' });
   }
 });
 

@@ -1,0 +1,31 @@
+name: MarketAI quality gate
+
+on:
+  push:
+    branches:
+      - main
+      - "marketai/**"
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript verification
+        run: npm run lint
+      - name: Production frontend build
+        run: npm run build

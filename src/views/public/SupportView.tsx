@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
-import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { Headphones, Send, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertCircle, ArrowUpRight, CheckCircle2, FileKey2, Headphones, LifeBuoy, MessageSquareText, Send, ShieldCheck, Sparkles } from 'lucide-react';
 
-interface SupportViewProps {
-  setCurrentView: (view: string) => void;
-}
+interface SupportViewProps { setCurrentView: (view: string) => void; }
 
 export function SupportView({ setCurrentView }: SupportViewProps) {
-  const { t } = useLanguage();
   const { isAuthenticated, token } = useAuth();
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -19,129 +15,47 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAuthenticated) {
-      setCurrentView('login');
-      return;
-    }
-
-    setLoading(true);
-    setSuccessMsg('');
-    setErrorMsg('');
-
+    if (!isAuthenticated) { setCurrentView('login'); return; }
+    setLoading(true); setSuccessMsg(''); setErrorMsg('');
     try {
       const res = await fetch('/api/support/tickets', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`
-        },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ subject, message, priority })
       });
-
       const data = await res.json();
-      if (res.ok) {
-        setSuccessMsg('Ticket de soporte creado exitosamente. Nuestro equipo te responderá a la brevedad.');
-        setSubject('');
-        setMessage('');
-      } else {
-        setErrorMsg(data.error || 'Error al enviar ticket');
-      }
+      if (!res.ok) throw new Error(data.error || 'No se pudo enviar la consulta');
+      setSuccessMsg('Tu solicitud quedó registrada. Vas a poder seguirla desde tu Portal Cliente.');
+      setSubject(''); setMessage(''); setPriority('medium');
     } catch (err) {
-      setErrorMsg('Error de conexión con el servidor');
-    } finally {
-      setLoading(false);
-    }
+      setErrorMsg(err instanceof Error ? err.message : 'Error de conexión con el servidor');
+    } finally { setLoading(false); }
   };
 
-  return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
-      <div className="space-y-4 text-center">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center justify-center gap-3">
-          <Headphones className="w-8 h-8 text-blue-600" />
-          Centro de Soporte y Atención al Cliente
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          ¿Tienes dudas sobre tus licencias, pagos o funcionamiento de Conductores Pro? Estamos aquí para ayudarte.
-        </p>
+  return <div className="min-h-[75vh] bg-[#080d19] px-4 py-14 text-white sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1180px]">
+      <div className="mb-12 grid gap-8 lg:grid-cols-[1fr_.7fr] lg:items-end">
+        <div><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-400/10 px-3 py-2 text-[9px] font-bold tracking-[.18em] text-teal-200"><span className="h-1.5 w-1.5 rounded-full bg-teal-300"/> CUSTOMER EXPERIENCE</div><h1 className="font-['Space_Grotesk'] text-4xl font-semibold tracking-tight sm:text-5xl">Estamos para<br/><span className="bg-gradient-to-r from-blue-300 via-teal-200 to-violet-300 bg-clip-text text-transparent">destrabar lo que sigue.</span></h1><p className="mt-5 max-w-xl text-sm leading-7 text-slate-400">Contanos qué necesitás. Nuestro equipo te acompaña con tus productos, licencias y servicios de MarketAI.</p></div>
+        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#121e39] to-[#0c1426] p-5"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Headphones size={23}/></span><div><b className="block text-sm">Centro de asistencia MarketAI</b><span className="mt-1 block text-[10px] text-slate-500">Atención centralizada para tu cuenta y tus servicios.</span></div><Sparkles className="ml-auto text-violet-300" size={19}/></div>
       </div>
-
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 lg:p-12 shadow-sm space-y-8">
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white">Crear Consulta o Ticket de Soporte</h3>
-
-        {!isAuthenticated && (
-          <div className="p-4 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 rounded-xl text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between">
-            <span>Debes iniciar sesión para crear y dar seguimiento a tus tickets de soporte.</span>
-            <button onClick={() => setCurrentView('login')} className="px-4 py-2 bg-amber-600 text-white rounded-lg font-semibold">
-              Iniciar Sesión
-            </button>
-          </div>
-        )}
-
-        {successMsg && (
-          <div className="p-4 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900 rounded-xl text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 shrink-0" />
-            {successMsg}
-          </div>
-        )}
-
-        {errorMsg && (
-          <div className="p-4 bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 rounded-xl text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
-            <AlertCircle className="w-5 h-5 shrink-0" />
-            {errorMsg}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Asunto de la Consulta</label>
-            <input
-              type="text"
-              required
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="Ej. Problema al activar mi licencia en Conductores Pro"
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Prioridad</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="low">Baja</option>
-                <option value="medium">Media</option>
-                <option value="high">Alta</option>
-                <option value="urgent">Urgente</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Mensaje Detallado</label>
-            <textarea
-              required
-              rows={5}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Describe detalladamente tu inconveniente o pregunta..."
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || !isAuthenticated}
-            className="w-full py-4 text-sm font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-colors shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <Send className="w-4 h-4" />
-            {loading ? 'Enviando...' : 'Enviar Ticket de Soporte'}
-          </button>
-        </form>
+      <div className="grid gap-7 lg:grid-cols-[.72fr_1.28fr]">
+        <div className="space-y-4">
+          {[{icon:FileKey2,title:'Licencias y productos',text:'Activación, dispositivos y acceso a tus herramientas.'},{icon:MessageSquareText,title:'Servicios contratados',text:'Consultas sobre proyectos, campañas y entregables.'},{icon:ShieldCheck,title:'Cuenta y seguridad',text:'Ayuda con tu acceso y los datos de tu cuenta.'}].map((item) => {const Icon=item.icon;return <div key={item.title} className="flex gap-4 rounded-2xl border border-white/10 bg-[#0d1527] p-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.04] text-blue-300"><Icon size={19}/></span><div><b className="text-xs text-slate-100">{item.title}</b><p className="mt-2 text-[11px] leading-5 text-slate-500">{item.text}</p></div></div>;})}
+          <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.06] p-5"><LifeBuoy size={20} className="mb-3 text-violet-200"/><b className="text-xs text-violet-100">Un espacio para resolver</b><p className="mt-2 text-[11px] leading-5 text-slate-400">Tus solicitudes quedan asociadas a tu cuenta para que puedas consultar su seguimiento desde el Portal Cliente.</p></div>
+        </div>
+        <div className="rounded-[24px] border border-white/10 bg-gradient-to-br from-[#121d34] to-[#0b1222] p-6 shadow-[0_25px_80px_rgba(0,0,0,.25)] sm:p-9">
+          <div className="mb-7 flex items-center justify-between"><div><div className="text-[9px] font-bold tracking-[.18em] text-blue-300">NEW SUPPORT REQUEST</div><h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-semibold">Crear una solicitud</h2></div><span className="grid h-11 w-11 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Send size={18}/></span></div>
+          {!isAuthenticated && <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-400/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between"><span className="text-xs leading-5 text-amber-100">Iniciá sesión para crear una solicitud y consultar su seguimiento.</span><button onClick={() => setCurrentView('login')} className="inline-flex shrink-0 items-center gap-2 text-xs font-bold text-amber-200">Iniciar sesión <ArrowUpRight size={14}/></button></div>}
+          {successMsg && <div className="mb-5 flex items-center gap-2 rounded-xl border border-teal-300/20 bg-teal-400/10 p-3 text-xs text-teal-200"><CheckCircle2 size={16}/>{successMsg}</div>}
+          {errorMsg && <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl border border-rose-300/20 bg-rose-400/10 p-3 text-xs text-rose-200"><AlertCircle size={16}/>{errorMsg}</div>}
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Asunto<input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="¿En qué podemos ayudarte?" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none transition focus:border-blue-400/60"/></label>
+            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Prioridad<select value={priority} onChange={(e) => setPriority(e.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option><option value="urgent">Urgente</option></select></label>
+            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Detalle de tu consulta<textarea required maxLength={10000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Contanos qué pasó y qué necesitás resolver..." className="resize-y rounded-xl border border-white/10 bg-[#080f1e] px-4 py-3 text-xs leading-6 text-white outline-none transition focus:border-blue-400/60"/></label>
+            <button type="submit" disabled={loading || !isAuthenticated} className="ma-button ma-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Enviando solicitud…' : 'Enviar solicitud'} <ArrowUpRight size={17}/></button>
+          </form>
+        </div>
       </div>
     </div>
-  );
+  </div>;
 }
