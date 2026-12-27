@@ -25,6 +25,16 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   const [downloadingRelease, setDownloadingRelease] = useState<number | null>(null);
   const [downloadError, setDownloadError] = useState('');
 
+  const activeEntitlements = [
+    ...(dashboardData?.subscriptions || []).filter((item: any) => ['active', 'trialing'].includes(item.status)).map((item: any) => ({ name: item.product_name || item.plan_name, slug: item.product_slug || '', source: 'subscription' })),
+    ...(dashboardData?.licenses || []).filter((item: any) => item.status === 'active' && new Date(item.expires_at).getTime() > Date.now()).map((item: any) => ({ name: item.product_name, slug: item.product_slug || '', source: 'license' }))
+  ].filter((item: any, index: number, all: any[]) => all.findIndex((candidate: any) => candidate.slug && candidate.slug === item.slug) === index);
+  const activeSlugs = activeEntitlements.map((item: any) => String(item.slug).toLowerCase());
+  const hasAdsModule = activeSlugs.some((slug: string) => /meta|ads|agencia|marketing|publicidad/.test(slug));
+  const hasStoreModule = activeSlugs.some((slug: string) => /tienda|ecommerce|e-commerce|woocommerce|shopify|tiendanube/.test(slug));
+  const hasLicenses = (dashboardData?.licenses || []).length > 0;
+  const hasDownloads = (dashboardData?.releases || []).length > 0;
+
   useEffect(() => {
     async function fetchDashboard() {
       if (!token) { setLoading(false); return; }
@@ -149,36 +159,10 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
         >
           Suscripciones y Pagos
         </button>
-        <button
-          onClick={() => setActiveTab('licenses')}
-          className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'licenses' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
-        >
-          Licencias y Dispositivos
-        </button>
-        <button
-          onClick={() => setActiveTab('marketing')}
-          className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'marketing' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
-        >
-          <BarChart2 className="w-3.5 h-3.5" /> Meta Ads
-        </button>
-        <button
-          onClick={() => setActiveTab('social')}
-          className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'social' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
-        >
-          <Share2 className="w-3.5 h-3.5" /> Redes y Creatividades
-        </button>
-        <button
-          onClick={() => setActiveTab('store')}
-          className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'store' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
-        >
-          <ShoppingBag className="w-3.5 h-3.5" /> Tienda Online
-        </button>
-        <button
-          onClick={() => setActiveTab('downloads')}
-          className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'downloads' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
-        >
-          Descargas
-        </button>
+        {hasLicenses && <button onClick={() => setActiveTab('licenses')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'licenses' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}>Licencias y dispositivos</button>}
+        {hasAdsModule && <><button onClick={() => setActiveTab('marketing')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'marketing' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><BarChart2 className="w-3.5 h-3.5"/> Meta Ads</button><button onClick={() => setActiveTab('social')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'social' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><Share2 className="w-3.5 h-3.5"/> Creatividades</button></>}
+        {hasStoreModule && <button onClick={() => setActiveTab('store')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'store' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><ShoppingBag className="w-3.5 h-3.5"/> Tienda online</button>}
+        {hasDownloads && <button onClick={() => setActiveTab('downloads')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'downloads' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}>Descargas</button>}
         <button
           onClick={() => setActiveTab('support')}
           className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'support' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}
@@ -192,54 +176,15 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
         
         {activeTab === 'overview' && (
           <div className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2 shadow-sm">
-                <span className="text-xs text-slate-500">Suscripciones Activas</span>
-                <p className="text-3xl font-bold text-slate-900 dark:text-white">
-                  {dashboardData?.subscriptions?.filter((sub: any) => ['active', 'trialing'].includes(sub.status)).length || 0}
-                </p>
-              </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2 shadow-sm">
-                <span className="text-xs text-slate-500">Licencias Emitidas</span>
-                <p className="text-3xl font-bold text-slate-900 dark:text-white">
-                  {dashboardData?.licenses?.length || 0}
-                </p>
-              </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2 shadow-sm">
-                <span className="text-xs text-slate-500">Campañas Activas</span>
-                <p className="text-3xl font-bold text-slate-900 dark:text-white">—</p>
-              </div>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-2 shadow-sm">
-                <span className="text-xs text-slate-500">Tickets de Soporte</span>
-                <p className="text-3xl font-bold text-slate-900 dark:text-white">
-                  {dashboardData?.tickets?.length || 0}
-                </p>
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div className="rounded-2xl border border-white/10 bg-[#101a2d] p-5"><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Suscripciones activas</span><p className="mt-3 text-3xl font-bold text-white">{dashboardData?.subscriptions?.filter((sub: any) => ['active', 'trialing'].includes(sub.status)).length || 0}</p></div>
+              <div className="rounded-2xl border border-white/10 bg-[#101a2d] p-5"><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Licencias emitidas</span><p className="mt-3 text-3xl font-bold text-white">{dashboardData?.licenses?.length || 0}</p></div>
+              <div className="rounded-2xl border border-white/10 bg-[#101a2d] p-5"><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Servicios habilitados</span><p className="mt-3 text-3xl font-bold text-white">{activeEntitlements.length}</p></div>
+              <div className="rounded-2xl border border-white/10 bg-[#101a2d] p-5"><span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Solicitudes de soporte</span><p className="mt-3 text-3xl font-bold text-white">{dashboardData?.tickets?.length || 0}</p></div>
             </div>
-
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 shadow-sm space-y-6">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Estado de Contrataciones y Módulos</h3>
-              <p className="text-xs text-slate-500">Los módulos habilitados corresponden a tus servicios activos en MarketAI.</p>
-              
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#111d33] space-y-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">{dashboardData?.licenses?.some((lic: any) => lic.product_name === 'Conductores Pro' && lic.status === 'active') ? 'Con licencia' : 'Sin licencia'}</span>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Conductores Pro (App Android)</h4>
-                  <p className="text-xs text-slate-500">{dashboardData?.licenses?.some((lic: any) => lic.product_name === 'Conductores Pro' && lic.status === 'active') ? 'Tu licencia está registrada en esta cuenta.' : 'La licencia aparecerá aquí cuando se emita y active.'}</p>
-                </div>
-
-                <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Sin conectar</span>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Gestión Meta Ads & Leads</h4>
-                  <p className="text-xs text-slate-500">Las métricas aparecerán cuando se conecten las cuentas publicitarias del cliente.</p>
-                </div>
-
-                <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 space-y-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">A solicitud</span>
-                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">Tiendas Online WooCommerce</h4>
-                  <p className="text-xs text-slate-500">El servicio se habilitará cuando exista una tienda asignada a tu cuenta.</p>
-                </div>
-              </div>
+            <div className="rounded-3xl border border-white/10 bg-[#0d1527] p-6 sm:p-8 space-y-5">
+              <div><h3 className="text-lg font-bold text-white">Tus productos y servicios</h3><p className="mt-1 text-xs text-slate-400">Este portal muestra únicamente los servicios con una suscripción vigente o una licencia activa en tu cuenta.</p></div>
+              {activeEntitlements.length ? <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">{activeEntitlements.map((item: any) => <article key={item.slug || item.name} className="rounded-2xl border border-blue-300/15 bg-gradient-to-br from-[#14213b] to-[#0d1527] p-5"><span className="inline-flex rounded-full border border-teal-300/20 bg-teal-300/10 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-teal-200">Servicio habilitado</span><h4 className="mt-4 text-base font-bold text-white">{item.name}</h4><p className="mt-2 text-xs leading-6 text-slate-400">{item.source === 'license' ? 'Producto con licencia vinculada a tu cuenta.' : 'Producto incluido en una suscripción vigente.'}</p></article>)}</div> : <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-7 text-center"><p className="text-sm font-semibold text-slate-200">Todavía no tenés servicios habilitados.</p><p className="mt-2 text-xs text-slate-500">Cuando contrates un producto o servicio, aparecerá aquí su espacio de gestión.</p><button onClick={() => setCurrentView('home')} className="mt-4 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white">Explorar soluciones MarketAI</button></div>}
             </div>
           </div>
         )}
@@ -279,7 +224,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           </div>
         )}
 
-        {activeTab === 'licenses' && (
+        {activeTab === 'licenses' && hasLicenses && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-6">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Licencias y Dispositivos Autorizados</h3>
             {dashboardData?.licenses?.length === 0 ? (
@@ -303,7 +248,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           </div>
         )}
 
-        {activeTab === 'marketing' && (
+        {activeTab === 'marketing' && hasAdsModule && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-8">
             <div className="flex items-center justify-between">
               <div>
@@ -334,7 +279,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           </div>
         )}
 
-        {activeTab === 'social' && (
+        {activeTab === 'social' && hasAdsModule && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-6">
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">Gestión de Creatividades y Aprobaciones</h3>
@@ -349,7 +294,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           </div>
         )}
 
-        {activeTab === 'store' && (
+        {activeTab === 'store' && hasStoreModule && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-6">
             <div className="flex items-center justify-between">
               <div>
@@ -368,7 +313,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           </div>
         )}
 
-        {activeTab === 'downloads' && (
+        {activeTab === 'downloads' && hasDownloads && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-6">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Descargas de Software</h3>
             <div className="space-y-4">
