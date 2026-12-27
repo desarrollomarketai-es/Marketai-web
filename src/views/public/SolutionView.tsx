@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, Check, CircleHelp, Layers3, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, CircleHelp, Sparkles } from 'lucide-react';
 
 interface Props { view: string; setCurrentView: (view:string)=>void; }
 type Solution = {
