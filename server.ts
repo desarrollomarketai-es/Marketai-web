@@ -128,6 +128,9 @@ function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) 
         return res.status(401).json({ error: 'La cuenta ya no está disponible. Iniciá sesión nuevamente.' });
       }
       req.user = currentUser as AuthRequest['user'];
+      // Authenticated responses may contain account, billing or license data.
+      res.setHeader('Cache-Control', 'no-store, private');
+      res.setHeader('Pragma', 'no-cache');
       return next();
     } catch (error) {
       console.error('Authentication account lookup failed:', error);
