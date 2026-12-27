@@ -328,7 +328,9 @@ app.get('/api/client/dashboard', authenticateToken, async (req: AuthRequest, res
     const [orders] = await pool.query('SELECT o.*, p.name as plan_name, pr.name as product_name, pr.slug as product_slug FROM orders o JOIN plans p ON o.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE o.user_id = ? ORDER BY o.created_at DESC LIMIT 10', [userId]);
     const [tickets] = await pool.query('SELECT * FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC', [userId]);
     const [releases] = await pool.query(
-      `SELECT DISTINCT pr.* FROM product_releases pr
+      `SELECT DISTINCT pr.*, p.name AS product_name, p.slug AS product_slug
+       FROM product_releases pr
+       JOIN products p ON p.id = pr.product_id
        JOIN licenses l ON l.product_id = pr.product_id
        WHERE l.user_id = ? AND l.status = 'active' AND l.expires_at > NOW()
          AND (l.subscription_id IS NULL OR EXISTS (
