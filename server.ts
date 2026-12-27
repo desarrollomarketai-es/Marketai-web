@@ -795,6 +795,28 @@ app.patch('/api/admin/tickets/:ticketId', authenticateToken, requireAdmin, async
   }
 });
 
+app.patch('/api/admin/inquiries/:inquiryId', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const inquiryId = Number(req.params.inquiryId);
+  const status = req.body?.status;
+  const allowedStatuses = ['new', 'in_progress', 'closed'];
+  if (!Number.isSafeInteger(inquiryId) || inquiryId <= 0 || !allowedStatuses.includes(status)) {
+    return res.status(400).json({ error: 'Identificador o estado de consulta inválido.' });
+  }
+  try {
+    const pool = getDbPool();
+    const [existing] = await pool.query('SELECT id FROM contact_inquiries WHERE id = ? LIMIT 1', [inquiryId]);
+    if ((existing as any[]).length === 0) return res.status(404).json({ error: 'Consulta no encontrada.' });
+    await pool.query('UPDATE contact_inquiries SET status = ? WHERE id = ?', [status, inquiryId]);
+    await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "CONTACT_INQUIRY_STATUS", ?)', [
+      req.user?.id, JSON.stringify({ inquiry_id: inquiryId, status })
+    ]);
+    res.json({ message: 'Estado de la consulta actualizado.', inquiryId, status });
+  } catch (error) {
+    console.error('Commercial inquiry status update failed.');
+    res.status(500).json({ error: 'No se pudo actualizar la consulta.' });
+  }
+});
+
 // ==================== VITE MIDDLEWARE SETUP ====================
 
 async function startServer() {
