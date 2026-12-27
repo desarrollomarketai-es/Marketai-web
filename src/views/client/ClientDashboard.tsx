@@ -43,7 +43,9 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   const activeSlugs = activeEntitlements.map((item: any) => String(item.slug).toLowerCase());
   const hasAdsModule = activeSlugs.some((slug: string) => /meta|ads|agencia|marketing|publicidad/.test(slug));
   const hasStoreModule = activeSlugs.some((slug: string) => /tienda|ecommerce|e-commerce|woocommerce|shopify|tiendanube/.test(slug));
-  const hasLicenses = (dashboardData?.licenses || []).length > 0;
+  const hasLicenses = (dashboardData?.licenses || []).some((item: any) =>
+    item.status === 'active' && new Date(item.expires_at).getTime() > Date.now()
+  );
   const hasDownloads = (dashboardData?.releases || []).length > 0;
 
   useEffect(() => {
