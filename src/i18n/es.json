@@ -305,5 +305,25 @@
     "launchTitle2": "a la ruta.",
     "launchLead": "Estamos preparando el lanzamiento comercial, la contratación y la distribución segura de la aplicación. Dejá tu consulta y te contamos las novedades.",
     "ask": "Consultar por Conductores Pro"
+  },
+  "authPage": {
+    "loginEyebrow": "El próximo paso",
+    "loginAccent": "empieza con una idea.",
+    "loginLead": "Tu espacio para acceder a soluciones digitales, administrar tus servicios y seguir avanzando con tecnología inteligente.",
+    "loginFoot": "ACCESO SEGURO A TU ESPACIO MARKETAI",
+    "loginStep": "BIENVENIDO DE NUEVO",
+    "registerEyebrow": "Tu próximo capítulo",
+    "registerAccent": "con nuevas posibilidades.",
+    "registerLead": "Creá tu espacio MarketAI para administrar tus productos, servicios, licencias y solicitudes en un solo lugar.",
+    "registerFoot": "TU ESPACIO DIGITAL, EN UN SOLO LUGAR",
+    "registerStep": "CREAR CUENTA",
+    "emailPlaceholder": "correo@ejemplo.com",
+    "namePlaceholder": "Tu nombre completo",
+    "passwordPlaceholder": "Mínimo 8 caracteres",
+    "logging": "Ingresando…",
+    "registering": "Creando cuenta…",
+    "secure": "Tus datos se transmiten mediante una conexión segura.",
+    "loginError": "No pudimos conectar con MarketAI. Intentá nuevamente.",
+    "registerError": "No se pudo crear la cuenta"
   }
 }
