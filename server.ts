@@ -833,8 +833,28 @@ app.patch('/api/admin/plans/:planId', authenticateToken, requireAdmin, async (re
   }
   try {
     const pool = getDbPool();
-    const [existingPlans] = await pool.query('SELECT id FROM plans WHERE id = ? LIMIT 1', [planId]);
-    if ((existingPlans as any[]).length === 0) return res.status(404).json({ error: 'Plan no encontrado.' });
+    const [existingPlans] = await pool.query(
+      'SELECT id, price, currency, billing_interval, trial_days FROM plans WHERE id = ? LIMIT 1',
+      [planId]
+    );
+    const existingPlan = (existingPlans as any[])[0];
+    if (!existingPlan) return res.status(404).json({ error: 'Plan no encontrado.' });
+
+    const termsChanged =
+      Number(existingPlan.price) !== price ||
+      String(existingPlan.currency).toUpperCase() !== currency ||
+      existingPlan.billing_interval !== interval ||
+      Number(existingPlan.trial_days) !== trialDays;
+    if (termsChanged) {
+      const [usageRows] = await pool.query(
+        'SELECT (SELECT COUNT(*) FROM subscriptions WHERE plan_id = ?) + (SELECT COUNT(*) FROM orders WHERE plan_id = ?) AS usage_count',
+        [planId, planId]
+      );
+      if (Number((usageRows as any[])[0]?.usage_count || 0) > 0) {
+        return res.status(409).json({ error: 'Este plan ya tiene suscripciones u órdenes asociadas. Para cambiar precio, moneda, período o prueba, creá un plan nuevo y conservá el historial.' });
+      }
+    }
+
     await pool.query(
       'UPDATE plans SET name = ?, description = ?, price = ?, currency = ?, billing_interval = ?, trial_days = ?, is_active = ? WHERE id = ?',
       [name, description || null, price, currency, interval, trialDays, body.is_active, planId]
