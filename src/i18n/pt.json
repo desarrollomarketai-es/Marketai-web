@@ -131,7 +131,10 @@
       "customer": "Cliente",
       "license": "Chave de licença",
       "devices": "Dispositivos",
-      "account": "Conta"
+      "account": "Conta",
+      "active": "Ativa",
+      "expired": "Expirada",
+      "subscriptionExpired": "Assinatura vencida"
     }
   },
   "footer": {
