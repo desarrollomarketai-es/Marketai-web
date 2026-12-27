@@ -99,7 +99,7 @@
     "metrics": {
       "users": "Registered users",
       "subscriptions": "Current subscriptions",
-      "revenue": "Approved revenue",
+      "revenue": "Approved revenue (ARS)",
       "licenses": "Active licenses",
       "inquiries": "New inquiries"
     },
