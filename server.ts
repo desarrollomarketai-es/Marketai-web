@@ -681,7 +681,21 @@ app.get('/api/admin/operations', authenticateToken, requireAdmin, async (_req: A
       pool.query('SELECT pl.*, p.name AS product_name FROM plans pl JOIN products p ON p.id = pl.product_id ORDER BY pl.created_at DESC LIMIT 200'),
       pool.query('SELECT s.*, u.email, u.full_name, pl.name AS plan_name FROM subscriptions s JOIN users u ON u.id = s.user_id JOIN plans pl ON pl.id = s.plan_id ORDER BY s.created_at DESC LIMIT 200'),
       pool.query('SELECT o.*, u.email, pl.name AS plan_name FROM orders o JOIN users u ON u.id = o.user_id JOIN plans pl ON pl.id = o.plan_id ORDER BY o.created_at DESC LIMIT 200'),
-      pool.query('SELECT l.*, u.email, p.name AS product_name FROM licenses l JOIN users u ON u.id = l.user_id JOIN products p ON p.id = l.product_id ORDER BY l.created_at DESC LIMIT 200'),
+      pool.query(`SELECT l.*, u.email, p.name AS product_name,
+        CASE WHEN l.expires_at > NOW() THEN 1 ELSE 0 END AS license_is_current,
+        CASE
+          WHEN l.subscription_id IS NULL THEN 1
+          WHEN EXISTS (
+            SELECT 1 FROM subscriptions s
+            WHERE s.id = l.subscription_id
+              AND s.status IN ('active', 'trialing')
+              AND s.current_period_end > NOW()
+          ) THEN 1 ELSE 0
+        END AS subscription_is_current
+       FROM licenses l
+       JOIN users u ON u.id = l.user_id
+       JOIN products p ON p.id = l.product_id
+       ORDER BY l.created_at DESC LIMIT 200`),
       pool.query('SELECT t.*, u.email, u.full_name FROM support_tickets t JOIN users u ON u.id = t.user_id ORDER BY t.created_at DESC LIMIT 200'),
       pool.query('SELECT * FROM contact_inquiries ORDER BY created_at DESC LIMIT 200')
     ]);
