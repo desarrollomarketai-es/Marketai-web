@@ -325,6 +325,7 @@
     "registering": "Creating account…",
     "secure": "Your data is transmitted over a secure connection.",
     "loginError": "We couldn't connect to MarketAI. Please try again.",
-    "registerError": "The account could not be created"
+    "registerError": "The account could not be created",
+    "kicker": "MARKETAI / DIGITAL ACCESS"
   }
 }
