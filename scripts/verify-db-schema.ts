@@ -17,7 +17,8 @@ try {
   for (const migration of [
     'db/migrations/001_contact_inquiries.sql',
     'db/migrations/002_disable_implicit_plan_trials.sql',
-    'db/migrations/003_restrict_license_subscription_delete.sql'
+    'db/migrations/003_restrict_license_subscription_delete.sql',
+    'db/migrations/004_user_account_status.sql'
   ]) {
     await connection.query(await readFile(migration, 'utf8'));
   }
@@ -26,7 +27,8 @@ try {
   for (const migration of [
     'db/migrations/001_contact_inquiries.sql',
     'db/migrations/002_disable_implicit_plan_trials.sql',
-    'db/migrations/003_restrict_license_subscription_delete.sql'
+    'db/migrations/003_restrict_license_subscription_delete.sql',
+    'db/migrations/004_user_account_status.sql'
   ]) {
     await connection.query(await readFile(migration, 'utf8'));
   }
@@ -37,6 +39,14 @@ try {
   const tableNames = new Set((tables as Array<{ TABLE_NAME: string }>).map((row) => row.TABLE_NAME));
   for (const required of ['users', 'products', 'plans', 'subscriptions', 'orders', 'licenses', 'license_devices', 'product_releases', 'support_tickets', 'contact_inquiries', 'audit_logs']) {
     if (!tableNames.has(required)) throw new Error(`Required table missing after schema/migrations: ${required}`);
+  }
+
+  const [accountStatusColumns] = await connection.query(
+    "SELECT COLUMN_TYPE, COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'account_status'"
+  );
+  const accountStatusColumn = (accountStatusColumns as any[])[0];
+  if (!accountStatusColumn || !String(accountStatusColumn.COLUMN_TYPE).includes("'active'") || !String(accountStatusColumn.COLUMN_TYPE).includes("'suspended'") || accountStatusColumn.COLUMN_DEFAULT !== 'active') {
+    throw new Error("users.account_status must support active/suspended and default to active");
   }
 
   const [trialRows] = await connection.query(
@@ -91,7 +101,7 @@ try {
     await connection.rollback();
   }
 
-  console.log('MariaDB schema and migrations verified: required tables, zero-day trial default, RESTRICT license FK, deletion guard and repeatable migrations.');
+  console.log('MariaDB schema and migrations verified: required tables, active/suspended account state, zero-day trial default, RESTRICT license FK, deletion guard and repeatable migrations.');
 } finally {
   await connection.end();
 }
