@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NULL, -- NULL if authenticated exclusively via OAuth
     full_name VARCHAR(150) NOT NULL,
     role ENUM('client', 'admin', 'support', 'finance') DEFAULT 'client',
+    account_status ENUM('active', 'suspended') NOT NULL DEFAULT 'active',
     email_verified BOOLEAN DEFAULT FALSE,
     verification_token VARCHAR(255) NULL,
     reset_password_token VARCHAR(255) NULL,
