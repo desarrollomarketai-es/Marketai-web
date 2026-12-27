@@ -110,7 +110,8 @@
       "revoke": "Revoke",
       "reactivate": "Reactivate",
       "save": "Save",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "suspend": "Suspend"
     },
     "labels": {
       "email": "Email",
@@ -129,7 +130,8 @@
       "action": "Action",
       "customer": "Customer",
       "license": "License key",
-      "devices": "Devices"
+      "devices": "Devices",
+      "account": "Account"
     }
   },
   "footer": {
