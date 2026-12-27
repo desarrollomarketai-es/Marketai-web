@@ -23,7 +23,7 @@ const statusTone = (status: string) => ['active', 'approved', 'trialing', 'resol
 
 export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const { t } = useLanguage();
-  const { user, token, isAdmin } = useAuth();
+  const { user, token, isAdmin, checkAuth } = useAuth();
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [stats, setStats] = useState<any>(null);
   const [data, setData] = useState<any>(null);
@@ -50,6 +50,9 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
         fetch('/api/admin/operations', { headers }),
       ]);
       if (!statsResponse.ok || !operationsResponse.ok) {
+        if ([401, 403].includes(statsResponse.status) || [401, 403].includes(operationsResponse.status)) {
+          await checkAuth();
+        }
         throw new Error('No se pudieron cargar los datos administrativos. Verificá los permisos y la conexión.');
       }
       const [statsJson, operationsJson] = await Promise.all([statsResponse.json(), operationsResponse.json()]);
@@ -60,7 +63,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
     } finally {
       setLoading(false);
     }
-  }, [token, isAdmin]);
+  }, [token, isAdmin, checkAuth]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
