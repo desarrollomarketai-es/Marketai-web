@@ -28,6 +28,9 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Aplicar el sistema oscuro premium al portal cliente.
 - [x] Completar páginas comerciales detalladas por solución con alcance, beneficios, proceso y preguntas frecuentes.
 - [x] Mostrar únicamente módulos respaldados por suscripción vigente, licencia activa u orden aprobada en el portal de clientes.
+- [x] Exigir período de suscripción vigente para conceder acceso a módulos del portal.
+- [x] Evitar que órdenes asociadas a suscripciones vencidas mantengan acceso permanente.
+- [x] Establecer cero días de prueba por defecto en planes nuevos y documentar migración para bases existentes.
 - [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
 - [ ] Revisar responsive, accesibilidad, estados de carga, error y vacío.
 
