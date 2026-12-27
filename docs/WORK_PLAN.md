@@ -20,7 +20,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Traducir formularios, mensajes de envío y tarjetas principales de contacto/soporte.
 - [x] Traducir páginas de inicio de sesión y registro, incluida la validación y estados de envío.
 - [x] Traducir la página comercial de Conductores Pro y sus mockups conceptuales.
-- [x] Traducir navegación, métricas principales y acciones de licencias/cuentas del panel administrativo.
+- [x] Traducir navegación, métricas principales, acciones de licencias/cuentas y estados/prioridades de tickets del panel administrativo.
 - [x] Traducir navegación, métricas, secciones principales, descargas y soporte del Portal Cliente.
 - [x] Retirar promesas de aprobación de creatividades no implementadas y referencias de tienda que asumían WooCommerce como plataforma única.
 - [ ] Traducir íntegramente el contenido descriptivo de cada solución, textos secundarios de contacto y tablas/estados del panel; todavía hay fragmentos en español.
