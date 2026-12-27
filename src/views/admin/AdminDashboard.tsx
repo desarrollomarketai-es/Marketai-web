@@ -37,6 +37,10 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const [catalogMessage, setCatalogMessage] = useState('');
   const [catalogError, setCatalogError] = useState('');
   const [productForm, setProductForm] = useState({ name: '', slug: '', tagline: '', description: '' });
+  const [editingProductId, setEditingProductId] = useState<number | null>(null);
+  const [editingProductActive, setEditingProductActive] = useState(true);
+  const [editingPlanId, setEditingPlanId] = useState<number | null>(null);
+  const [editingPlanActive, setEditingPlanActive] = useState(true);
   const [planForm, setPlanForm] = useState({ product_id: '', name: '', description: '', price: '', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' });
 
   const loadData = useCallback(async () => {
@@ -72,14 +76,17 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
     if (!token || catalogSaving) return;
     setCatalogSaving(true); setCatalogError(''); setCatalogMessage('');
     try {
-      const response = await fetch('/api/admin/products', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(productForm),
+      const editing = editingProductId !== null;
+      const response = await fetch(editing ? `/api/admin/products/${editingProductId}` : '/api/admin/products', {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(editing ? { ...productForm, is_active: editingProductActive } : productForm),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'No se pudo crear el producto');
+      if (!response.ok) throw new Error(result.error || 'No se pudo guardar el producto');
       setProductForm({ name: '', slug: '', tagline: '', description: '' });
-      setCatalogMessage('Producto creado correctamente.');
+      setEditingProductId(null);
+      setCatalogMessage(editing ? 'Producto actualizado correctamente.' : 'Producto creado correctamente.');
       await loadData();
     } catch (err) { setCatalogError(err instanceof Error ? err.message : 'Error al crear el producto'); }
     finally { setCatalogSaving(false); }
@@ -90,17 +97,49 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
     if (!token || catalogSaving) return;
     setCatalogSaving(true); setCatalogError(''); setCatalogMessage('');
     try {
-      const response = await fetch('/api/admin/plans', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ ...planForm, product_id: Number(planForm.product_id), price: Number(planForm.price), trial_days: Number(planForm.trial_days) }),
+      const editing = editingPlanId !== null;
+      const response = await fetch(editing ? `/api/admin/plans/${editingPlanId}` : '/api/admin/plans', {
+        method: editing ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          ...planForm,
+          product_id: Number(planForm.product_id),
+          price: Number(planForm.price),
+          trial_days: Number(planForm.trial_days),
+          ...(editing ? { is_active: editingPlanActive } : {})
+        }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'No se pudo crear el plan');
+      if (!response.ok) throw new Error(result.error || 'No se pudo guardar el plan');
       setPlanForm({ product_id: '', name: '', description: '', price: '', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' });
-      setCatalogMessage('Plan creado correctamente.');
+      setEditingPlanId(null);
+      setCatalogMessage(editing ? 'Plan actualizado correctamente.' : 'Plan creado correctamente.');
       await loadData();
     } catch (err) { setCatalogError(err instanceof Error ? err.message : 'Error al crear el plan'); }
     finally { setCatalogSaving(false); }
+  };
+
+
+  const editProduct = (item: any) => {
+    setEditingProductId(item.id);
+    setEditingProductActive(Boolean(item.is_active));
+    setProductForm({ name: item.name || '', slug: item.slug || '', tagline: item.tagline || '', description: item.description || '' });
+    setCatalogError(''); setCatalogMessage('');
+  };
+
+  const editPlan = (item: any) => {
+    setEditingPlanId(item.id);
+    setEditingPlanActive(Boolean(item.is_active));
+    setPlanForm({
+      product_id: String(item.product_id),
+      name: item.name || '',
+      description: item.description || '',
+      price: String(item.price ?? ''),
+      currency: item.currency || 'ARS',
+      billing_interval: item.billing_interval || 'monthly',
+      trial_days: String(item.trial_days ?? 0)
+    });
+    setCatalogError(''); setCatalogMessage('');
   };
 
   const toggleProduct = async (item: any) => {
@@ -237,15 +276,15 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
     {catalogMessage && <div role="status" className="rounded-xl border border-teal-400/20 bg-teal-400/10 px-4 py-3 text-xs text-teal-200">{catalogMessage}</div>}
     <div className="grid gap-5 xl:grid-cols-2">
       <form onSubmit={saveProduct} className="space-y-3 rounded-2xl border border-white/10 bg-[#0d1527] p-5">
-        <h3 className="text-sm font-bold text-white">Agregar producto</h3>
+        <h3 className="text-sm font-bold text-white">{editingProductId ? 'Editar producto' : 'Agregar producto'}</h3>
         <input required maxLength={150} value={productForm.name} onChange={e => setProductForm(v => ({...v,name:e.target.value}))} placeholder="Nombre del producto" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
-        <input required maxLength={150} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={productForm.slug} onChange={e => setProductForm(v => ({...v,slug:e.target.value}))} placeholder="identificador-en-minusculas" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
+        <input required maxLength={150} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" disabled={editingProductId !== null} value={productForm.slug} onChange={e => setProductForm(v => ({...v,slug:e.target.value}))} placeholder="identificador-en-minusculas" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
         <input maxLength={255} value={productForm.tagline} onChange={e => setProductForm(v => ({...v,tagline:e.target.value}))} placeholder="Frase breve" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
         <textarea maxLength={10000} value={productForm.description} onChange={e => setProductForm(v => ({...v,description:e.target.value}))} placeholder="Descripción" rows={2} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
-        <button disabled={catalogSaving} className="rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white disabled:opacity-50">{t('admin.actions.createProduct')}</button>
+        <div className="flex flex-wrap gap-2"><button disabled={catalogSaving} className="rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white disabled:opacity-50">{editingProductId ? 'Guardar cambios' : t('admin.actions.createProduct')}</button>{editingProductId !== null && <button type="button" onClick={() => { setEditingProductId(null); setProductForm({ name: '', slug: '', tagline: '', description: '' }); }} className="rounded-xl border border-white/10 px-4 py-3 text-xs font-bold text-slate-300">Cancelar</button>}</div>
       </form>
       <form onSubmit={savePlan} className="space-y-3 rounded-2xl border border-white/10 bg-[#0d1527] p-5">
-        <h3 className="text-sm font-bold text-white">Agregar plan</h3>
+        <h3 className="text-sm font-bold text-white">{editingPlanId ? 'Editar plan' : 'Agregar plan'}</h3>
         <select required value={planForm.product_id} onChange={e => setPlanForm(v => ({...v,product_id:e.target.value}))} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white">
           <option value="">Seleccionar producto</option>{list(data?.products).map((p:any)=><option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -253,11 +292,11 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
         <div className="grid grid-cols-2 gap-3"><input required type="number" min="0" step="0.01" value={planForm.price} onChange={e => setPlanForm(v => ({...v,price:e.target.value}))} aria-label="Precio" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/><input required maxLength={3} value={planForm.currency} onChange={e => setPlanForm(v => ({...v,currency:e.target.value.toUpperCase()}))} aria-label="Moneda" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/></div>
         <div className="grid grid-cols-2 gap-3"><select value={planForm.billing_interval} onChange={e => setPlanForm(v => ({...v,billing_interval:e.target.value}))} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"><option value="monthly">Mensual</option><option value="yearly">Anual</option></select><input type="number" min="0" max="365" value={planForm.trial_days} onChange={e => setPlanForm(v => ({...v,trial_days:e.target.value}))} aria-label="Días de prueba" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/></div>
         <textarea maxLength={10000} value={planForm.description} onChange={e => setPlanForm(v => ({...v,description:e.target.value}))} placeholder="Descripción del plan" rows={2} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
-        <button disabled={catalogSaving || !list(data?.products).length} className="rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white disabled:opacity-50">{t('admin.actions.createPlan')}</button>
+        <div className="flex flex-wrap gap-2"><button disabled={catalogSaving || !list(data?.products).length} className="rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white disabled:opacity-50">{editingPlanId ? 'Guardar cambios' : t('admin.actions.createPlan')}</button>{editingPlanId !== null && <button type="button" onClick={() => { setEditingPlanId(null); setPlanForm({ product_id: '', name: '', description: '', price: '', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' }); }} className="rounded-xl border border-white/10 px-4 py-3 text-xs font-bold text-slate-300">Cancelar</button>}</div>
       </form>
     </div>
-    <div><h3 className="mb-3 text-sm font-bold text-white">Productos</h3>{list(data?.products).length ? tableShell(['Producto','Identificador','Estado','Descripción','Acción'], data.products.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-semibold text-white">{item.name}</td><td className="px-5 py-4 font-mono text-slate-400">{item.slug}</td><td className="px-5 py-4">{item.is_active ? 'Activo' : 'Inactivo'}</td><td className="max-w-sm px-5 py-4 text-slate-500">{item.tagline || item.description || '—'}</td><td className="px-5 py-4"><button disabled={catalogSaving} onClick={()=>toggleProduct(item)} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5">{item.is_active?'Desactivar':'Activar'}</button></td></tr>)) : empty('No hay productos cargados.')}</div>
-    <div><h3 className="mb-3 text-sm font-bold text-white">Planes</h3>{list(data?.plans).length ? tableShell(['Plan','Producto','Precio','Período','Prueba','Estado','Acción'], data.plans.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-semibold text-white">{item.name}</td><td className="px-5 py-4">{item.product_name}</td><td className="px-5 py-4">{moneyLabel(item.price,item.currency)}</td><td className="px-5 py-4">{item.billing_interval}</td><td className="px-5 py-4">{item.trial_days} días</td><td className="px-5 py-4">{item.is_active ? 'Activo' : 'Inactivo'}</td><td className="px-5 py-4"><button disabled={catalogSaving} onClick={()=>togglePlan(item)} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5">{item.is_active?'Desactivar':'Activar'}</button></td></tr>)) : empty('No hay planes cargados.')}</div>
+    <div><h3 className="mb-3 text-sm font-bold text-white">Productos</h3>{list(data?.products).length ? tableShell(['Producto','Identificador','Estado','Descripción','Acción'], data.products.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-semibold text-white">{item.name}</td><td className="px-5 py-4 font-mono text-slate-400">{item.slug}</td><td className="px-5 py-4">{item.is_active ? 'Activo' : 'Inactivo'}</td><td className="max-w-sm px-5 py-4 text-slate-500">{item.tagline || item.description || '—'}</td><td className="px-5 py-4"><div className="flex gap-2"><button disabled={catalogSaving} onClick={()=>editProduct(item)} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5">Editar</button><button disabled={catalogSaving} onClick={()=>toggleProduct(item)} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5">{item.is_active?'Desactivar':'Activar'}</button></div></td></tr>)) : empty('No hay productos cargados.')}</div>
+    <div><h3 className="mb-3 text-sm font-bold text-white">Planes</h3>{list(data?.plans).length ? tableShell(['Plan','Producto','Precio','Período','Prueba','Estado','Acción'], data.plans.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-semibold text-white">{item.name}</td><td className="px-5 py-4">{item.product_name}</td><td className="px-5 py-4">{moneyLabel(item.price,item.currency)}</td><td className="px-5 py-4">{item.billing_interval}</td><td className="px-5 py-4">{item.trial_days} días</td><td className="px-5 py-4">{item.is_active ? 'Activo' : 'Inactivo'}</td><td className="px-5 py-4"><div className="flex gap-2"><button disabled={catalogSaving} onClick={()=>editPlan(item)} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5">Editar</button><button disabled={catalogSaving} onClick={()=>togglePlan(item)} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5">{item.is_active?'Desactivar':'Activar'}</button></div></td></tr>)) : empty('No hay planes cargados.')}</div>
   </div>;
   const subscriptionsView = () => <div className="space-y-3"><p className="text-[11px] leading-5 text-slate-500">Consulta de solo lectura. El estado y la renovación de suscripciones deberán sincronizarse desde el proveedor de pagos cuando Mercado Pago esté integrado y verificado.</p>{list(data?.subscriptions).length ? tableShell(['Cliente','Plan','Estado','Período actual','Próximo vencimiento'], data.subscriptions.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4"><b className="block text-white">{item.full_name}</b><small className="text-slate-500">{item.email}</small></td><td className="px-5 py-4">{item.plan_name}</td><td className="px-5 py-4"><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusTone(item.status)}`}>{item.status}</span></td><td className="px-5 py-4 text-slate-500">{dateLabel(item.current_period_start)}</td><td className="px-5 py-4 text-slate-500">{dateLabel(item.current_period_end)}</td></tr>)) : empty('No hay suscripciones registradas.')}</div>;
   const paymentsView = () => <div className="space-y-3"><p className="text-[11px] leading-5 text-slate-500">Órdenes en modo lectura. No se permite aprobar, rechazar ni reembolsar pagos manualmente: esos estados deben provenir de notificaciones verificadas de Mercado Pago.</p>{list(data?.orders).length ? tableShell(['Orden','Cliente','Plan','Importe','Estado','Fecha'], data.orders.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-mono text-slate-400">#{item.id}</td><td className="px-5 py-4">{item.email}</td><td className="px-5 py-4">{item.plan_name}</td><td className="px-5 py-4 font-semibold text-white">{moneyLabel(item.amount,item.currency)}</td><td className="px-5 py-4"><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusTone(item.status)}`}>{item.status}</span></td><td className="px-5 py-4 text-slate-500">{dateLabel(item.created_at)}</td></tr>)) : empty('No hay órdenes. Los pagos permanecerán deshabilitados hasta configurar Mercado Pago en el VPS.')}</div>;
