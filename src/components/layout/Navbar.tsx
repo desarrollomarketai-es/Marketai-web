@@ -6,14 +6,33 @@ import { Globe, Sun, Moon, Monitor, Shield, LogOut, User, Menu, X, ChevronDown, 
 
 interface NavbarProps { currentView: string; setCurrentView: (view: string) => void; }
 
-const menus = [
-  { label: 'Soluciones', items: [{title:'Inteligencia artificial',desc:'Agentes, asistentes y automatización',view:'solution-ai'},{title:'Software empresarial',desc:'Sistemas y plataformas a medida',view:'solution-software'},{title:'Automatización',desc:'Procesos conectados y eficientes',view:'solution-automation'}] },
-  { label: 'Productos', items: [{title:'Conductores Pro',desc:'Tecnología para conductores',view:'conductores-pro'},{title:'MarketAI Cleaner',desc:'Aplicación Android',view:'solution-cleaner'},{title:'Próximos productos',desc:'Nuestro ecosistema en expansión',view:'solution-products'}] },
-  { label: 'Servicios', items: [{title:'Tiendas online',desc:'Shopify · Tiendanube · WooCommerce',view:'solution-ecommerce'},{title:'Desarrollo a medida',desc:'Aplicaciones e integraciones',view:'solution-software'},{title:'Consultoría tecnológica',desc:'Estrategia y acompañamiento',view:'solution-consulting'}] },
-];
+const menuSets = {
+ es: [
+  {label:'Soluciones',items:[{title:'Inteligencia artificial',desc:'Agentes, asistentes y automatización',view:'solution-ai'},{title:'Software empresarial',desc:'Sistemas y plataformas a medida',view:'solution-software'},{title:'Automatización',desc:'Procesos conectados y eficientes',view:'solution-automation'}]},
+  {label:'Productos',items:[{title:'Conductores Pro',desc:'Tecnología para conductores',view:'conductores-pro'},{title:'MarketAI Cleaner',desc:'Aplicación Android',view:'solution-cleaner'},{title:'Próximos productos',desc:'Nuestro ecosistema en expansión',view:'solution-products'}]},
+  {label:'Servicios',items:[{title:'Tiendas online',desc:'Shopify · Tiendanube · WooCommerce',view:'solution-ecommerce'},{title:'Desarrollo a medida',desc:'Aplicaciones e integraciones',view:'solution-software'},{title:'Consultoría tecnológica',desc:'Estrategia y acompañamiento',view:'solution-consulting'}]}
+ ],
+ en: [
+  {label:'Solutions',items:[{title:'Artificial intelligence',desc:'Agents, assistants and automation',view:'solution-ai'},{title:'Business software',desc:'Custom systems and platforms',view:'solution-software'},{title:'Automation',desc:'Connected and efficient processes',view:'solution-automation'}]},
+  {label:'Products',items:[{title:'Conductores Pro',desc:'Technology for drivers',view:'conductores-pro'},{title:'MarketAI Cleaner',desc:'Android application',view:'solution-cleaner'},{title:'Upcoming products',desc:'Our expanding ecosystem',view:'solution-products'}]},
+  {label:'Services',items:[{title:'Online stores',desc:'Shopify · Tiendanube · WooCommerce',view:'solution-ecommerce'},{title:'Custom development',desc:'Applications and integrations',view:'solution-software'},{title:'Technology consulting',desc:'Strategy and guidance',view:'solution-consulting'}]}
+ ],
+ pt: [
+  {label:'Soluções',items:[{title:'Inteligência artificial',desc:'Agentes, assistentes e automação',view:'solution-ai'},{title:'Software empresarial',desc:'Sistemas e plataformas sob medida',view:'solution-software'},{title:'Automação',desc:'Processos conectados e eficientes',view:'solution-automation'}]},
+  {label:'Produtos',items:[{title:'Conductores Pro',desc:'Tecnologia para motoristas',view:'conductores-pro'},{title:'MarketAI Cleaner',desc:'Aplicativo Android',view:'solution-cleaner'},{title:'Próximos produtos',desc:'Nosso ecossistema em expansão',view:'solution-products'}]},
+  {label:'Serviços',items:[{title:'Lojas online',desc:'Shopify · Tiendanube · WooCommerce',view:'solution-ecommerce'},{title:'Desenvolvimento sob medida',desc:'Aplicativos e integrações',view:'solution-software'},{title:'Consultoria tecnológica',desc:'Estratégia e acompanhamento',view:'solution-consulting'}]}
+ ]
+};
+const navLabels = {
+ es:{home:'Inicio',agency:'Agencia digital',company:'Empresa',contact:'Contacto',login:'Ingresar',account:'Mi cuenta',portal:'Portal de clientes',admin:'Administración',logout:'Cerrar sesión',dark:'Oscuro',light:'Claro',system:'Sistema'},
+ en:{home:'Home',agency:'Digital agency',company:'Company',contact:'Contact',login:'Sign in',account:'My account',portal:'Client portal',admin:'Administration',logout:'Sign out',dark:'Dark',light:'Light',system:'System'},
+ pt:{home:'Início',agency:'Agência digital',company:'Empresa',contact:'Contato',login:'Entrar',account:'Minha conta',portal:'Portal do cliente',admin:'Administração',logout:'Sair',dark:'Escuro',light:'Claro',system:'Sistema'}
+};
 
 export function Navbar({ currentView, setCurrentView }: NavbarProps) {
   const { language, setLanguage } = useLanguage();
+  const menus = menuSets[language];
+  const labels = navLabels[language];
   const { theme, setTheme } = useTheme();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -25,19 +44,19 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
 
   return <header className="ma-navbar">
     <div className="ma-nav-inner">
-      <button onClick={() => navigate('home')} className="ma-brand" aria-label="MarketAI inicio">
+      <button onClick={() => navigate('home')} className="ma-brand" aria-label={`MarketAI ${labels.home}`}>
         <span className="ma-brand-mark"><Sparkles size={21}/></span>
         <span><b>Market<span>AI</span></b><small>INTELLIGENCE IN MOTION</small></span>
       </button>
       <nav className="ma-nav-links" aria-label="Navegación principal">
-        <button className={active('home')} onClick={() => navigate('home')}>Inicio</button>
+        <button className={active('home')} onClick={() => navigate('home')}{labels.home}</button>
         {menus.map(menu => <div className="ma-nav-menu" key={menu.label} onMouseEnter={() => setActiveMenu(menu.label)} onMouseLeave={() => setActiveMenu(null)}>
           <button className={menu.items.some(i => i.view === currentView) ? 'text-white' : ''} onClick={() => setActiveMenu(activeMenu === menu.label ? null : menu.label)} aria-expanded={activeMenu === menu.label}>{menu.label}<ChevronDown size={13}/></button>
           {activeMenu === menu.label && <div className="ma-mega-menu">{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}><span>{item.title}</span><small>{item.desc}</small><ArrowUpRight size={15}/></button>)}</div>}
         </div>)}
-        <button className={active('solution-agency')} onClick={() => navigate('solution-agency')}>Agencia digital</button>
-        <button className={active('solution-company')} onClick={() => navigate('solution-company')}>Empresa</button>
-        <button className={active('support')} onClick={() => navigate('support')}>Contacto</button>
+        <button className={active('solution-agency')} onClick={() => navigate('solution-agency')}{labels.agency}</button>
+        <button className={active('solution-company')} onClick={() => navigate('solution-company')}{labels.company}</button>
+        <button className={active('support')} onClick={() => navigate('support')}{labels.contact}</button>
       </nav>
       <div className="ma-nav-actions">
         <div className="ma-nav-tool">
@@ -46,9 +65,9 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
         </div>
         <div className="ma-nav-tool">
           <button aria-label="Cambiar tema" onClick={() => setThemeMenuOpen(!themeMenuOpen)}>{theme==='light'?<Sun size={15}/>:theme==='dark'?<Moon size={15}/>:<Monitor size={15}/>}</button>
-          {themeMenuOpen && <div className="ma-nav-pop">{(['dark','light','system'] as const).map(mode => <button key={mode} onClick={() => {setTheme(mode);setThemeMenuOpen(false);}}>{mode==='dark'?'Oscuro':mode==='light'?'Claro':'Sistema'}</button>)}</div>}
+          {themeMenuOpen && <div className="ma-nav-pop">{(['dark','light','system'] as const).map(mode => <button key={mode} onClick={() => {setTheme(mode);setThemeMenuOpen(false);}}>{mode==='dark'?labels.dark:mode==='light'?labels.light:labels.system}</button>)}</div>}
         </div>
-        {isAuthenticated ? <><button className="ma-account" onClick={() => navigate('client-dashboard')}><User size={14}/><span>{user?.full_name || 'Mi cuenta'}</span></button><button className="ma-icon-action" onClick={logout} aria-label="Cerrar sesión"><LogOut size={16}/></button></> : <><button className="ma-login" onClick={() => navigate('login')}>Ingresar</button><button className="ma-nav-cta" onClick={() => navigate('register')}>Mi cuenta <ArrowUpRight size={15}/></button></>}
+        {isAuthenticated ? <><button className="ma-account" onClick={() => navigate('client-dashboard')}><User size={14}/><span>{user?.full_name || 'Mi cuenta'}</span></button><button className="ma-icon-action" onClick={logout} aria-label="Cerrar sesión"><LogOut size={16}/></button></> : <><button className="ma-login" onClick={() => navigate('login')}{labels.login}</button><button className="ma-nav-cta" onClick={() => navigate('register')}{labels.account} <ArrowUpRight size={15}/></button></>}
         {isAdmin && <button className="ma-icon-action" onClick={() => navigate('admin-dashboard')} aria-label="Administración"><Shield size={16}/></button>}
       </div>
       <button className="ma-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Abrir menú">{mobileMenuOpen?<X/>:<Menu/>}</button>
@@ -56,8 +75,8 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
     {mobileMenuOpen && <div className="ma-mobile-panel">
       <button onClick={() => navigate('home')}>Inicio</button>
       {menus.map(menu => <section key={menu.label}><b>{menu.label}</b>{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}>{item.title}<small>{item.desc}</small></button>)}</section>)}
-      <button onClick={() => navigate('solution-agency')}>Agencia digital</button><button onClick={() => navigate('solution-company')}>Empresa</button><button onClick={() => navigate('support')}>Contacto y soporte</button>
-      {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')}>Portal de clientes</button>{isAdmin&&<button onClick={() => navigate('admin-dashboard')}>Administración</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}}>Cerrar sesión</button></> : <div className="ma-mobile-auth"><button onClick={() => navigate('login')}>Ingresar</button><button onClick={() => navigate('register')}>Crear cuenta</button></div>}
+      <button onClick={() => navigate('solution-agency')}>Agencia digital</button><button onClick={() => navigate('solution-company')}>Empresa</button><button onClick={() => navigate('support')}{labels.contact}</button>
+      {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')}{labels.portal}</button>{isAdmin&&<button onClick={() => navigate('admin-dashboard')}{labels.admin}</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}}{labels.logout}</button></> : <div className="ma-mobile-auth"><button onClick={() => navigate('login')}>Ingresar</button><button onClick={() => navigate('register')}>Crear cuenta</button></div>}
     </div>}
   </header>;
 }
