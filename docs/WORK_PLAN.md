@@ -18,6 +18,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Conectar todas las secciones principales de Home a textos ES/EN/PT.
 - [x] Traducir navegación, títulos y llamadas a la acción de páginas de soluciones.
 - [x] Traducir formularios, mensajes de envío y tarjetas principales de contacto/soporte.
+- [x] Traducir páginas de inicio de sesión y registro, incluida la validación y estados de envío.
+- [x] Traducir la página comercial de Conductores Pro y sus mockups conceptuales.
 - [x] Traducir navegación, métricas principales y acciones de licencias del panel administrativo.
 - [ ] Traducir íntegramente el contenido descriptivo de cada solución, textos restantes de contacto, autenticación y tablas/estados del panel; todavía hay fragmentos en español.
 
