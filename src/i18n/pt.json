@@ -57,7 +57,8 @@
     "fullNameLabel": "Nome Completo",
     "registerBtn": "Criar conta",
     "hasAccount": "Já tem uma conta?",
-    "loginHere": "Faça login"
+    "loginHere": "Faça login",
+    "loginInvalid": "E-mail ou senha incorretos."
   },
   "client": {
     "title": "Portal Privado do Cliente",
