@@ -305,5 +305,25 @@
     "launchTitle2": "the road.",
     "launchLead": "We are preparing the commercial launch, subscriptions and secure app distribution. Send us an inquiry and we’ll share updates.",
     "ask": "Ask about Conductores Pro"
+  },
+  "authPage": {
+    "loginEyebrow": "Your next step",
+    "loginAccent": "starts with an idea.",
+    "loginLead": "Your space to access digital solutions, manage your services and keep moving forward with intelligent technology.",
+    "loginFoot": "SECURE ACCESS TO YOUR MARKETAI SPACE",
+    "loginStep": "WELCOME BACK",
+    "registerEyebrow": "Your next chapter",
+    "registerAccent": "with new possibilities.",
+    "registerLead": "Create your MarketAI space to manage your products, services, licenses and requests in one place.",
+    "registerFoot": "YOUR DIGITAL SPACE, ALL IN ONE PLACE",
+    "registerStep": "CREATE ACCOUNT",
+    "emailPlaceholder": "name@example.com",
+    "namePlaceholder": "Your full name",
+    "passwordPlaceholder": "At least 8 characters",
+    "logging": "Signing in…",
+    "registering": "Creating account…",
+    "secure": "Your data is transmitted over a secure connection.",
+    "loginError": "We couldn't connect to MarketAI. Please try again.",
+    "registerError": "The account could not be created"
   }
 }
