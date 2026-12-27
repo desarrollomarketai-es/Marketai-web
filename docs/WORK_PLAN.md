@@ -15,7 +15,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Ejecutar build y verificación TypeScript en GitHub Actions con Node.js 24.
 - [x] Incorporar formulario comercial público sin requerir cuenta y su bandeja de consultas en administración.
 - [ ] Completar matriz pantalla → acción → endpoint → tabla.
-- [ ] Completar traducciones EN/PT conectando el contenido de las vistas públicas y paneles al contexto de idioma.
+- [x] Conectar todas las secciones principales de Home a textos reales ES/EN/PT.
+- [ ] Completar traducciones EN/PT de páginas de soluciones, contacto, autenticación y paneles; todavía conservan textos fijos.
 
 ## Etapa 2 — Identidad visual y experiencia
 
