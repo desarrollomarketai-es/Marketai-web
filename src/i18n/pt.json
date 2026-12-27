@@ -305,5 +305,25 @@
     "launchTitle2": "a estrada.",
     "launchLead": "Estamos preparando o lançamento comercial, a contratação e a distribuição segura do aplicativo. Envie sua consulta e compartilharemos novidades.",
     "ask": "Consultar sobre Conductores Pro"
+  },
+  "authPage": {
+    "loginEyebrow": "Seu próximo passo",
+    "loginAccent": "começa com uma ideia.",
+    "loginLead": "Seu espaço para acessar soluções digitais, gerenciar serviços e continuar avançando com tecnologia inteligente.",
+    "loginFoot": "ACESSO SEGURO AO SEU ESPAÇO MARKETAI",
+    "loginStep": "BEM-VINDO DE VOLTA",
+    "registerEyebrow": "Seu próximo capítulo",
+    "registerAccent": "com novas possibilidades.",
+    "registerLead": "Crie seu espaço MarketAI para gerenciar produtos, serviços, licenças e solicitações em um só lugar.",
+    "registerFoot": "SEU ESPAÇO DIGITAL EM UM SÓ LUGAR",
+    "registerStep": "CRIAR CONTA",
+    "emailPlaceholder": "nome@exemplo.com",
+    "namePlaceholder": "Seu nome completo",
+    "passwordPlaceholder": "Mínimo de 8 caracteres",
+    "logging": "Entrando…",
+    "registering": "Criando conta…",
+    "secure": "Seus dados são transmitidos por uma conexão segura.",
+    "loginError": "Não foi possível conectar à MarketAI. Tente novamente.",
+    "registerError": "Não foi possível criar a conta"
   }
 }
