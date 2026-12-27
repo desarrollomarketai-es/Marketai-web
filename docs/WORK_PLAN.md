@@ -72,6 +72,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Agregar cabeceras HTTP básicas y límite de JSON a 1 MB.
 - [x] Agregar `.gitignore` para secretos y archivos locales.
 - [x] Agregar rate limiting básico a registro, login, validación de licencias y soporte.
+- [x] Configurar confianza explícita por cantidad de proxies para que el rate limiting use IPs reales sin aceptar cabeceras reenviadas falsificadas.
 - [x] Validar formato de email y longitudes de datos principales.
 - [ ] Revisar rate limiting distribuido y cabeceras de seguridad adicionales.
 - [ ] Revisar permisos de soporte/finanzas/admin con mínimo privilegio.
