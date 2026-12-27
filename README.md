@@ -17,6 +17,8 @@ MarketAI is the external commercial platform for MarketAI products and services:
 4. Install dependencies with `npm install`.
 5. Start the app with `npm run dev`.
 
+For an existing MariaDB database, apply new scripts from `db/migrations/` once, in filename order. The current migration `001_contact_inquiries.sql` creates the public commercial inquiry inbox table; fresh databases also receive it through `db/schema.sql`.
+
 Useful checks:
 
 - `npm run lint` — TypeScript verification.
