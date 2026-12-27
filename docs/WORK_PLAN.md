@@ -59,6 +59,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Eliminar métricas, estados, campañas, creatividades y enlaces ficticios del portal cliente.
 - [x] Mostrar historial real de órdenes y suscripciones en el Portal Cliente.
 - [x] Incorporar alta, edición y activación/desactivación de productos y planes desde administración, con auditoría.
+- [x] Impedir cambios retroactivos de precio, moneda, período o prueba en planes que ya tengan suscripciones u órdenes; crear un plan nuevo para nuevas condiciones.
 - [x] Incorporar revocación/reactivación administrativa de licencias con transacción, validación de vencimiento/suscripción y auditoría.
 - [x] Deshabilitar reactivación en la interfaz cuando la licencia o la suscripción vinculada no estén vigentes.
 - [x] Incorporar estado de cuenta active/suspended, migración MariaDB 004 y suspensión/reactivación administrativa de clientes con auditoría.
