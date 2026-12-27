@@ -106,12 +106,34 @@ function authenticateToken(req: AuthRequest, res: Response, next: NextFunction) 
     return res.status(401).json({ error: 'Token de acceso requerido' });
   }
 
-  jwt.verify(token, activeJwtSecret, (err, user) => {
+  jwt.verify(token, activeJwtSecret, async (err, decoded) => {
     if (err) {
       return res.status(403).json({ error: 'Token inválido o expirado' });
     }
-    req.user = user as AuthRequest['user'];
-    next();
+
+    const userId = Number((decoded as any)?.id);
+    if (!Number.isSafeInteger(userId) || userId <= 0) {
+      return res.status(403).json({ error: 'Token inválido o expirado' });
+    }
+
+    try {
+      // Resolve the current account and role on every authenticated request.
+      // A role change or deleted account therefore takes effect immediately,
+      // rather than remaining trusted until the JWT expires.
+      const [rows] = await getDbPool().query(
+        'SELECT id, email, role, full_name FROM users WHERE id = ? LIMIT 1',
+        [userId]
+      );
+      const currentUser = (rows as any[])[0];
+      if (!currentUser) {
+        return res.status(401).json({ error: 'La cuenta ya no está disponible. Iniciá sesión nuevamente.' });
+      }
+      req.user = currentUser as AuthRequest['user'];
+      return next();
+    } catch (error) {
+      console.error('Authentication account lookup failed:', error);
+      return res.status(503).json({ error: 'No se pudo verificar la cuenta temporalmente.' });
+    }
   });
 }
 
