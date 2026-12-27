@@ -4,7 +4,7 @@ import { AlertCircle, ArrowUpRight, CheckCircle2, FileKey2, Headphones, LifeBuoy
 
 interface SupportViewProps { setCurrentView: (view: string) => void; }
 
-export function SupportView(_props: SupportViewProps) {
+export function SupportView({ setCurrentView }: SupportViewProps) {
   const { isAuthenticated, token } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -46,7 +46,7 @@ export function SupportView(_props: SupportViewProps) {
       <div className="grid gap-7 lg:grid-cols-[.72fr_1.28fr]">
         <div className="space-y-4">
           {[{icon:FileKey2,title:'Licencias y productos',text:'Activación, dispositivos y acceso a tus herramientas.'},{icon:MessageSquareText,title:'Servicios contratados',text:'Consultas sobre proyectos, campañas y entregables.'},{icon:ShieldCheck,title:'Cuenta y seguridad',text:'Ayuda con tu acceso y los datos de tu cuenta.'}].map((item) => {const Icon=item.icon;return <div key={item.title} className="flex gap-4 rounded-2xl border border-white/10 bg-[#0d1527] p-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.04] text-blue-300"><Icon size={19}/></span><div><b className="text-xs text-slate-100">{item.title}</b><p className="mt-2 text-[11px] leading-5 text-slate-500">{item.text}</p></div></div>;})}
-          <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.06] p-5"><LifeBuoy size={20} className="mb-3 text-violet-200"/><b className="text-xs text-violet-100">Un espacio para resolver</b><p className="mt-2 text-[11px] leading-5 text-slate-400">Tus solicitudes quedan asociadas a tu cuenta para que puedas consultar su seguimiento desde el Portal Cliente.</p></div>
+          <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.06] p-5"><LifeBuoy size={20} className="mb-3 text-violet-200"/><b className="text-xs text-violet-100">Un espacio para resolver</b><p className="mt-2 text-[11px] leading-5 text-slate-400">{isAuthenticated ? 'Tus solicitudes quedan asociadas a tu cuenta para que puedas consultar su seguimiento desde el Portal Cliente.' : 'Si ya sos cliente, iniciá sesión para consultar licencias, servicios contratados y solicitudes anteriores.'}</p></div>
         </div>
         <div className="rounded-[24px] border border-white/10 bg-gradient-to-br from-[#121d34] to-[#0b1222] p-6 shadow-[0_25px_80px_rgba(0,0,0,.25)] sm:p-9">
           <div className="mb-7 flex items-center justify-between"><div><div className="text-[9px] font-bold tracking-[.18em] text-blue-300">{isAuthenticated ? 'NEW SUPPORT REQUEST' : 'START A PROJECT'}</div><h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-semibold">{isAuthenticated ? 'Crear una solicitud de soporte' : 'Solicitar asesoramiento'}</h2></div><span className="grid h-11 w-11 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Send size={18}/></span></div>
