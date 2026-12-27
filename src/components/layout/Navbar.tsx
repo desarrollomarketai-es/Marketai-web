@@ -2,67 +2,62 @@ import React, { useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
-import { Globe, Sun, Moon, Monitor, Shield, LogOut, User, Menu, X, ChevronDown, Sparkles } from 'lucide-react';
+import { Globe, Sun, Moon, Monitor, Shield, LogOut, User, Menu, X, ChevronDown, Sparkles, ArrowUpRight } from 'lucide-react';
 
 interface NavbarProps { currentView: string; setCurrentView: (view: string) => void; }
 
+const menus = [
+  { label: 'Soluciones', items: [{title:'Inteligencia artificial',desc:'Agentes, asistentes y automatización',view:'solution-ai'},{title:'Software empresarial',desc:'Sistemas y plataformas a medida',view:'solution-software'},{title:'Automatización',desc:'Procesos conectados y eficientes',view:'solution-automation'}] },
+  { label: 'Productos', items: [{title:'Conductores Pro',desc:'Tecnología para conductores',view:'conductores-pro'},{title:'MarketAI Cleaner',desc:'Aplicación Android',view:'solution-cleaner'},{title:'Próximos productos',desc:'Nuestro ecosistema en expansión',view:'solution-products'}] },
+  { label: 'Servicios', items: [{title:'Tiendas online',desc:'Shopify · Tiendanube · WooCommerce',view:'solution-ecommerce'},{title:'Desarrollo a medida',desc:'Aplicaciones e integraciones',view:'solution-software'},{title:'Consultoría tecnológica',desc:'Estrategia y acompañamiento',view:'solution-consulting'}] },
+];
+
 export function Navbar({ currentView, setCurrentView }: NavbarProps) {
-  const { t, language, setLanguage } = useLanguage();
+  const { language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const navigate = (view: string) => { setCurrentView(view); setMobileMenuOpen(false); setActiveMenu(null); };
+  const active = (view: string) => currentView === view ? 'text-white' : 'text-slate-300 hover:text-white';
 
-  const navigate = (view: string) => { setCurrentView(view); setMobileMenuOpen(false); };
-
-  return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.07] bg-[#080d1a]/85 backdrop-blur-2xl">
-      <div className="mx-auto flex h-[82px] max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8">
-        <button onClick={() => navigate('home')} className="group flex shrink-0 items-center gap-3 text-left">
-          <span className="relative grid h-11 w-11 place-items-center overflow-hidden rounded-[14px] border border-blue-300/30 bg-gradient-to-br from-[#315CF5] via-[#5264f3] to-[#18B6A4] text-white shadow-[0_8px_30px_rgba(49,92,245,.3)]">
-            <Sparkles size={21} strokeWidth={1.8} />
-            <span className="absolute -bottom-2 -right-2 h-6 w-6 rounded-full bg-violet-400/70 blur-md" />
-          </span>
-          <span className="flex flex-col">
-            <span className="font-['Space_Grotesk'] text-[21px] font-bold tracking-[-.06em] text-white">Market<span className="text-[#6e9bff]">AI</span></span>
-            <span className="mt-0.5 text-[8px] font-bold tracking-[.24em] text-slate-500">INTELLIGENCE IN MOTION</span>
-          </span>
-        </button>
-
-        <nav className="hidden items-center gap-8 lg:flex">
-          <button onClick={() => navigate('home')} className={`text-[12px] font-semibold transition-colors ${currentView === 'home' ? 'text-white' : 'text-slate-400 hover:text-white'}`}>{t('nav.home')}</button>
-          <button onClick={() => navigate('conductores-pro')} className={`text-[12px] font-semibold transition-colors ${currentView === 'conductores-pro' ? 'text-white' : 'text-slate-400 hover:text-white'}`}>{t('nav.conductoresPro')}</button>
-          <button onClick={() => navigate('support')} className={`text-[12px] font-semibold transition-colors ${currentView === 'support' ? 'text-white' : 'text-slate-400 hover:text-white'}`}>{t('nav.support')}</button>
-          {isAuthenticated && <button onClick={() => navigate('client-dashboard')} className="text-[12px] font-semibold text-slate-400 transition-colors hover:text-white">{t('nav.dashboard')}</button>}
-          {isAdmin && <button onClick={() => navigate('admin-dashboard')} className="flex items-center gap-1.5 text-[12px] font-semibold text-violet-300 transition-colors hover:text-white"><Shield size={14} /> {t('nav.admin')}</button>}
-        </nav>
-
-        <div className="hidden items-center gap-2 md:flex">
-          <div className="relative">
-            <button onClick={() => {setLangMenuOpen(!langMenuOpen);setThemeMenuOpen(false);}} className="flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-white/20"><Globe size={14}/>{language}<ChevronDown size={12}/></button>
-            {langMenuOpen && <div className="absolute right-0 mt-2 w-36 overflow-hidden rounded-xl border border-white/10 bg-[#111a2d] p-1 shadow-2xl">{(['es','en','pt'] as const).map((lang) => <button key={lang} onClick={() => {setLanguage(lang);setLangMenuOpen(false);}} className="w-full rounded-lg px-3 py-2 text-left text-xs text-slate-300 hover:bg-white/10">{lang === 'es' ? 'Español' : lang === 'en' ? 'English' : 'Português'} {language === lang ? '✓' : ''}</button>)}</div>}
-          </div>
-          <div className="relative">
-            <button onClick={() => {setThemeMenuOpen(!themeMenuOpen);setLangMenuOpen(false);}} className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/20">{theme === 'light' ? <Sun size={15}/> : theme === 'dark' ? <Moon size={15}/> : <Monitor size={15}/>}</button>
-            {themeMenuOpen && <div className="absolute right-0 mt-2 w-36 overflow-hidden rounded-xl border border-white/10 bg-[#111a2d] p-1 shadow-2xl">{(['dark','light','system'] as const).map((mode) => <button key={mode} onClick={() => {setTheme(mode);setThemeMenuOpen(false);}} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-slate-300 hover:bg-white/10">{mode === 'dark' ? <Moon size={13}/> : mode === 'light' ? <Sun size={13}/> : <Monitor size={13}/>} {mode === 'dark' ? 'Oscuro' : mode === 'light' ? 'Claro' : 'Sistema'} {theme === mode ? '✓' : ''}</button>)}</div>}
-          </div>
-          {isAuthenticated ? <>
-            <button onClick={() => navigate('client-dashboard')} className="ml-2 flex items-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-3 py-2 text-[11px] font-semibold text-blue-100"><User size={14}/><span className="max-w-[110px] truncate">{user?.full_name}</span></button>
-            <button onClick={logout} title={t('nav.logout')} className="grid h-9 w-9 place-items-center rounded-lg text-slate-500 hover:bg-red-500/10 hover:text-red-300"><LogOut size={15}/></button>
-          </> : <>
-            <button onClick={() => navigate('login')} className="ml-2 px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white">{t('nav.login')}</button>
-            <button onClick={() => navigate('register')} className="rounded-xl border border-blue-300/30 bg-gradient-to-r from-[#315CF5] to-[#684ee8] px-4 py-2.5 text-[11px] font-bold text-white shadow-[0_7px_24px_rgba(49,92,245,.25)] transition hover:-translate-y-0.5">{t('nav.register')} <span className="ml-1">↗</span></button>
-          </>}
+  return <header className="ma-navbar">
+    <div className="ma-nav-inner">
+      <button onClick={() => navigate('home')} className="ma-brand" aria-label="MarketAI inicio">
+        <span className="ma-brand-mark"><Sparkles size={21}/></span>
+        <span><b>Market<span>AI</span></b><small>INTELLIGENCE IN MOTION</small></span>
+      </button>
+      <nav className="ma-nav-links" aria-label="Navegación principal">
+        <button className={active('home')} onClick={() => navigate('home')}>Inicio</button>
+        {menus.map(menu => <div className="ma-nav-menu" key={menu.label} onMouseEnter={() => setActiveMenu(menu.label)} onMouseLeave={() => setActiveMenu(null)}>
+          <button className={menu.items.some(i => i.view === currentView) ? 'text-white' : ''} onClick={() => setActiveMenu(activeMenu === menu.label ? null : menu.label)} aria-expanded={activeMenu === menu.label}>{menu.label}<ChevronDown size={13}/></button>
+          {activeMenu === menu.label && <div className="ma-mega-menu">{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}><span>{item.title}</span><small>{item.desc}</small><ArrowUpRight size={15}/></button>)}</div>}
+        </div>)}
+        <button className={active('solution-agency')} onClick={() => navigate('solution-agency')}>Agencia digital</button>
+        <button className={active('solution-company')} onClick={() => navigate('solution-company')}>Empresa</button>
+        <button className={active('support')} onClick={() => navigate('support')}>Contacto</button>
+      </nav>
+      <div className="ma-nav-actions">
+        <div className="ma-nav-tool">
+          <button aria-label="Cambiar idioma" onClick={() => setLangMenuOpen(!langMenuOpen)}><Globe size={15}/>{language.toUpperCase()}<ChevronDown size={12}/></button>
+          {langMenuOpen && <div className="ma-nav-pop">{(['es','en','pt'] as const).map(lang => <button key={lang} onClick={() => {setLanguage(lang);setLangMenuOpen(false);}}>{lang==='es'?'Español':lang==='en'?'English':'Português'} {language===lang?'✓':''}</button>)}</div>}
         </div>
-        <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-white md:hidden">{mobileMenuOpen ? <X size={19}/> : <Menu size={19}/>}</button>
+        <div className="ma-nav-tool">
+          <button aria-label="Cambiar tema" onClick={() => setThemeMenuOpen(!themeMenuOpen)}>{theme==='light'?<Sun size={15}/>:theme==='dark'?<Moon size={15}/>:<Monitor size={15}/>}</button>
+          {themeMenuOpen && <div className="ma-nav-pop">{(['dark','light','system'] as const).map(mode => <button key={mode} onClick={() => {setTheme(mode);setThemeMenuOpen(false);}}>{mode==='dark'?'Oscuro':mode==='light'?'Claro':'Sistema'}</button>)}</div>}
+        </div>
+        {isAuthenticated ? <><button className="ma-account" onClick={() => navigate('client-dashboard')}><User size={14}/><span>{user?.full_name || 'Mi cuenta'}</span></button><button className="ma-icon-action" onClick={logout} aria-label="Cerrar sesión"><LogOut size={16}/></button></> : <><button className="ma-login" onClick={() => navigate('login')}>Ingresar</button><button className="ma-nav-cta" onClick={() => navigate('register')}>Mi cuenta <ArrowUpRight size={15}/></button></>}
+        {isAdmin && <button className="ma-icon-action" onClick={() => navigate('admin-dashboard')} aria-label="Administración"><Shield size={16}/></button>}
       </div>
-      {mobileMenuOpen && <div className="border-t border-white/10 bg-[#0b1222] px-5 py-5 md:hidden"><div className="mx-auto flex max-w-[1280px] flex-col gap-1">
-        <button onClick={() => navigate('home')} className="rounded-lg px-3 py-3 text-left text-sm text-slate-200 hover:bg-white/5">{t('nav.home')}</button>
-        <button onClick={() => navigate('conductores-pro')} className="rounded-lg px-3 py-3 text-left text-sm text-slate-200 hover:bg-white/5">{t('nav.conductoresPro')}</button>
-        <button onClick={() => navigate('support')} className="rounded-lg px-3 py-3 text-left text-sm text-slate-200 hover:bg-white/5">{t('nav.support')}</button>
-        {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')} className="rounded-lg px-3 py-3 text-left text-sm text-blue-200 hover:bg-white/5">{t('nav.dashboard')}</button>{isAdmin && <button onClick={() => navigate('admin-dashboard')} className="rounded-lg px-3 py-3 text-left text-sm text-violet-200 hover:bg-white/5">{t('nav.admin')}</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}} className="rounded-lg px-3 py-3 text-left text-sm text-red-300 hover:bg-white/5">{t('nav.logout')}</button></> : <div className="grid grid-cols-2 gap-2 pt-3"><button onClick={() => navigate('login')} className="rounded-xl border border-white/10 py-3 text-xs font-bold text-white">{t('nav.login')}</button><button onClick={() => navigate('register')} className="rounded-xl bg-blue-600 py-3 text-xs font-bold text-white">{t('nav.register')}</button></div>}
-      </div></div>}
-    </header>
-  );
+      <button className="ma-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Abrir menú">{mobileMenuOpen?<X/>:<Menu/>}</button>
+    </div>
+    {mobileMenuOpen && <div className="ma-mobile-panel">
+      <button onClick={() => navigate('home')}>Inicio</button>
+      {menus.map(menu => <section key={menu.label}><b>{menu.label}</b>{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}>{item.title}<small>{item.desc}</small></button>)}</section>)}
+      <button onClick={() => navigate('solution-agency')}>Agencia digital</button><button onClick={() => navigate('solution-company')}>Empresa</button><button onClick={() => navigate('support')}>Contacto y soporte</button>
+      {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')}>Portal de clientes</button>{isAdmin&&<button onClick={() => navigate('admin-dashboard')}>Administración</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}}>Cerrar sesión</button></> : <div className="ma-mobile-auth"><button onClick={() => navigate('login')}>Ingresar</button><button onClick={() => navigate('register')}>Crear cuenta</button></div>}
+    </div>}
+  </header>;
 }
