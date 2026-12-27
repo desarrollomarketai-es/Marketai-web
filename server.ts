@@ -427,9 +427,10 @@ app.get('/api/downloads/:releaseId', authenticateToken, async (req: AuthRequest,
     }
 
     const safeVersion = String(releases[0].version_number).replace(/[^a-zA-Z0-9._-]/g, '_');
+    const safeFileName = path.basename(absolutePath).replace(/[^a-zA-Z0-9._-]/g, '_');
     res.setHeader('Content-Type', 'application/octet-stream');
     res.setHeader('Content-Length', fileStat.size);
-    res.setHeader('Content-Disposition', `attachment; filename="marketai-${safeVersion}-${path.basename(absolutePath).replace(/["\\\\]/g, '_')}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="marketai-${safeVersion}-${safeFileName}"`);
     res.setHeader('Cache-Control', 'private, no-store');
     const stream = fs.createReadStream(absolutePath);
     stream.on('error', (error) => {
