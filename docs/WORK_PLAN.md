@@ -58,7 +58,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Incorporar alta y activación/desactivación de productos y planes desde administración, con auditoría.
 - [x] Incorporar revocación/reactivación administrativa de licencias con transacción, validación de vencimiento/suscripción y auditoría.
 - [x] Deshabilitar reactivación en la interfaz cuando la licencia o la suscripción vinculada no estén vigentes.
-- [ ] Definir gestión de cuentas de clientes con estados explícitos y trazabilidad; el listado permanece en solo lectura.
+- [x] Incorporar estado de cuenta active/suspended, migración MariaDB 004 y suspensión/reactivación administrativa de clientes con auditoría.
+- [x] Bloquear login y toda petición autenticada de cuentas suspendidas; los roles admin/soporte/finanzas no se pueden suspender desde este flujo.
 - [ ] Completar acciones administrativas de órdenes y suscripciones después de integrar webhooks verificados de Mercado Pago; los estados de pago no se modificarán manualmente.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
