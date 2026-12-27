@@ -56,6 +56,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
 - [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
 - [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, suscripción asociada vigente, validación de ruta y protección contra symlinks.
+- [x] Mostrar nombre del producto correcto en cada versión descargable y conservar el nombre/extensión segura del archivo publicado.
 - [x] Exigir suscripción vigente al validar licencias vinculadas a una suscripción, además de verificar estado y vencimiento de la propia licencia.
 - [x] Impedir mediante clave foránea que una suscripción se elimine mientras tenga licencias vinculadas (migración 003), evitando que queden como licencias independientes.
 - [x] Incorporar verificación de esquema y migraciones sobre MariaDB 10.11 efímera en CI, incluida repetibilidad de las migraciones.
