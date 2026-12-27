@@ -234,5 +234,76 @@
     "urgent": "Urgente",
     "ticketSubmit": "Enviar solicitação de suporte",
     "contactError": "Não foi possível enviar sua consulta"
+  },
+  "conductoresPage": {
+    "eyebrow": "TECNOLOGIA PARA MOTORISTAS",
+    "headline1": "Sua jornada.",
+    "headline2": "Sob seu controle.",
+    "lead": "Uma ferramenta para motoristas de plataformas que desejam avaliar ofertas, organizar viagens e ter uma visão mais clara de sua atividade.",
+    "plans": "Consultar planos e disponibilidade",
+    "account": "Criar conta",
+    "deployment": "A contratação e os pagamentos online serão habilitados após a implantação e verificação da MarketAI.",
+    "concept": "VISUAL CONCEITUAL · DADOS ILUSTRATIVOS",
+    "newOffer": "NOVA OFERTA",
+    "offered": "Valor oferecido",
+    "origin": "ORIGEM",
+    "destination": "DESTINO",
+    "originValue": "Ponto de partida",
+    "destinationValue": "Destino da viagem",
+    "accept": "ACEITAR",
+    "reject": "RECUSAR",
+    "daySummary": "RESUMO DA JORNADA",
+    "activity": "Atividade registrada",
+    "offers": "OFERTAS",
+    "trips": "VIAGENS",
+    "summary": "RESUMO",
+    "liveControl": "CONTROLE EM TEMPO REAL",
+    "clearTrips": "SUAS VIAGENS, MAIS CLARAS",
+    "sectionKicker": "FERRAMENTAS PARA SUA JORNADA",
+    "sectionTitle1": "Informação para decidir.",
+    "sectionTitle2": "Controle para avançar.",
+    "sectionLead": "Recursos pensados para acompanhar você desde o recebimento de uma oferta até o fim da jornada.",
+    "features": [
+      [
+        "Ofertas centralizadas",
+        "Visualize as informações das ofertas detectadas em uma experiência unificada."
+      ],
+      [
+        "Dados do trajeto",
+        "Consulte origem, destino e detalhes da viagem para ter mais contexto."
+      ],
+      [
+        "Registro de valores",
+        "Registre o valor recebido e mantenha seu histórico de atividade."
+      ],
+      [
+        "Controle do motorista",
+        "Você decide quando aceitar, recusar e finalizar cada viagem."
+      ]
+    ],
+    "featureTag": "RECURSO",
+    "controlKicker": "SIMPLES. DIRETO. SEU.",
+    "controlTitle1": "A decisão é sempre",
+    "controlTitle2": "do motorista.",
+    "controlLead": "Conductores Pro foi pensado como uma ferramenta de assistência. Não aceita nem recusa viagens por você: a decisão e o controle continuam em suas mãos.",
+    "cards": [
+      [
+        "Seu dispositivo",
+        "Experiência Android projetada para acompanhar seu trabalho."
+      ],
+      [
+        "Seu ritmo",
+        "Informações disponíveis quando você precisa."
+      ],
+      [
+        "Seu controle",
+        "Confirmações explícitas e ações sob sua decisão."
+      ]
+    ],
+    "launchKicker": "EM BREVE NA MARKETAI",
+    "launchTitle1": "Preparado para pegar",
+    "launchTitle2": "a estrada.",
+    "launchLead": "Estamos preparando o lançamento comercial, a contratação e a distribuição segura do aplicativo. Envie sua consulta e compartilharemos novidades.",
+    "ask": "Consultar sobre Conductores Pro"
   }
 }
