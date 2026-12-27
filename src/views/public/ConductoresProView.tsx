@@ -1,12 +1,10 @@
 import React from 'react';
-import { useAuth } from '../../context/AuthContext';
 import { ArrowRight, ArrowUpRight, CheckCircle2, Clock3, MapPinned, ShieldCheck, Smartphone, Sparkles, Wallet, Zap } from 'lucide-react';
 
 interface ConductoresProViewProps { setCurrentView: (view: string) => void; }
 
 export function ConductoresProView({ setCurrentView }: ConductoresProViewProps) {
-  const { isAuthenticated } = useAuth();
-  const startRequest = () => setCurrentView(isAuthenticated ? 'support' : 'register');
+  const startRequest = () => setCurrentView('support');
 
   return <div className="min-h-screen overflow-hidden bg-[#070b16] text-white">
     <section className="relative border-b border-white/[0.07] bg-[radial-gradient(ellipse_at_76%_42%,rgba(49,92,245,.22),transparent_38%),radial-gradient(ellipse_at_15%_85%,rgba(24,182,164,.10),transparent_34%)] py-20 lg:py-28">
@@ -18,7 +16,7 @@ export function ConductoresProView({ setCurrentView }: ConductoresProViewProps) 
           <h1 className="font-['Space_Grotesk'] text-5xl font-semibold leading-[1.05] tracking-[-.055em] sm:text-6xl">Tu jornada.<br/><span className="bg-gradient-to-r from-[#78a0ff] via-[#42d8d0] to-[#b18aff] bg-clip-text text-transparent">Bajo tu control.</span></h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-slate-300">Una herramienta para conductores de plataformas que quieren evaluar sus ofertas, organizar sus viajes y tener una visión más clara de su actividad.</p>
           <div className="mt-8 flex flex-wrap gap-3"><span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold tracking-wider text-slate-300">UBER</span><span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold tracking-wider text-slate-300">DIDI</span><span className="rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2 text-[10px] font-bold tracking-wider text-slate-300">CABIFY</span></div>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><button onClick={startRequest} className="inline-flex items-center justify-center gap-3 rounded-xl border border-blue-300/30 bg-gradient-to-r from-[#315CF5] to-[#694de8] px-6 py-4 text-xs font-bold text-white shadow-[0_12px_35px_rgba(49,92,245,.3)] transition hover:-translate-y-1">Quiero conocer los planes <ArrowUpRight size={17}/></button><button onClick={() => setCurrentView('support')} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 text-xs font-bold text-slate-200 transition hover:bg-white/[0.08]">Consultar <ArrowRight size={16}/></button></div>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row"><button onClick={startRequest} className="inline-flex items-center justify-center gap-3 rounded-xl border border-blue-300/30 bg-gradient-to-r from-[#315CF5] to-[#694de8] px-6 py-4 text-xs font-bold text-white shadow-[0_12px_35px_rgba(49,92,245,.3)] transition hover:-translate-y-1">Consultar planes y disponibilidad <ArrowUpRight size={17}/></button><button onClick={() => setCurrentView('register')} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-4 text-xs font-bold text-slate-200 transition hover:bg-white/[0.08]">Crear cuenta <ArrowRight size={16}/></button></div>
           <p className="mt-5 text-[10px] leading-5 text-slate-500">La contratación y los pagos online se habilitarán cuando MarketAI esté desplegado y verificado.</p>
         </div>
         <div className="relative flex min-h-[510px] items-center justify-center">
