@@ -465,6 +465,7 @@ app.post('/api/licenses/validate', licenseRateLimit, async (req: Request, res: R
 
     const [rows] = await connection.query(
       `SELECT l.*, u.full_name, p.name AS product_name,
+              CASE WHEN l.expires_at > NOW() THEN 1 ELSE 0 END AS license_is_valid,
               CASE
                 WHEN l.subscription_id IS NULL THEN 1
                 WHEN s.status IN ('active', 'trialing') AND s.current_period_end > NOW() THEN 1
@@ -498,7 +499,7 @@ app.post('/api/licenses/validate', licenseRateLimit, async (req: Request, res: R
       return res.status(403).json({ error: 'La suscripción asociada no está vigente. Renovala para volver a utilizar esta licencia.' });
     }
 
-    if (new Date(license.expires_at) < new Date()) {
+    if (Number(license.license_is_valid) !== 1) {
       await connection.query('UPDATE licenses SET status = "expired" WHERE id = ?', [license.id]);
       await connection.commit();
       connection.release();
