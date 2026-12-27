@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
+import { resolveClientEntitlements } from '../../utils/entitlements';
 import { User, CreditCard, Key, Download, Headphones, Shield, CheckCircle2, Clock, AlertCircle, BarChart2, Share2, ShoppingBag, FileText, Send } from 'lucide-react';
 
 interface ClientDashboardProps {
@@ -25,22 +26,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   const [downloadingRelease, setDownloadingRelease] = useState<number | null>(null);
   const [downloadError, setDownloadError] = useState('');
 
-  const activeSubscriptions = (dashboardData?.subscriptions || []).filter((item: any) =>
-    ['active', 'trialing'].includes(item.status) &&
-    item.current_period_end &&
-    new Date(item.current_period_end).getTime() > Date.now()
-  );
-  const activeSubscriptionIds = new Set(activeSubscriptions.map((item: any) => Number(item.id)));
-  const validLicenses = (dashboardData?.licenses || []).filter((item: any) =>
-    item.status === 'active' &&
-    item.expires_at &&
-    new Date(item.expires_at).getTime() > Date.now() &&
-    (!item.subscription_id || activeSubscriptionIds.has(Number(item.subscription_id)))
-  );
-  const activeEntitlements = [
-    ...activeSubscriptions.map((item: any) => ({ name: item.product_name || item.plan_name, slug: item.product_slug || '', source: 'subscription' })),
-    ...validLicenses.map((item: any) => ({ name: item.product_name, slug: item.product_slug || '', source: 'license' }))
-  ].filter((item: any, index: number, all: any[]) => all.findIndex((candidate: any) => candidate.slug && candidate.slug === item.slug) === index);
+  const { activeSubscriptions, validLicenses, activeEntitlements } = resolveClientEntitlements(dashboardData || {});
   const activeSlugs = activeEntitlements.map((item: any) => String(item.slug).toLowerCase());
   const hasAdsModule = activeSlugs.some((slug: string) => /meta|ads|agencia|marketing|publicidad/.test(slug));
   const hasStoreModule = activeSlugs.some((slug: string) => /tienda|ecommerce|e-commerce|woocommerce|shopify|tiendanube/.test(slug));
