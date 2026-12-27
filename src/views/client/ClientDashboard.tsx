@@ -137,7 +137,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
         </div>
 
         <button
-          onClick={() => setCurrentView('conductores-pro')}
+          onClick={() => setCurrentView('home')}
           className="px-6 py-3 text-xs font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-colors shadow-lg shadow-blue-600/20"
         >
           Contratar Nuevos Servicios
