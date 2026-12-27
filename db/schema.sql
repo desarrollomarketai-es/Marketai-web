@@ -160,6 +160,7 @@ CREATE TABLE IF NOT EXISTS contact_inquiries (
     service_interest VARCHAR(100) NOT NULL,
     message TEXT NOT NULL,
     status ENUM('new', 'in_progress', 'closed') DEFAULT 'new',
+    consent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     INDEX idx_contact_status_created (status, created_at),
