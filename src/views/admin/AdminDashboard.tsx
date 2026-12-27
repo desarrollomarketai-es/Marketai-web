@@ -285,7 +285,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
       </form>
       <form onSubmit={savePlan} className="space-y-3 rounded-2xl border border-white/10 bg-[#0d1527] p-5">
         <h3 className="text-sm font-bold text-white">{editingPlanId ? 'Editar plan' : 'Agregar plan'}</h3>
-        <select required value={planForm.product_id} onChange={e => setPlanForm(v => ({...v,product_id:e.target.value}))} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white">
+        <select required disabled={editingPlanId !== null} value={planForm.product_id} onChange={e => setPlanForm(v => ({...v,product_id:e.target.value}))} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white">
           <option value="">Seleccionar producto</option>{list(data?.products).map((p:any)=><option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         <input required maxLength={150} value={planForm.name} onChange={e => setPlanForm(v => ({...v,name:e.target.value}))} placeholder="Nombre del plan" className="w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"/>
