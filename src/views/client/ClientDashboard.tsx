@@ -26,9 +26,19 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   const [downloadError, setDownloadError] = useState('');
 
   const activeEntitlements = [
-    ...(dashboardData?.subscriptions || []).filter((item: any) => ['active', 'trialing'].includes(item.status)).map((item: any) => ({ name: item.product_name || item.plan_name, slug: item.product_slug || '', source: 'subscription' })),
-    ...(dashboardData?.licenses || []).filter((item: any) => item.status === 'active' && new Date(item.expires_at).getTime() > Date.now()).map((item: any) => ({ name: item.product_name, slug: item.product_slug || '', source: 'license' })),
-    ...(dashboardData?.orders || []).filter((item: any) => item.status === 'approved').map((item: any) => ({ name: item.product_name || item.plan_name, slug: item.product_slug || '', source: 'purchase' }))
+    ...(dashboardData?.subscriptions || []).filter((item: any) =>
+      ['active', 'trialing'].includes(item.status) &&
+      item.current_period_end &&
+      new Date(item.current_period_end).getTime() > Date.now()
+    ).map((item: any) => ({ name: item.product_name || item.plan_name, slug: item.product_slug || '', source: 'subscription' })),
+    ...(dashboardData?.licenses || []).filter((item: any) =>
+      item.status === 'active' && new Date(item.expires_at).getTime() > Date.now()
+    ).map((item: any) => ({ name: item.product_name, slug: item.product_slug || '', source: 'license' })),
+    // Only approved one-time orders grant a permanent purchase entitlement.
+    // Subscription-linked orders must follow the subscription's current status and period.
+    ...(dashboardData?.orders || []).filter((item: any) =>
+      item.status === 'approved' && !item.subscription_id
+    ).map((item: any) => ({ name: item.product_name || item.plan_name, slug: item.product_slug || '', source: 'purchase' }))
   ].filter((item: any, index: number, all: any[]) => all.findIndex((candidate: any) => candidate.slug && candidate.slug === item.slug) === index);
   const activeSlugs = activeEntitlements.map((item: any) => String(item.slug).toLowerCase());
   const hasAdsModule = activeSlugs.some((slug: string) => /meta|ads|agencia|marketing|publicidad/.test(slug));
