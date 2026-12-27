@@ -135,6 +135,24 @@
       "active": "Active",
       "expired": "Expired",
       "subscriptionExpired": "Subscription expired"
+    },
+    "statuses": {
+      "active": "Active",
+      "trialing": "Trialing",
+      "past_due": "Past due",
+      "canceled": "Canceled",
+      "expired": "Expired",
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "refunded": "Refunded",
+      "open": "Open",
+      "in_progress": "In progress",
+      "resolved": "Resolved",
+      "closed": "Closed",
+      "new": "New",
+      "revoked": "Revoked",
+      "suspended": "Suspended"
     }
   },
   "footer": {
