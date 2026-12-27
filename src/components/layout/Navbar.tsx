@@ -48,15 +48,15 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
         <span className="ma-brand-mark"><Sparkles size={21}/></span>
         <span><b>Market<span>AI</span></b><small>INTELLIGENCE IN MOTION</small></span>
       </button>
-      <nav className="ma-nav-links" aria-label="Navegación principal">
-        <button className={active('home')} onClick={() => navigate('home')}{labels.home}</button>
+      <nav className="ma-nav-links" aria-label={language==='en'?'Main navigation':language==='pt'?'Navegação principal':'Navegación principal'}>
+        <button className={active('home')} onClick={() => navigate('home')}>{labels.home}</button>
         {menus.map(menu => <div className="ma-nav-menu" key={menu.label} onMouseEnter={() => setActiveMenu(menu.label)} onMouseLeave={() => setActiveMenu(null)}>
           <button className={menu.items.some(i => i.view === currentView) ? 'text-white' : ''} onClick={() => setActiveMenu(activeMenu === menu.label ? null : menu.label)} aria-expanded={activeMenu === menu.label}>{menu.label}<ChevronDown size={13}/></button>
           {activeMenu === menu.label && <div className="ma-mega-menu">{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}><span>{item.title}</span><small>{item.desc}</small><ArrowUpRight size={15}/></button>)}</div>}
         </div>)}
-        <button className={active('solution-agency')} onClick={() => navigate('solution-agency')}{labels.agency}</button>
-        <button className={active('solution-company')} onClick={() => navigate('solution-company')}{labels.company}</button>
-        <button className={active('support')} onClick={() => navigate('support')}{labels.contact}</button>
+        <button className={active('solution-agency')} onClick={() => navigate('solution-agency')}>{labels.agency}</button>
+        <button className={active('solution-company')} onClick={() => navigate('solution-company')}>{labels.company}</button>
+        <button className={active('support')} onClick={() => navigate('support')}>{labels.contact}</button>
       </nav>
       <div className="ma-nav-actions">
         <div className="ma-nav-tool">
@@ -67,16 +67,16 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
           <button aria-label="Cambiar tema" onClick={() => setThemeMenuOpen(!themeMenuOpen)}>{theme==='light'?<Sun size={15}/>:theme==='dark'?<Moon size={15}/>:<Monitor size={15}/>}</button>
           {themeMenuOpen && <div className="ma-nav-pop">{(['dark','light','system'] as const).map(mode => <button key={mode} onClick={() => {setTheme(mode);setThemeMenuOpen(false);}}>{mode==='dark'?labels.dark:mode==='light'?labels.light:labels.system}</button>)}</div>}
         </div>
-        {isAuthenticated ? <><button className="ma-account" onClick={() => navigate('client-dashboard')}><User size={14}/><span>{user?.full_name || 'Mi cuenta'}</span></button><button className="ma-icon-action" onClick={logout} aria-label="Cerrar sesión"><LogOut size={16}/></button></> : <><button className="ma-login" onClick={() => navigate('login')}{labels.login}</button><button className="ma-nav-cta" onClick={() => navigate('register')}{labels.account} <ArrowUpRight size={15}/></button></>}
-        {isAdmin && <button className="ma-icon-action" onClick={() => navigate('admin-dashboard')} aria-label="Administración"><Shield size={16}/></button>}
+        {isAuthenticated ? <><button className="ma-account" onClick={() => navigate('client-dashboard')}><User size={14}/><span>{user?.full_name || labels.account}</span></button><button className="ma-icon-action" onClick={logout} aria-label={labels.logout}><LogOut size={16}/></button></> : <><button className="ma-login" onClick={() => navigate('login')}>{labels.login}</button><button className="ma-nav-cta" onClick={() => navigate('register')}>{labels.account} <ArrowUpRight size={15}/></button></>}
+        {isAdmin && <button className="ma-icon-action" onClick={() => navigate('admin-dashboard')} aria-label={labels.admin}><Shield size={16}/></button>}
       </div>
-      <button className="ma-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Abrir menú">{mobileMenuOpen?<X/>:<Menu/>}</button>
+      <button className="ma-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label={language==='en'?'Open menu':language==='pt'?'Abrir menu':'Abrir menú'}>{mobileMenuOpen?<X/>:<Menu/>}</button>
     </div>
     {mobileMenuOpen && <div className="ma-mobile-panel">
-      <button onClick={() => navigate('home')}>Inicio</button>
+      <button onClick={() => navigate('home')}>{labels.home}</button>
       {menus.map(menu => <section key={menu.label}><b>{menu.label}</b>{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}>{item.title}<small>{item.desc}</small></button>)}</section>)}
-      <button onClick={() => navigate('solution-agency')}>Agencia digital</button><button onClick={() => navigate('solution-company')}>Empresa</button><button onClick={() => navigate('support')}{labels.contact}</button>
-      {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')}{labels.portal}</button>{isAdmin&&<button onClick={() => navigate('admin-dashboard')}{labels.admin}</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}}{labels.logout}</button></> : <div className="ma-mobile-auth"><button onClick={() => navigate('login')}>Ingresar</button><button onClick={() => navigate('register')}>Crear cuenta</button></div>}
+      <button onClick={() => navigate('solution-agency')}>{labels.agency}</button><button onClick={() => navigate('solution-company')}>{labels.company}</button><button onClick={() => navigate('support')}>{labels.contact}</button>
+      {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')}>{labels.portal}</button>{isAdmin&&<button onClick={() => navigate('admin-dashboard')}>{labels.admin}</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}}>{labels.logout}</button></> : <div className="ma-mobile-auth"><button onClick={() => navigate('login')}>{labels.login}</button><button onClick={() => navigate('register')}>{labels.account}</button></div>}
     </div>}
   </header>;
 }
