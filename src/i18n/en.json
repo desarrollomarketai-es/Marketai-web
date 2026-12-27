@@ -57,7 +57,8 @@
     "fullNameLabel": "Full Name",
     "registerBtn": "Create account",
     "hasAccount": "Already have an account?",
-    "loginHere": "Sign in"
+    "loginHere": "Sign in",
+    "loginInvalid": "Email or password is incorrect."
   },
   "client": {
     "title": "Private Client Portal",
