@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, Headphones, KeyRound, LayoutDashboard, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
+import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, Headphones, KeyRound, LayoutDashboard, Mail, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
 
 interface AdminDashboardProps { setCurrentView: (view: string) => void; }
-type AdminTab = 'overview' | 'clients' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support';
+type AdminTab = 'overview' | 'clients' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support' | 'inquiries';
 
 const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
@@ -14,6 +14,7 @@ const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'payments', label: 'Órdenes', icon: CreditCard },
   { id: 'licenses', label: 'Licencias', icon: KeyRound },
   { id: 'support', label: 'Soporte', icon: Headphones },
+  { id: 'inquiries', label: 'Consultas comerciales', icon: Mail },
 ];
 
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleString('es-AR') : '—';
@@ -185,6 +186,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const subscriptionsView = () => list(data?.subscriptions).length ? tableShell(['Cliente','Plan','Estado','Período actual','Próximo vencimiento'], data.subscriptions.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4"><b className="block text-white">{item.full_name}</b><small className="text-slate-500">{item.email}</small></td><td className="px-5 py-4">{item.plan_name}</td><td className="px-5 py-4"><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusTone(item.status)}`}>{item.status}</span></td><td className="px-5 py-4 text-slate-500">{dateLabel(item.current_period_start)}</td><td className="px-5 py-4 text-slate-500">{dateLabel(item.current_period_end)}</td></tr>)) : empty('No hay suscripciones registradas.');
   const paymentsView = () => list(data?.orders).length ? tableShell(['Orden','Cliente','Plan','Importe','Estado','Fecha'], data.orders.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4 font-mono text-slate-400">#{item.id}</td><td className="px-5 py-4">{item.email}</td><td className="px-5 py-4">{item.plan_name}</td><td className="px-5 py-4 font-semibold text-white">{moneyLabel(item.amount,item.currency)}</td><td className="px-5 py-4"><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusTone(item.status)}`}>{item.status}</span></td><td className="px-5 py-4 text-slate-500">{dateLabel(item.created_at)}</td></tr>)) : empty('No hay órdenes. Los pagos permanecerán deshabilitados hasta configurar Mercado Pago en el VPS.');
   const licensesView = () => list(data?.licenses).length ? tableShell(['Cliente','Producto','Clave','Dispositivos','Estado','Vencimiento'], data.licenses.map((item: any) => <tr key={item.id} className="text-slate-300"><td className="px-5 py-4">{item.email}</td><td className="px-5 py-4">{item.product_name}</td><td className="px-5 py-4 font-mono text-[10px] text-blue-200">{item.license_key}</td><td className="px-5 py-4">{item.current_devices}/{item.max_devices}</td><td className="px-5 py-4">{item.status}</td><td className="px-5 py-4 text-slate-500">{dateLabel(item.expires_at)}</td></tr>)) : empty('No hay licencias emitidas.');
+  const inquiriesView = () => list(data?.inquiries).length ? <div className="space-y-3">{data.inquiries.map((item: any) => <article key={item.id} className="rounded-2xl border border-white/10 bg-[#0d1527] p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap items-center gap-2"><span className="text-[9px] font-bold tracking-widest text-slate-500">CONSULTA #{item.id}</span><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusTone(item.status)}`}>{item.status}</span><span className="text-[9px] uppercase tracking-wider text-blue-300">{item.service_interest}</span></div><span className="text-[10px] text-slate-500">{dateLabel(item.created_at)}</span></div><h3 className="mt-3 text-sm font-bold text-white">{item.full_name}</h3><p className="mt-1 text-xs text-slate-400">{item.email}{item.company ? ` · ${item.company}` : ''}</p><p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-slate-300">{item.message}</p></article>)}</div> : empty('Todavía no hay consultas comerciales.');
   const supportView = () => list(data?.tickets).length ? <div className="space-y-3">{data.tickets.map((item: any) => <article key={item.id} className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0d1527] p-5 md:flex-row md:items-center md:justify-between"><div className="min-w-0"><div className="mb-2 flex flex-wrap items-center gap-2"><span className="text-[9px] font-bold tracking-widest text-slate-500">TICKET #{item.id}</span><span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase ${statusTone(item.status)}`}>{item.status}</span><span className="text-[9px] uppercase text-slate-500">{item.priority}</span></div><h3 className="font-bold text-white">{item.subject}</h3><p className="mt-1 text-xs text-slate-400">{item.full_name} · {item.email}</p><p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-slate-400">{item.message}</p><p className="mt-2 text-[10px] text-slate-600">{dateLabel(item.created_at)}</p></div><div className="flex shrink-0 items-center gap-2"><select aria-label={`Estado del ticket ${item.id}`} value={item.status} disabled={savingTicket === item.id} onChange={(event) => updateTicket(item.id,event.target.value)} className="rounded-xl border border-white/10 bg-[#111d33] px-3 py-2.5 text-xs text-slate-200"><option value="open">Abierto</option><option value="in_progress">En curso</option><option value="resolved">Resuelto</option><option value="closed">Cerrado</option></select>{savingTicket === item.id && <RefreshCw className="h-4 w-4 animate-spin text-blue-300"/>}</div></article>)}</div> : empty('No hay tickets de soporte.');
   
   return <div className="min-h-[75vh] bg-[#080d19] px-4 py-10 text-white sm:px-6 lg:px-8">
@@ -209,6 +211,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
         {activeTab === 'payments' && paymentsView()}
         {activeTab === 'licenses' && licensesView()}
         {activeTab === 'support' && supportView()}
+        {activeTab === 'inquiries' && inquiriesView()}
       </>}
     </div>
   </div>;
