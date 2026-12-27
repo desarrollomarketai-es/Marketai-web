@@ -327,5 +327,16 @@
     "loginError": "No pudimos conectar con MarketAI. Intentá nuevamente.",
     "registerError": "No se pudo crear la cuenta",
     "kicker": "MARKETAI / ACCESO DIGITAL"
+  },
+  "legalPage": {
+    "title": "Información legal de MarketAI",
+    "intro": "Información general sobre el uso de la plataforma, el tratamiento de datos y el estado actual de los servicios comerciales.",
+    "termsTitle": "Términos de uso",
+    "termsBody": "El acceso a MarketAI y a sus productos está sujeto a las condiciones específicas informadas para cada servicio o contratación. El alcance, los requisitos, las licencias, las responsabilidades y las limitaciones aplicables se comunicarán antes de confirmar una contratación. El usuario debe utilizar los servicios de forma lícita y respetar los derechos de propiedad intelectual.",
+    "privacyTitle": "Privacidad y datos personales",
+    "privacyBody": "MarketAI utiliza los datos de cuenta para administrar el acceso a la plataforma y los datos enviados mediante formularios para responder consultas y brindar soporte. Las contraseñas se almacenan mediante hash y las rutas privadas requieren autenticación y permisos. Los datos enviados no deben incluir información sensible que no sea necesaria para la consulta. La información detallada sobre finalidades, conservación, derechos y proveedores se completará en la política de privacidad definitiva antes del lanzamiento comercial.",
+    "billingTitle": "Suscripciones, pagos y cancelaciones",
+    "billingBody": "La contratación y los pagos online todavía no están habilitados. No hay renovaciones automáticas ni períodos de prueba de siete días preconfigurados para nuevas contrataciones. Cuando se habilite la integración oficial de pagos, el precio, la periodicidad, las condiciones de renovación, cancelación y reembolso se informarán antes de contratar. No se deben interpretar las pantallas de demostración como una oferta comercial vigente.",
+    "notice": "Esta sección es informativa y debe completarse y revisarse legalmente antes de habilitar ventas y pagos online."
   }
 }
