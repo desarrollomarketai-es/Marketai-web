@@ -224,3 +224,21 @@ button { cursor: pointer; }
 .ma-faq-list details p{margin:0;padding:0 22px 22px;color:#9aa9c5;font-size:12px;line-height:1.8}
 @media(max-width:800px){.ma-solution-context,.ma-solution-benefits{grid-template-columns:1fr;gap:28px}.ma-solution-context-visual{min-height:250px}.ma-solution-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.ma-solution-feature-grid{grid-template-columns:1fr}.ma-solution-faq{padding:75px 0}.ma-solution-benefits{padding-top:70px;padding-bottom:70px}}
+
+.ma-home-platforms{padding:38px 0;border-block:1px solid #8399c425;background:linear-gradient(100deg,#0d172a,#101a30 50%,#0c1727);text-align:center}
+.ma-home-platforms .ma-container>span{color:#7f91b5;font-size:9px;font-weight:800;letter-spacing:.18em}
+.ma-home-platforms .ma-container>div{display:flex;align-items:center;justify-content:center;gap:clamp(30px,7vw,95px);flex-wrap:wrap;margin:22px 0}
+.ma-home-platforms b{color:#e8efff;font:700 clamp(20px,2.4vw,28px) 'Space Grotesk';letter-spacing:-.04em}
+.ma-home-platforms b:first-child{font-weight:800;letter-spacing:-.07em}
+.ma-home-platforms p{margin:0;color:#8594b1;font-size:11px}
+.ma-home-method{padding:100px 0;background:linear-gradient(180deg,#0a1020,#080d19)}
+.ma-home-method-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:85px}
+.ma-home-method h2{margin:17px 0;font:600 clamp(36px,4vw,53px)/1.1 'Space Grotesk';letter-spacing:-.055em}
+.ma-home-method h2 span{color:transparent;background:linear-gradient(100deg,#7797ff,#45d9cf,#b18aff);background-clip:text}
+.ma-home-method-grid>div:first-child>p{max-width:490px;color:#9eabc6;font-size:14px;line-height:1.9}
+.ma-method-steps{display:grid;gap:10px}
+.ma-method-steps article{display:flex;align-items:flex-start;gap:18px;padding:18px 20px;border:1px solid #8399c42b;border-radius:14px;background:linear-gradient(120deg,#111c32,#0b1221)}
+.ma-method-steps article>b{color:#83a2ff;font:700 12px 'Space Grotesk'}
+.ma-method-steps strong{color:#e5edff;font:600 14px 'Space Grotesk'}
+.ma-method-steps p{margin:5px 0 0;color:#8796b3;font-size:11px;line-height:1.7}
+@media(max-width:800px){.ma-home-method-grid{grid-template-columns:1fr;gap:35px}}
