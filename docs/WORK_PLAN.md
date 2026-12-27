@@ -13,7 +13,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Crear rama de trabajo independiente.
 - [x] Identificar stack, pantallas, esquema de datos y rutas API.
 - [x] Ejecutar build y verificación TypeScript en GitHub Actions con Node.js 24.
-- [x] Incorporar formulario comercial público sin requerir cuenta y su bandeja de consultas en administración.\n- [ ] Completar matriz pantalla → acción → endpoint → tabla.
+- [x] Incorporar formulario comercial público sin requerir cuenta y su bandeja de consultas en administración.
+- [ ] Completar matriz pantalla → acción → endpoint → tabla.
 
 ## Etapa 2 — Identidad visual y experiencia
 
@@ -25,7 +26,9 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Rediseñar panel administrativo con datos operativos reales y estados de tickets.
 - [x] Rediseñar acceso, registro y soporte con el sistema visual MarketAI.
 - [x] Aplicar el sistema oscuro premium al portal cliente.
-- [x] Completar páginas comerciales detalladas por solución con alcance, beneficios, proceso y preguntas frecuentes.\n- [x] Mostrar únicamente módulos con suscripción vigente o licencia activa en el portal de clientes.\n- [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
+- [x] Completar páginas comerciales detalladas por solución con alcance, beneficios, proceso y preguntas frecuentes.
+- [x] Mostrar únicamente módulos con suscripción vigente o licencia activa en el portal de clientes.
+- [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
 - [ ] Revisar responsive, accesibilidad, estados de carga, error y vacío.
 
 ## Etapa 3 — Funcionalidad y datos
