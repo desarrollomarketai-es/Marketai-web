@@ -14,6 +14,9 @@ try {
   const schema = await readFile('db/schema.sql', 'utf8');
   await connection.query(schema);
 
+  // Simulate a database created before migration 004 so the upgrade path is exercised.
+  await connection.query('ALTER TABLE users DROP COLUMN account_status');
+
   for (const migration of [
     'db/migrations/001_contact_inquiries.sql',
     'db/migrations/002_disable_implicit_plan_trials.sql',
