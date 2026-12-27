@@ -327,5 +327,16 @@
     "loginError": "Não foi possível conectar à MarketAI. Tente novamente.",
     "registerError": "Não foi possível criar a conta",
     "kicker": "MARKETAI / ACESSO DIGITAL"
+  },
+  "legalPage": {
+    "title": "Informações legais da MarketAI",
+    "intro": "Informações gerais sobre o uso da plataforma, o tratamento de dados e o estado atual dos serviços comerciais.",
+    "termsTitle": "Termos de uso",
+    "termsBody": "O acesso à MarketAI e aos seus produtos está sujeito às condições específicas informadas para cada serviço ou contratação. Escopo, requisitos, licenças, responsabilidades e limitações aplicáveis serão comunicados antes da confirmação da contratação. O usuário deve utilizar os serviços de forma lícita e respeitar os direitos de propriedade intelectual.",
+    "privacyTitle": "Privacidade e dados pessoais",
+    "privacyBody": "A MarketAI utiliza os dados da conta para administrar o acesso à plataforma e os dados enviados por formulários para responder consultas e oferecer suporte. As senhas são armazenadas por meio de hash, e as rotas privadas exigem autenticação e permissões. Não envie informações sensíveis que não sejam necessárias para sua consulta. As informações detalhadas sobre finalidades, retenção, direitos e fornecedores serão concluídas na política de privacidade definitiva antes do lançamento comercial.",
+    "billingTitle": "Assinaturas, pagamentos e cancelamentos",
+    "billingBody": "As contratações e os pagamentos online ainda não estão habilitados. Não há renovações automáticas nem períodos de teste de sete dias pré-configurados para novas contratações. Quando a integração oficial de pagamentos for habilitada, preço, periodicidade, renovação, cancelamento e reembolso serão informados antes da contratação. Telas de demonstração não devem ser interpretadas como uma oferta comercial vigente.",
+    "notice": "Esta seção é informativa e deve ser concluída e revisada juridicamente antes de habilitar vendas e pagamentos online."
   }
 }
