@@ -27,7 +27,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Rediseñar acceso, registro y soporte con el sistema visual MarketAI.
 - [x] Aplicar el sistema oscuro premium al portal cliente.
 - [x] Completar páginas comerciales detalladas por solución con alcance, beneficios, proceso y preguntas frecuentes.
-- [x] Mostrar únicamente módulos con suscripción vigente o licencia activa en el portal de clientes.
+- [x] Mostrar únicamente módulos respaldados por suscripción vigente, licencia activa u orden aprobada en el portal de clientes.
 - [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
 - [ ] Revisar responsive, accesibilidad, estados de carga, error y vacío.
 
@@ -37,12 +37,14 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Restringir rutas administrativas al rol admin.
 - [x] Incorporar lectura operativa de clientes, productos, planes, suscripciones, órdenes, licencias y tickets.
 - [x] Incorporar actualización del estado de tickets con auditoría.
+- [x] Registrar consultas comerciales públicas con consentimiento y seguimiento de estado desde administración.
 - [x] Eliminar métricas, estados, campañas, creatividades y enlaces ficticios del portal cliente.
 - [x] Mostrar historial real de órdenes y suscripciones en el Portal Cliente.
 - [x] Incorporar alta y activación/desactivación de productos y planes desde administración, con auditoría.
 - [ ] Completar edición integral y operaciones de clientes, órdenes y licencias.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
 - [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, validación de ruta y protección contra symlinks.
+- [ ] Probar formulario comercial, permisos de administración y estados de consulta con MariaDB real en entorno de integración.
 - [ ] Probar descarga con MariaDB y archivo real en entorno de integración.
 - [ ] Revisar consistencia transaccional y manejo de errores.
 
