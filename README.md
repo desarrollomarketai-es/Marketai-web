@@ -24,6 +24,7 @@ Useful checks:
 - `npm run lint` — TypeScript verification.
 - `npm run build` — production frontend build.
 - `npm test` — executable Node.js regression tests for subscription/license entitlements.
+- `npm run test:db` — applies the schema and migrations to MariaDB 10.11, verifies required tables and constraints, and checks migration repeatability.
 - `npm run test:audit` — legacy audit script (currently contains simulations and is not a substitute for integration tests).
 
 ## Production
@@ -40,7 +41,7 @@ Useful checks:
 - Store APKs and other release files outside `public/` and `dist/`, for example `/var/lib/marketai/downloads`.
 - Set `DOWNLOADS_DIR` to that private directory. `product_releases.file_path` must contain a relative path inside it (for example `conductores-pro/1.8.0.apk`), never a public URL or absolute path.
 - The client portal streams downloads through an authenticated endpoint that checks an active, unexpired product license and, when linked, a current subscription. Do not expose this directory through the reverse proxy or static file server.
-- The repository intentionally contains no APK. Publish only a verified release after checking its checksum and device compatibility.
+- The repository intentionally contains no APK. Publish only a verified release after checking its checksum and device compatibility. GitHub Actions verifies the database schema and migrations against a disposable MariaDB 10.11 service; it does not test production data or replace deployment acceptance tests.
 
 Public registration creates an account only. It does not automatically grant a trial, subscription or license; those require a separate explicit commercial flow.
 
