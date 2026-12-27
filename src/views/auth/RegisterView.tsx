@@ -41,7 +41,7 @@ export function RegisterView({ setCurrentView }: RegisterViewProps) {
   return <div className="ma-auth-page">
     <div className="ma-auth-aside">
       <div className="ma-auth-brand"><span><Sparkles size={20}/></span><b>Market<span>AI</span></b></div>
-      <div className="ma-auth-aside-copy"><div className="ma-kicker">{t('authPage.registerEyebrow')}</div><h1>{t('authPage.registerEyebrow')}<br/><span>{t('authPage.registerAccent')}</span></h1><p>{t('authPage.registerLead')}</p></div>
+      <div className="ma-auth-aside-copy"><div className="ma-kicker">{t('authPage.kicker')}</div><h1>{t('authPage.registerEyebrow')}<br/><span>{t('authPage.registerAccent')}</span></h1><p>{t('authPage.registerLead')}</p></div>
       <div className="ma-auth-visual"><div className="ma-auth-orbit"/><div className="ma-auth-orbit second"/><div className="ma-auth-visual-core"><BrainCircuit size={58}/></div><span className="ma-auth-node one"/><span className="ma-auth-node two"/><span className="ma-auth-node three"/></div>
       <div className="ma-auth-aside-foot"><ShieldCheck size={15}/> {t('authPage.registerFoot')}</div>
     </div>
