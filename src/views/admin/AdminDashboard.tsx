@@ -19,7 +19,7 @@ const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
 
 const dateLabel = (value?: string) => value ? new Date(value).toLocaleString('es-AR') : '—';
 const moneyLabel = (value: number | string, currency = 'ARS') => new Intl.NumberFormat('es-AR', { style: 'currency', currency }).format(Number(value) || 0);
-const statusTone = (status: string) => ['active', 'approved', 'trialing', 'resolved'].includes(status) ? 'border-teal-400/20 bg-teal-400/10 text-teal-300' : ['pending', 'open', 'in_progress', 'past_due'].includes(status) ? 'border-amber-400/20 bg-amber-400/10 text-amber-200' : 'border-slate-600/40 bg-slate-700/30 text-slate-300';
+const statusTone = (status: string) => ['active', 'approved', 'trialing', 'resolved'].includes(status) ? 'border-teal-400/20 bg-teal-400/10 text-teal-300' : ['new', 'pending', 'open', 'in_progress', 'past_due'].includes(status) ? 'border-amber-400/20 bg-amber-400/10 text-amber-200' : 'border-slate-600/40 bg-slate-700/30 text-slate-300';
 
 export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
   const { t } = useLanguage();
