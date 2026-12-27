@@ -1,0 +1,95 @@
+{
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "conductoresPro": "Conductores Pro",
+    "pricing": "Pricing",
+    "support": "Support",
+    "login": "Sign In",
+    "register": "Register",
+    "dashboard": "Client Portal",
+    "admin": "Admin Panel",
+    "logout": "Sign Out"
+  },
+  "hero": {
+    "badge": "Official Commercial Technology Platform",
+    "title": "Professional software solutions for the new digital era",
+    "subtitle": "MarketAI designs, develops, and distributes high-precision technological tools to empower commercial and professional operations worldwide.",
+    "exploreProducts": "Explore Products",
+    "conductoresBtn": "Discover Conductores Pro",
+    "statsClients": "Active Clients",
+    "statsUptime": "API Uptime",
+    "statsSupport": "Technical Support"
+  },
+  "products": {
+    "title": "Our Products & Solutions",
+    "subtitle": "Tools designed with technical rigor, security, and superior performance.",
+    "learnMore": "View Datasheet",
+    "trialBadge": "7-day free trial"
+  },
+  "conductores": {
+    "title": "Conductores Pro",
+    "subtitle": "The ultimate mobile application for Uber, Cabify, and Didi drivers.",
+    "description": "Maximize your net earnings, calculate commissions automatically, optimize your routes in real time, and protect your account with advanced telemetry.",
+    "featuresTitle": "Key Features",
+    "feature1": "Smart route and high-demand optimization",
+    "feature2": "Precise net earnings calculation per hour and kilometer",
+    "feature3": "Automatic high-fare zone alerts",
+    "feature4": "Speed and rest monitoring for enhanced safety",
+    "pricingTitle": "Transparent Plans & Pricing",
+    "monthlyPlan": "Pro Monthly Plan",
+    "priceMonthly": "$3,500 ARS",
+    "billingMonthly": "Monthly billing · Cancel anytime",
+    "trialNotice": "Includes 7 days free trial",
+    "subscribeBtn": "Subscribe Now"
+  },
+  "auth": {
+    "loginTitle": "Sign In to MarketAI",
+    "loginSubtitle": "Access your client portal, subscriptions, and licenses.",
+    "emailLabel": "Email Address",
+    "passwordLabel": "Password",
+    "loginBtn": "Sign In to Platform",
+    "noAccount": "Don't have an account?",
+    "registerHere": "Register here",
+    "registerTitle": "Create MarketAI Account",
+    "registerSubtitle": "Get access to our software solutions and 7 days trial for Conductores Pro.",
+    "fullNameLabel": "Full Name",
+    "registerBtn": "Register Free",
+    "hasAccount": "Already have an account?",
+    "loginHere": "Sign in"
+  },
+  "client": {
+    "title": "Private Client Portal",
+    "welcome": "Welcome to your commercial dashboard.",
+    "subscriptions": "Active Subscriptions",
+    "licenses": "Licenses & Activations",
+    "orders": "Order History",
+    "downloads": "Software Downloads",
+    "support": "Support Center",
+    "downloadApk": "Download APK",
+    "key": "License Key",
+    "devices": "Active Devices",
+    "expires": "Expires",
+    "newTicket": "Open New Ticket"
+  },
+  "admin": {
+    "title": "MarketAI Admin Panel",
+    "subtitle": "Corporate management, sales, licenses, and operations.",
+    "totalRevenue": "Total Revenue",
+    "activeUsers": "Registered Clients",
+    "activeSubscriptions": "Active Subscriptions",
+    "activeLicenses": "Issued Licenses",
+    "recentOrders": "Recent Orders",
+    "tabUsers": "Users",
+    "tabProducts": "Products",
+    "tabLicenses": "Licenses",
+    "tabOrders": "Sales & Payments"
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
+    "subscriptionsPolicy": "Subscription Terms"
+  }
+}

@@ -1,0 +1,1098 @@
+# MARKETAI — Proyecto maestro de plataforma comercial
+
+## 1. Objetivo general
+
+Construir una plataforma tecnológica y comercial integral que permita a MarketAI:
+
+- Presentar y comercializar aplicaciones, software empresarial y servicios digitales.
+- Conseguir clientes y administrar la relación comercial con ellos.
+- Vender productos, suscripciones y servicios personalizados.
+- Gestionar campañas publicitarias, tiendas online y producción de contenido.
+- Dar a cada cliente un portal privado con herramientas y datos correspondientes a sus contrataciones.
+- Administrar desde un único panel los productos, clientes, ventas, proyectos, campañas, suscripciones, pagos, licencias y soporte.
+
+La plataforma debe ser profesional, moderna, visualmente atractiva, adaptable a computadoras, tablets y teléfonos, y preparada para crecer sin tener que reconstruirla cuando se incorporen nuevos productos o servicios.
+
+**Propuesta comercial para comercios:**
+
+«Nosotros te llevamos los clientes, ustedes solo venden».
+
+La comunicación debe explicar que MarketAI ofrece herramientas, campañas, contenido y estrategias para ayudar a los comercios a conseguir compradores. No se deben garantizar ventas ni resultados específicos.
+
+---
+
+## 2. Estructura general de la plataforma
+
+MarketAI tendrá tres grandes entornos:
+
+1. **Sitio público:** la parte comercial que cualquier visitante puede conocer.
+2. **Portal del cliente:** el espacio privado de cada persona o empresa que contrata nuestros productos o servicios.
+3. **Panel administrativo:** el centro de control desde el que MarketAI administra su actividad comercial y atiende a sus clientes.
+
+Los tres entornos compartirán identidad visual, catálogo y datos comerciales, respetando los permisos de cada usuario.
+
+### Separación con NEXORA
+
+MarketAI y NEXORA son plataformas distintas:
+
+- MarketAI administra clientes externos, productos, ventas, suscripciones, pagos, licencias, servicios y soporte comercial.
+- NEXORA administra la operación interna de la empresa, sus departamentos, agentes, tareas y procesos.
+
+No se deben mezclar sus bases de datos ni convertir el panel administrativo de MarketAI en el sistema interno de NEXORA. Las integraciones entre ambas serán mediante interfaces seguras y controladas.
+
+---
+
+# PARTE I — SITIO PÚBLICO
+
+## 3. Navegación y páginas públicas
+
+### 3.1. Inicio
+- Portada principal con propuesta de valor.
+- Presentación de MarketAI.
+- Productos y servicios destacados.
+- Aplicaciones y software.
+- Tiendas online.
+- Marketing y publicidad.
+- Producción de contenido.
+- Captación de clientes.
+- Beneficios para empresas y comercios.
+- Testimonios y casos de éxito cuando existan.
+- Preguntas frecuentes.
+- Llamadas a la acción para comprar, contratar o solicitar asesoramiento.
+
+### 3.2. Empresa
+- Quiénes somos.
+- Qué hacemos.
+- Cómo trabajamos.
+- Nuestra tecnología.
+- Compromiso con los clientes.
+- Contacto comercial.
+
+### 3.3. Catálogo de productos
+Categorías:
+- Aplicaciones Android.
+- Software empresarial.
+- Sistemas web.
+- Herramientas profesionales.
+- Soluciones de automatización.
+- Integraciones y extensiones.
+
+Cada ficha de producto tendrá:
+- Nombre, imagen y descripción.
+- Problema que resuelve.
+- Características y beneficios.
+- Capturas y videos.
+- Requisitos y compatibilidad.
+- Versiones y actualizaciones.
+- Planes y precios.
+- Preguntas frecuentes.
+- Botón comprar, contratar o solicitar información.
+
+### 3.4. Tiendas online
+Página de servicio para la creación de tiendas profesionales con WordPress y WooCommerce.
+
+Debe mostrar:
+- Diseños y ejemplos.
+- Funcionalidades.
+- Catálogo y variantes.
+- Carrito y pedidos.
+- Medios de pago y envíos.
+- Administración de la tienda.
+- Mantenimiento y soporte.
+- Planes de servicio o solicitud de presupuesto.
+
+### 3.5. Marketing y publicidad digital
+Página que explique:
+- Gestión de campañas en Meta Ads.
+- Publicidad en Facebook e Instagram.
+- Estrategia y segmentación.
+- Creación de anuncios.
+- Optimización de campañas.
+- Medición de resultados.
+- Gestión de consultas y potenciales clientes.
+- Diferencia entre honorarios de gestión e inversión publicitaria.
+
+### 3.6. Producción de contenido
+- Fotografías comerciales mediante IA.
+- Videos y reels.
+- Historias.
+- Publicaciones.
+- Banners y creatividades.
+- Textos y descripciones.
+- Calendarios de contenido.
+- Solicitud de contenido personalizado.
+
+### 3.7. Captación de clientes
+- Estrategias de adquisición.
+- Campañas publicitarias.
+- Generación de consultas.
+- Seguimiento de potenciales compradores.
+- Medición de resultados.
+- Integración con tiendas y sistemas comerciales.
+
+### 3.8. Software para empresas
+- CRM y gestión comercial.
+- ERP y administración.
+- Inventario y ventas.
+- Sistemas de turnos y reservas.
+- Portales de clientes.
+- Automatización.
+- Sistemas personalizados.
+
+### 3.9. Integraciones
+- WooCommerce.
+- Shopify.
+- Tiendanube.
+- Otras integraciones que se incorporen al catálogo.
+
+### 3.10. Páginas comerciales y legales
+- Planes y precios.
+- Preguntas frecuentes.
+- Contacto.
+- Centro de ayuda.
+- Registro e inicio de sesión.
+- Términos y condiciones.
+- Política de privacidad.
+- Política de cookies.
+- Condiciones de contratación y cancelación.
+
+---
+
+# PARTE II — PORTAL PRIVADO DEL CLIENTE
+
+## 4. Principio de funcionamiento
+
+Cada cliente tendrá una cuenta y un panel propio.
+
+El sistema debe habilitar automáticamente los módulos que correspondan a sus productos y servicios contratados. No todos los clientes tendrán el mismo menú.
+
+Ejemplo:
+- Cliente A: Conductores Pro → verá suscripción, licencia, dispositivos, descargas y soporte.
+- Cliente B: Meta Ads → verá campañas, métricas, inversión, resultados y reportes.
+- Cliente C: Publicidad y contenido → verá materiales enviados, calendario, creatividades, anuncios, aprobaciones y publicaciones.
+- Cliente D: Tienda online → verá su tienda, productos, pedidos, clientes y estadísticas.
+- Cliente E: varios servicios → verá todos los módulos contratados desde una misma cuenta.
+
+Un cliente puede contratar varios productos o servicios y administrarlos desde un único acceso.
+
+## 5. Pantallas generales del portal
+
+### 5.1. Inicio del cliente
+- Resumen de sus contrataciones.
+- Actividad reciente.
+- Estado de servicios.
+- Próximos vencimientos.
+- Notificaciones.
+- Tareas o aprobaciones pendientes.
+- Accesos directos a cada módulo contratado.
+
+### 5.2. Mi cuenta
+- Datos personales o de empresa.
+- Datos de contacto.
+- Seguridad y cambio de contraseña.
+- Usuarios invitados, si el plan lo permite.
+- Roles y permisos.
+- Preferencias de idioma y tema.
+
+### 5.3. Mis productos y servicios
+- Servicios contratados.
+- Estado de cada contratación.
+- Fecha de inicio y renovación.
+- Detalles del plan.
+- Acceso a cada módulo.
+- Solicitud de nuevos servicios.
+
+### 5.4. Suscripciones y pagos
+- Suscripciones activas.
+- Planes contratados.
+- Historial de pagos.
+- Próximas renovaciones.
+- Comprobantes y facturas cuando correspondan.
+- Cambios de plan.
+- Cancelaciones.
+- Estado de pagos pendientes o rechazados.
+
+### 5.5. Documentos
+- Presupuestos.
+- Contratos.
+- Informes.
+- Entregables.
+- Documentación de productos y servicios.
+
+### 5.6. Notificaciones
+- Nuevos anuncios para revisar.
+- Solicitudes de material.
+- Aprobaciones pendientes.
+- Campañas activas o finalizadas.
+- Cambios en servicios.
+- Renovaciones y pagos.
+- Respuestas de soporte.
+
+### 5.7. Soporte
+- Crear ticket.
+- Seleccionar producto o servicio.
+- Describir el problema.
+- Adjuntar archivos.
+- Ver conversaciones.
+- Consultar estado y respuestas.
+- Historial de solicitudes.
+
+---
+
+# PARTE III — PORTAL DE MARKETING Y PUBLICIDAD
+
+## 6. Panel del cliente de Meta Ads
+
+Este módulo solo estará disponible para clientes que tengan contratado el servicio correspondiente.
+
+### Pantallas
+
+**6.1. Resumen de marketing**
+- Estado general de las campañas.
+- Campañas activas.
+- Inversión publicitaria.
+- Alcance.
+- Impresiones.
+- Clics.
+- Consultas o leads.
+- Conversiones cuando puedan medirse.
+- Comparación de períodos.
+- Evolución de resultados.
+
+**6.2. Campañas**
+- Listado de campañas.
+- Nombre y objetivo.
+- Plataforma.
+- Estado.
+- Fecha de inicio y finalización.
+- Presupuesto.
+- Resultados.
+- Acceso al detalle de cada campaña.
+
+**6.3. Estadísticas**
+- Alcance e impresiones.
+- Clics y CTR.
+- Coste por clic.
+- Consultas recibidas.
+- Coste por consulta.
+- Conversiones disponibles.
+- Evolución diaria, semanal y mensual.
+- Comparación entre campañas.
+
+**6.4. Inversión y honorarios**
+- Inversión publicitaria del cliente.
+- Honorarios de gestión de MarketAI.
+- Servicios adicionales.
+- Historial de importes.
+- Comprobantes y estados de pago.
+
+Estos importes deben estar separados y claramente identificados.
+
+**6.5. Informes**
+- Informes por período.
+- Resultados de campañas.
+- Comparativas.
+- Observaciones y recomendaciones.
+- Descarga de reportes.
+
+**6.6. Cuentas publicitarias**
+- Cuentas conectadas.
+- Páginas y perfiles asociados.
+- Estado de conexión.
+- Permisos e incidencias.
+- Solicitud de conexión o renovación de permisos.
+
+La información real de Meta se mostrará cuando exista una conexión autorizada. Mientras se desarrolla la interfaz, se utilizarán datos demostrativos claramente identificados.
+
+---
+
+## 7. Panel de publicidad y gestión de redes
+
+Este será un espacio colaborativo entre el cliente y MarketAI.
+
+### 7.1. Inicio del servicio
+- Estado del servicio.
+- Próximas tareas.
+- Material pendiente de entregar.
+- Creatividades pendientes de aprobación.
+- Publicaciones programadas.
+- Actividad reciente.
+
+### 7.2. Envío de material del cliente
+El cliente podrá:
+- Subir fotografías.
+- Subir videos.
+- Adjuntar logotipos.
+- Enviar promociones.
+- Enviar listas de productos y precios.
+- Adjuntar documentos.
+- Escribir instrucciones.
+- Indicar fechas importantes.
+- Clasificar materiales por campaña o producto.
+
+Debe existir una biblioteca de archivos con:
+- Vista previa.
+- Nombre.
+- Fecha.
+- Categoría.
+- Estado.
+- Comentarios.
+- Historial de versiones.
+
+### 7.3. Calendario de contenido
+- Calendario mensual y semanal.
+- Publicaciones previstas.
+- Historias.
+- Reels y videos.
+- Campañas relacionadas.
+- Fecha y hora.
+- Estado de cada pieza.
+
+### 7.4. Creatividades y anuncios
+El cliente podrá ver:
+- Imagen o video del anuncio.
+- Texto principal.
+- Título.
+- Descripción.
+- Llamada a la acción.
+- Plataforma de publicación.
+- Campaña asociada.
+- Fecha prevista.
+
+### 7.5. Aprobaciones
+Cada pieza tendrá un flujo de estados:
+1. En preparación.
+2. En revisión interna.
+3. Pendiente de aprobación del cliente.
+4. Aprobada.
+5. Requiere cambios.
+6. Programada.
+7. Publicada.
+8. Archivada.
+
+El cliente podrá:
+- Aprobar.
+- Rechazar.
+- Solicitar cambios.
+- Dejar comentarios.
+- Adjuntar referencias.
+- Consultar versiones anteriores.
+
+Las aprobaciones deben guardar usuario, fecha, hora, versión y comentario. Una pieza modificada después de su aprobación debe volver a solicitar aprobación cuando el cambio afecte lo aprobado.
+
+### 7.6. Publicaciones
+- Contenido publicado.
+- Fecha de publicación.
+- Plataforma.
+- Vista previa.
+- Enlace cuando esté disponible.
+- Estado.
+- Resultados disponibles.
+
+### 7.7. Conversaciones y solicitudes
+- Consultas sobre campañas.
+- Solicitud de nuevas publicaciones.
+- Cambios de promociones.
+- Modificación de textos.
+- Envío de material adicional.
+- Seguimiento de cada solicitud.
+
+---
+
+# PARTE IV — PORTAL DE TIENDAS ONLINE
+
+## 8. Panel del cliente de e-commerce
+
+Para clientes que contraten la creación, instalación o administración de una tienda.
+
+### 8.1. Resumen de tienda
+- Estado de la tienda.
+- Visitas disponibles.
+- Ventas y pedidos.
+- Productos publicados.
+- Pedidos pendientes.
+- Actividad reciente.
+- Alertas e incidencias.
+
+### 8.2. Mi tienda
+- Dirección web.
+- Estado de instalación.
+- Plataforma utilizada.
+- Dominio y alojamiento, si forman parte del servicio.
+- Accesos y datos de administración autorizados.
+- Estado de mantenimiento.
+
+### 8.3. Productos y catálogo
+- Productos.
+- Categorías.
+- Variantes.
+- Precios.
+- Fotografías.
+- Descripciones.
+- Stock, cuando corresponda.
+- Estado de publicación.
+
+### 8.4. Pedidos
+- Listado de pedidos.
+- Estado.
+- Fecha.
+- Productos.
+- Importes.
+- Información del comprador según permisos.
+- Seguimiento y observaciones.
+
+### 8.5. Clientes y estadísticas
+- Clientes de la tienda.
+- Ventas.
+- Productos más consultados o vendidos, si la integración proporciona esos datos.
+- Evolución de pedidos.
+- Rendimiento de la tienda.
+
+### 8.6. Solicitudes de mantenimiento
+- Cambios de diseño.
+- Nuevos productos.
+- Modificaciones de precios.
+- Problemas técnicos.
+- Actualizaciones.
+- Solicitudes especiales.
+
+La tienda se implementará con WordPress y WooCommerce. Shopify, Tiendanube y otras plataformas podrán incorporarse mediante conectores. Sus credenciales e integraciones reales no deben simularse como si estuvieran conectadas.
+
+---
+
+# PARTE V — APLICACIONES Y SOFTWARE EMPRESARIAL
+
+## 9. Panel de aplicaciones Android
+
+Para compradores de aplicaciones como Conductores Pro:
+
+- Mis aplicaciones.
+- Detalle de cada aplicación.
+- Plan y suscripción.
+- Estado de licencia.
+- Dispositivos vinculados.
+- Activaciones disponibles.
+- Historial de activaciones.
+- Descargas y versiones.
+- Novedades y actualizaciones.
+- Requisitos.
+- Recuperación de acceso.
+- Ayuda y soporte.
+
+Conductores Pro debe conservar su identidad y continuidad. La integración de licencias se hará mediante el backend autorizado y el endpoint previsto `/api/v1/mobile/check-license`, respetando la transición de códigos manuales hasta que se apruebe el cambio.
+
+## 10. Panel de software empresarial
+
+Para empresas que contraten sistemas web:
+
+- Mis sistemas.
+- Estado del proyecto.
+- Aplicación o portal contratado.
+- Usuarios y permisos disponibles.
+- Manuales y documentación.
+- Novedades y versiones.
+- Solicitudes de cambio.
+- Incidencias.
+- Soporte.
+- Servicios de mantenimiento.
+
+Los módulos propios de cada software empresarial se desarrollarán según el producto contratado. MarketAI será el portal central de acceso y gestión comercial, no una copia de cada aplicación.
+
+## 11. Servicios personalizados y proyectos
+
+- Solicitud de presupuesto.
+- Descripción de necesidad.
+- Archivos y documentación.
+- Reuniones o consultas.
+- Propuesta comercial.
+- Presupuesto y aceptación.
+- Contrato.
+- Estado del proyecto.
+- Entregables.
+- Historial de cambios.
+- Aprobaciones.
+- Soporte posterior.
+
+---
+
+# PARTE VI — PANEL ADMINISTRATIVO MARKETAI
+
+## 12. Centro de control
+
+El panel administrativo será el centro de gestión de toda la actividad comercial de MarketAI.
+
+Debe tener:
+- Menú lateral organizado por departamentos funcionales.
+- Buscador global.
+- Notificaciones.
+- Accesos rápidos.
+- Perfil del administrador.
+- Selector de idioma y tema.
+- Tablas con filtros, búsqueda, ordenamiento y paginación.
+- Formularios completos.
+- Ventanas de confirmación.
+- Historial de cambios.
+- Diseño responsive.
+
+## 13. Dashboard ejecutivo
+
+- Ingresos.
+- Ventas.
+- Clientes nuevos.
+- Clientes activos.
+- Suscripciones activas.
+- Renovaciones.
+- Cancelaciones.
+- Pagos pendientes.
+- Productos más vendidos.
+- Servicios más contratados.
+- Proyectos abiertos.
+- Campañas activas.
+- Tickets pendientes.
+- Gráficos de evolución.
+- Actividad reciente.
+- Alertas importantes.
+
+Los indicadores deben distinguir datos reales de demostrativos.
+
+## 14. Módulos administrativos
+
+### 14.1. CRM
+- Contactos.
+- Empresas.
+- Leads.
+- Oportunidades.
+- Origen de cada contacto.
+- Etapas comerciales.
+- Seguimientos.
+- Tareas.
+- Notas.
+- Historial de comunicaciones.
+
+### 14.2. Clientes y organizaciones
+- Alta y edición de clientes.
+- Empresas y sucursales.
+- Usuarios asociados.
+- Roles.
+- Servicios contratados.
+- Historial.
+- Documentación.
+- Estado de cuenta.
+- Accesos y permisos.
+
+### 14.3. Productos y catálogo
+- Aplicaciones.
+- Software.
+- Servicios.
+- Integraciones.
+- Categorías.
+- Fichas comerciales.
+- Imágenes y videos.
+- Características.
+- Requisitos.
+- Publicación y visibilidad.
+
+### 14.4. Planes y precios
+- Planes.
+- Precios.
+- Frecuencias de cobro.
+- Pruebas gratuitas.
+- Descuentos.
+- Promociones.
+- Límites por plan.
+- Servicios incluidos.
+- Condiciones comerciales.
+
+### 14.5. Ventas y presupuestos
+- Solicitudes comerciales.
+- Cotizaciones.
+- Presupuestos.
+- Oportunidades.
+- Aceptaciones.
+- Órdenes.
+- Contratos.
+- Historial de ventas.
+
+### 14.6. Suscripciones
+- Altas.
+- Renovaciones.
+- Pruebas gratuitas.
+- Cambios de plan.
+- Cancelaciones.
+- Vencimientos.
+- Pagos fallidos.
+- Suspensiones.
+- Reactivaciones.
+
+### 14.7. Pagos y facturación
+- Órdenes de pago.
+- Estado de cobros.
+- Mercado Pago.
+- Transacciones.
+- Reembolsos.
+- Comprobantes.
+- Facturación.
+- Conciliación.
+- Historial de eventos.
+
+### 14.8. Licencias y activaciones
+- Licencias emitidas.
+- Cliente asociado.
+- Producto.
+- Estado.
+- Fecha de emisión y vencimiento.
+- Dispositivos.
+- Activaciones.
+- Revocaciones.
+- Recuperación.
+- Historial de validaciones.
+
+### 14.9. Marketing y Meta Ads
+- Clientes de marketing.
+- Cuentas conectadas.
+- Campañas.
+- Objetivos.
+- Presupuestos.
+- Creatividades.
+- Resultados.
+- Informes.
+- Inversión publicitaria.
+- Honorarios de gestión.
+- Incidencias de conexión.
+
+### 14.10. Producción de contenido
+- Solicitudes de clientes.
+- Material recibido.
+- Biblioteca de archivos.
+- Calendarios.
+- Diseños.
+- Textos.
+- Imágenes.
+- Videos.
+- Versiones.
+- Entregas.
+- Aprobaciones.
+
+### 14.11. Aprobaciones de clientes
+- Piezas pendientes.
+- Cliente responsable.
+- Campaña.
+- Versión.
+- Fecha de envío.
+- Comentarios.
+- Aprobación o rechazo.
+- Cambios solicitados.
+- Historial completo.
+
+### 14.12. Tiendas online
+- Clientes y comercios.
+- Tiendas.
+- Plataforma.
+- Dominio.
+- Estado de instalación.
+- Servicios contratados.
+- Mantenimiento.
+- Catálogos.
+- Pedidos cuando la integración lo permita.
+- Incidencias.
+- Renovaciones.
+
+### 14.13. Proyectos personalizados
+- Solicitudes.
+- Presupuestos.
+- Contratos.
+- Proyectos.
+- Etapas.
+- Responsables.
+- Fechas.
+- Entregables.
+- Cambios.
+- Aceptaciones.
+- Mantenimiento.
+
+### 14.14. Soporte
+- Tickets.
+- Conversaciones.
+- Cliente.
+- Producto o servicio.
+- Prioridad.
+- Estado.
+- Responsable.
+- Adjuntos.
+- Historial.
+- Resolución.
+
+### 14.15. Personal y permisos administrativos
+- Usuarios internos.
+- Roles.
+- Permisos por módulo.
+- Acceso a información.
+- Registro de actividad.
+- Bloqueos y desactivaciones.
+
+### 14.16. Finanzas
+- Ingresos.
+- Gastos.
+- Honorarios.
+- Inversión publicitaria de clientes.
+- Servicios contratados a terceros.
+- Reportes.
+- Resúmenes por período.
+
+### 14.17. Configuración
+- Datos de la empresa.
+- Idiomas ES/EN/PT.
+- Temas claro/oscuro/automático.
+- Notificaciones.
+- Plantillas de correo.
+- Parámetros comerciales.
+- Integraciones.
+- Seguridad.
+- Auditoría.
+- Configuración general.
+
+---
+
+# PARTE VII — REGLAS DE ACCESO Y FUNCIONAMIENTO
+
+## 15. Acceso modular por contratación
+
+La disponibilidad de cada módulo del cliente debe derivarse de sus contrataciones y permisos vigentes.
+
+Ejemplo de relación:
+
+| Contratación | Módulos habilitados |
+|---|---|
+| Aplicación Android | Descargas, licencia, dispositivos, suscripción y soporte |
+| Meta Ads | Campañas, métricas, informes e inversión |
+| Publicidad y redes | Materiales, calendario, creatividades, anuncios y aprobaciones |
+| Tienda online | Tienda, catálogo, pedidos, clientes y estadísticas disponibles |
+| Software empresarial | Acceso al sistema, usuarios, documentación y soporte |
+| Desarrollo personalizado | Proyecto, presupuesto, documentos, entregas y solicitudes |
+
+Reglas obligatorias:
+- No mostrar módulos que el cliente no contrató.
+- No permitir acceder a datos de otros clientes.
+- No confiar únicamente en ocultar botones: el servidor también debe comprobar los permisos.
+- Permitir que una misma cuenta tenga varias contrataciones.
+- Habilitar o suspender accesos según el estado del servicio y las reglas comerciales.
+- Registrar operaciones y aprobaciones relevantes.
+- Permitir usuarios adicionales de una organización cuando el plan lo contemple.
+
+## 16. Flujos principales
+
+### Contratación
+Visitante → catálogo → ficha del servicio → registro/login → contratación → pago → confirmación → habilitación del módulo.
+
+### Meta Ads
+Cliente → panel de marketing → métricas → campaña → informe → consultas o seguimiento.
+
+### Publicidad y contenido
+Cliente → envía materiales → MarketAI prepara contenido → revisión interna → cliente recibe propuesta → aprueba o solicita cambios → publicación → resultados.
+
+### Tienda online
+Cliente → contrata tienda → definición del proyecto → instalación → configuración → entrega → administración y mantenimiento.
+
+### Aplicación Android
+Cliente → contrata aplicación → paga → recibe acceso → descarga → licencia → activación → soporte.
+
+### Desarrollo personalizado
+Cliente → solicita presupuesto → evaluación → propuesta → aceptación → proyecto → entregas → aprobación → mantenimiento.
+
+---
+
+# PARTE VIII — DISEÑO Y EXPERIENCIA DE USUARIO
+
+## 17. Criterios visuales
+
+La web debe transmitir una empresa tecnológica profesional, moderna y confiable.
+
+Requisitos:
+- Identidad visual coherente.
+- Diseño actual y cuidado.
+- Jerarquía visual clara.
+- Tipografía legible.
+- Buen uso de imágenes y recursos gráficos.
+- Paneles con información fácil de interpretar.
+- Gráficos claros.
+- Tablas cómodas.
+- Formularios simples.
+- Navegación consistente.
+- Diseño responsive.
+- Temas claro y oscuro.
+- Idiomas español, inglés y portugués.
+- Estados vacíos, cargando, error, éxito y sin conexión.
+- Confirmaciones antes de acciones importantes.
+
+No queremos un panel genérico con cuatro tarjetas y poco contenido. Queremos interfaces completas, con todos los módulos y recorridos necesarios.
+
+## 18. Interacciones obligatorias
+
+Todos los elementos visibles deben tener una función coherente:
+- Botones.
+- Menús.
+- Filtros.
+- Buscadores.
+- Pestañas.
+- Formularios.
+- Modales.
+- Selectores.
+- Calendarios.
+- Tablas.
+- Paginación.
+- Cargas de archivos.
+- Previsualizaciones.
+- Aprobaciones.
+- Notificaciones.
+- Gráficos y filtros de período.
+
+Si una operación todavía no puede ejecutarse en el entorno de desarrollo, debe tener una simulación funcional y claramente identificada como demostración. No se debe presentar una operación simulada como si fuera una transacción real.
+
+---
+
+# PARTE IX — ARQUITECTURA Y TECNOLOGÍA
+
+## 19. Base tecnológica acordada
+
+Frontend:
+- React 19.
+- Vite 8.
+- TypeScript 7.
+- Tailwind CSS 4.
+
+Backend:
+- Node.js.
+- Express.
+- API organizada y documentada.
+
+Base de datos de producción:
+- MariaDB 10.11 LTS o superior.
+- InnoDB.
+- Conexión mediante mysql2/promise.
+
+La implementación debe conservar el backend y las funcionalidades que ya estén correctamente desarrolladas. No se reconstruye todo por estética ni se reemplazan componentes funcionales sin necesidad.
+
+## 20. Entidades y dominios de datos
+
+La solución debe contemplar, como mínimo, datos para:
+
+- Usuarios y autenticación.
+- Clientes y organizaciones.
+- Roles y permisos.
+- Productos y categorías.
+- Planes y precios.
+- Contrataciones y suscripciones.
+- Órdenes y pagos.
+- Licencias y dispositivos.
+- Proyectos y presupuestos.
+- Servicios de marketing.
+- Cuentas y campañas publicitarias.
+- Métricas e informes.
+- Materiales y archivos.
+- Creatividades y versiones.
+- Aprobaciones y comentarios.
+- Calendarios y publicaciones.
+- Tiendas y conexiones e-commerce.
+- Tickets y conversaciones.
+- Notificaciones.
+- Auditoría y registros.
+
+El esquema definitivo debe documentar tablas, columnas, índices, claves, relaciones, restricciones y migraciones.
+
+## 21. Integraciones
+
+### Mercado Pago
+- Checkout.
+- Órdenes.
+- Confirmaciones.
+- Webhooks verificados.
+- Idempotencia.
+- Renovaciones.
+- Pagos rechazados.
+- Cancelaciones.
+- Reembolsos cuando correspondan.
+
+### Meta
+- Autorización de cuentas.
+- Páginas y cuentas publicitarias.
+- Campañas.
+- Métricas.
+- Creatividades.
+- Información de publicaciones disponible mediante los permisos autorizados.
+
+### WooCommerce
+- Conexión de tiendas.
+- Productos.
+- Pedidos.
+- Clientes y estadísticas disponibles.
+- Estado de sincronización.
+- Incidencias.
+
+### Otras plataformas
+- Shopify.
+- Tiendanube.
+- Otros proveedores y sistemas futuros.
+
+Las integraciones reales necesitan credenciales, autorizaciones y entorno apropiado. Mientras tanto se pueden construir las pantallas, recorridos, datos de demostración y estados de conexión sin fingir que la integración está operativa.
+
+---
+
+# PARTE X — PLAN DE TRABAJO
+
+## 22. Etapas de desarrollo
+
+### ETAPA 1 — Inventario y arquitectura funcional
+- Confirmar el mapa completo de páginas.
+- Definir todos los módulos.
+- Definir perfiles y permisos.
+- Definir qué ve cada tipo de cliente.
+- Documentar recorridos.
+- Definir componentes compartidos.
+- Identificar lo que ya existe y debe conservarse.
+
+**Resultado:** especificación funcional completa.
+
+### ETAPA 2 — Diseño visual integral
+- Diseñar la identidad visual.
+- Diseñar el sitio público.
+- Diseñar el portal general del cliente.
+- Diseñar los paneles especializados.
+- Diseñar el panel administrativo.
+- Diseñar todas las vistas secundarias.
+- Diseñar responsive, temas e idiomas.
+- Revisar consistencia entre pantallas.
+
+**Resultado:** diseño completo aprobado antes de implementar las interfaces.
+
+### ETAPA 3 — Implementación de interfaces
+- Integrar el diseño en el proyecto existente.
+- Construir navegación.
+- Construir componentes.
+- Implementar todas las páginas.
+- Implementar menús y permisos visuales.
+- Implementar formularios y tablas.
+- Implementar gráficos y calendarios.
+- Implementar cargas y previsualizaciones.
+- Implementar estados y notificaciones.
+- Implementar idiomas y temas.
+
+**Resultado:** plataforma visual completa.
+
+### ETAPA 4 — Flujos funcionales de interfaz
+- Registro y acceso.
+- Navegación por módulos.
+- Formularios.
+- Gestión de materiales.
+- Aprobaciones.
+- Comentarios.
+- Filtros y búsquedas.
+- Calendarios.
+- Tablas.
+- Acciones administrativas.
+- Datos demostrativos.
+- Simulación de recorridos comerciales.
+
+**Resultado:** todos los elementos visibles responden y los flujos pueden probarse.
+
+### ETAPA 5 — Integración con backend existente
+- Conectar las pantallas con las APIs disponibles.
+- Revisar autenticación.
+- Conectar clientes y contrataciones.
+- Aplicar permisos en servidor.
+- Conectar catálogo, suscripciones y licencias.
+- Conectar tickets y proyectos.
+- Conservar funcionalidades ya operativas.
+- Completar lo que pueda verificarse en el entorno actual.
+
+**Resultado:** interfaz conectada con las funcionalidades que realmente estén disponibles.
+
+### ETAPA 6 — Integraciones externas
+- Mercado Pago.
+- Meta Ads.
+- WooCommerce.
+- Shopify y Tiendanube cuando corresponda.
+- Correo y notificaciones.
+- Servicios externos.
+
+Las partes que necesiten credenciales, dominio público o servidor quedan preparadas y documentadas hasta disponer de esos recursos.
+
+**Resultado:** integraciones listas para conectarse y verificarse sin inventar resultados.
+
+### ETAPA 7 — Pruebas completas
+- Navegación pública.
+- Registro e inicio de sesión.
+- Diferentes perfiles.
+- Acceso por contratación.
+- Separación de datos entre clientes.
+- Portal de publicidad.
+- Subida y revisión de archivos.
+- Aprobaciones y cambios.
+- Panel Meta.
+- Panel de tiendas.
+- Aplicaciones y licencias.
+- Administración.
+- Responsive.
+- Idiomas.
+- Temas.
+- Errores y estados vacíos.
+
+**Resultado:** plataforma revisada, corregida y estable en el entorno disponible.
+
+### ETAPA 8 — Documentación y preparación de producción
+- Código completo.
+- Esquema MariaDB.
+- Scripts de instalación.
+- Migraciones.
+- Variables de entorno de ejemplo.
+- Configuración de servicios.
+- Manual de instalación.
+- Manual administrativo.
+- Documentación de API.
+- Pruebas automatizadas.
+- Verificaciones posteriores a instalación.
+- Instrucciones para el despliegue.
+
+**Resultado:** proyecto preparado para su posterior exportación y despliegue.
+
+---
+
+# PARTE XI — REGLAS DE EJECUCIÓN DEL PROYECTO
+
+## 23. Cómo trabajaremos
+
+1. Gemini/AI Studio desarrolla en su propio entorno.
+2. Se trabaja sobre el proyecto existente y se conserva lo que funciona.
+3. Primero se completa el inventario y diseño; luego se implementa.
+4. No se interrumpe el desarrollo con auditorías repetidas e informes interminables.
+5. Cada etapa tendrá una entrega verificable.
+6. Se corrigen los problemas encontrados y se avanza.
+7. Las simulaciones se identifican como demostrativas.
+8. No se exige una integración real que dependa de credenciales o infraestructura todavía no disponible.
+9. No se modifica Conductores Pro durante este proyecto.
+10. Antigravity interviene únicamente al final, cuando MarketAI esté desarrollado, revisado, probado, documentado y preparado para producción.
+
+## 24. Criterios para considerar terminado MarketAI
+
+- Sitio público completo.
+- Catálogo de productos y servicios completo.
+- Portal del cliente completo.
+- Módulos especializados de marketing y publicidad.
+- Panel de Meta Ads.
+- Envío de materiales.
+- Revisión y aprobación de anuncios.
+- Panel de tiendas online.
+- Panel de aplicaciones.
+- Panel de software empresarial.
+- Proyectos personalizados.
+- Panel administrativo integral.
+- Permisos y acceso modular.
+- Diseño responsive.
+- Idiomas y temas.
+- Todos los botones y controles funcionales.
+- Datos reales donde exista conexión.
+- Demostraciones identificadas donde todavía no exista conexión.
+- Backend conservado e integrado donde sea posible.
+- Documentación técnica y de instalación.
+- Proyecto preparado para despliegue.
+
+**Objetivo final:** que MarketAI pueda vender, administrar y prestar sus servicios desde una única plataforma, y que cada cliente tenga un espacio privado realmente útil para trabajar con nosotros, consultar sus resultados y gestionar lo que contrató.

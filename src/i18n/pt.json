@@ -1,0 +1,95 @@
+{
+  "nav": {
+    "home": "Início",
+    "products": "Produtos",
+    "conductoresPro": "Conductores Pro",
+    "pricing": "Preços",
+    "support": "Suporte",
+    "login": "Entrar",
+    "register": "Cadastrar",
+    "dashboard": "Portal do Cliente",
+    "admin": "Painel Admin",
+    "logout": "Sair"
+  },
+  "hero": {
+    "badge": "Plataforma Tecnológica Comercial Oficial",
+    "title": "Soluções de software profissionais para a nova era digital",
+    "subtitle": "A MarketAI projeta, desenvolve e distribui ferramentas tecnológicas de alta precisão para impulsionar operações comerciais e profissionais em todo o mundo.",
+    "exploreProducts": "Explorar Produtos",
+    "conductoresBtn": "Conhecer Conductores Pro",
+    "statsClients": "Clientes Ativos",
+    "statsUptime": "Disponibilidade da API",
+    "statsSupport": "Suporte Técnico"
+  },
+  "products": {
+    "title": "Nossos Produtos e Soluções",
+    "subtitle": "Ferramentas projetadas com rigor técnico, segurança e desempenho superior.",
+    "learnMore": "Ver Ficha Técnica",
+    "trialBadge": "7 dias de teste grátis"
+  },
+  "conductores": {
+    "title": "Conductores Pro",
+    "subtitle": "O aplicativo móvel definitivo para motoristas da Uber, Cabify e Didi.",
+    "description": "Maximize seus ganhos líquidos, calcule comissões automaticamente, otimize suas rotas em tempo real e proteja sua conta com telemetria avançada.",
+    "featuresTitle": "Principais Funcionalidades",
+    "feature1": "Otimização inteligente de rotas e demanda",
+    "feature2": "Cálculo preciso de ganhos líquidos por hora e quilômetro",
+    "feature3": "Alertas automáticos de zonas de alta tarifa",
+    "feature4": "Controle de velocidade e descanso para maior segurança",
+    "pricingTitle": "Planos e Preços Transparentes",
+    "monthlyPlan": "Plano Mensal Pro",
+    "priceMonthly": "$3,500 ARS",
+    "billingMonthly": "Faturamento mensal · Cancele quando quiser",
+    "trialNotice": "Inclui 7 dias de teste sem compromisso",
+    "subscribeBtn": "Contratar Agora"
+  },
+  "auth": {
+    "loginTitle": "Entrar na MarketAI",
+    "loginSubtitle": "Acesse seu portal de cliente, assinaturas e licenças.",
+    "emailLabel": "E-mail",
+    "passwordLabel": "Senha",
+    "loginBtn": "Entrar na Plataforma",
+    "noAccount": "Não tem uma conta?",
+    "registerHere": "Cadastre-se aqui",
+    "registerTitle": "Criar Conta na MarketAI",
+    "registerSubtitle": "Tenha acesso às nossas soluções e 7 dias de teste no Conductores Pro.",
+    "fullNameLabel": "Nome Completo",
+    "registerBtn": "Cadastrar Grátis",
+    "hasAccount": "Já tem uma conta?",
+    "loginHere": "Faça login"
+  },
+  "client": {
+    "title": "Portal Privado do Cliente",
+    "welcome": "Bem-vindo ao seu painel comercial.",
+    "subscriptions": "Assinaturas Ativas",
+    "licenses": "Licenças e Ativações",
+    "orders": "Histórico de Pedidos",
+    "downloads": "Downloads de Software",
+    "support": "Central de Suporte",
+    "downloadApk": "Baixar APK",
+    "key": "Chave de Licença",
+    "devices": "Dispositivos Ativos",
+    "expires": "Expira em",
+    "newTicket": "Abrir Novo Ticket"
+  },
+  "admin": {
+    "title": "Painel Administrativo MarketAI",
+    "subtitle": "Gestão corporativa, vendas, licenças e operações.",
+    "totalRevenue": "Receita Total",
+    "activeUsers": "Clientes Registrados",
+    "activeSubscriptions": "Assinaturas Ativas",
+    "activeLicenses": "Licenças Emitidas",
+    "recentOrders": "Pedidos Recentes",
+    "tabUsers": "Usuários",
+    "tabProducts": "Produtos",
+    "tabLicenses": "Licenças",
+    "tabOrders": "Vendas e Pagamentos"
+  },
+  "footer": {
+    "rights": "Todos os direitos reservados.",
+    "terms": "Termos e Condições",
+    "privacy": "Política de Privacidade",
+    "cookies": "Política de Cookies",
+    "subscriptionsPolicy": "Condições de Assinatura"
+  }
+}
