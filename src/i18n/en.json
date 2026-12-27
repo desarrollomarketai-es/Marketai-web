@@ -137,5 +137,31 @@
     "privacy": "Privacy Policy",
     "cookies": "Cookie Policy",
     "subscriptionsPolicy": "Subscription Terms"
+  },
+  "solutionPage": {
+    "eyebrowProblem": "THE CHALLENGE",
+    "problemTitle": "Technology should solve",
+    "problemAccent": "something real.",
+    "includes": "WHAT'S INCLUDED",
+    "includesTitle": "A solution designed",
+    "includesAccent": "around your needs.",
+    "value": "BUSINESS VALUE",
+    "valueTitle": "More clarity.",
+    "valueAccent": "Better tools.",
+    "process": "HOW WE WORK",
+    "processTitle": "From idea to a solution",
+    "processAccent": "you can use.",
+    "faq": "FREQUENTLY ASKED QUESTIONS",
+    "faqTitle": "Before we begin,",
+    "faqAccent": "let’s clear things up.",
+    "next": "THE NEXT STEP",
+    "nextTitle": "Tell us what you need.",
+    "nextAccent": "Let's think it through.",
+    "nextText": "Get guidance to define the right scope and solution for your project.",
+    "consult": "Ask about this solution",
+    "explore": "Explore MarketAI",
+    "products": "View Conductores Pro",
+    "brandLine": "E-COMMERCE PLATFORMS",
+    "caption": "MARKETAI / DIGITAL SOLUTIONS"
   }
 }
