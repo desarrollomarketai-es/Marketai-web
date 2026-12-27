@@ -135,6 +135,24 @@
       "active": "Activa",
       "expired": "Vencida",
       "subscriptionExpired": "Suscripción vencida"
+    },
+    "statuses": {
+      "active": "Activa",
+      "trialing": "En prueba",
+      "past_due": "Pago pendiente",
+      "canceled": "Cancelada",
+      "expired": "Vencida",
+      "pending": "Pendiente",
+      "approved": "Aprobada",
+      "rejected": "Rechazada",
+      "refunded": "Reembolsada",
+      "open": "Abierto",
+      "in_progress": "En curso",
+      "resolved": "Resuelto",
+      "closed": "Cerrado",
+      "new": "Nueva",
+      "revoked": "Revocada",
+      "suspended": "Suspendida"
     }
   },
   "footer": {
