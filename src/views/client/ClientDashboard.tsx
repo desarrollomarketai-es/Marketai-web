@@ -11,7 +11,7 @@ interface ClientDashboardProps {
 export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   const { t, language } = useLanguage();
   const dateLocale = language === 'en' ? 'en-US' : language === 'pt' ? 'pt-BR' : 'es-AR';
-  const { user, token } = useAuth();
+  const { user, token, checkAuth } = useAuth();
   const [activeTab, setActiveTab] = useState<'overview' | 'subscriptions' | 'licenses' | 'marketing' | 'social' | 'store' | 'downloads' | 'support'>('overview');
   const [dashboardData, setDashboardData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -101,7 +101,10 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
         body: JSON.stringify({ subject: ticketSubject, message: ticketMessage, priority: ticketPriority })
       });
       const result = await res.json();
-      if (!res.ok) throw new Error(result.error || t('clientPage.ticketError'));
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) await checkAuth();
+        throw new Error(result.error || t('clientPage.ticketError'));
+      }
       setTicketSuccess(t('clientPage.ticketCreated'));
       setTicketSubject('');
       setTicketMessage('');
