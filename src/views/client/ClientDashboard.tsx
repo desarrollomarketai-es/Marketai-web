@@ -162,7 +162,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           {t('clientPage.tabs.subscriptions')}
         </button>
         {hasLicenses && <button onClick={() => setActiveTab('licenses')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'licenses' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}>{t('clientPage.tabs.licenses')}</button>}
-        {hasAdsModule && <><button onClick={() => setActiveTab('marketing')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'marketing' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><BarChart2 className="w-3.5 h-3.5"/> Meta Ads</button><button onClick={() => setActiveTab('social')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'social' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><Share2 className="w-3.5 h-3.5"//> {t('clientPage.tabs.creatives')}</button></>}
+        {hasAdsModule && <><button onClick={() => setActiveTab('marketing')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'marketing' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><BarChart2 className="w-3.5 h-3.5"/> Meta Ads</button><button onClick={() => setActiveTab('social')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'social' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><Share2 className="w-3.5 h-3.5"/> {t('clientPage.tabs.creatives')}</button></>}
         {hasStoreModule && <button onClick={() => setActiveTab('store')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${activeTab === 'store' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}><ShoppingBag className="w-3.5 h-3.5"/> {t('clientPage.tabs.store')}</button>}
         {hasDownloads && <button onClick={() => setActiveTab('downloads')} className={`px-4 py-3 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${activeTab === 'downloads' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500 hover:text-slate-900'}`}>{t('clientPage.tabs.downloads')}</button>}
         <button
@@ -323,12 +323,12 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
               {dashboardData?.releases?.length ? dashboardData.releases.map((rel: any) => (
                 <div key={rel.id} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
                   <div className="space-y-1">
-                    <h4 className="font-semibold text-slate-900 dark:text-white">{rel.product_name || 'Producto MarketAI'} ({rel.version_number})</h4>
+                    <h4 className="font-semibold text-slate-900 dark:text-white">{rel.product_name || t('clientPage.productFallback')} ({rel.version_number})</h4>
                     <p className="text-xs text-slate-500">{rel.changelog}</p>
                   </div>
                   <button type="button" onClick={() => handleDownload(rel.id, rel.version_number, rel.product_slug || 'marketai')} disabled={downloadingRelease !== null} className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-colors flex items-center gap-2 disabled:opacity-50">
                     <Download className="w-4 h-4" />
-                    {downloadingRelease === rel.id ? '{t('clientPage.preparing')}' : '{t('clientPage.download')}'}
+                    {downloadingRelease === rel.id ? t('clientPage.preparing') : t('clientPage.download')}
                   </button>
                 </div>
               )) : <p className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-xs text-slate-500">{t('clientPage.noReleases')}</p>}
@@ -350,7 +350,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
                 <input
                   type="text"
                   required
-                  placeholder="{t('clientPage.ticketSubject')}"
+                  placeholder={t('clientPage.ticketSubject')}
                   value={ticketSubject}
                   onChange={(e) => setTicketSubject(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
@@ -358,7 +358,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
                 <textarea
                   required
                   rows={3}
-                  placeholder="{t('clientPage.ticketMessage')}"
+                  placeholder={t('clientPage.ticketMessage')}
                   value={ticketMessage}
                   onChange={(e) => setTicketMessage(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
