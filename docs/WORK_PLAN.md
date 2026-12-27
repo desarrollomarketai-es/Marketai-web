@@ -38,6 +38,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 
 - [x] Normalizar correo y validar longitudes de registro/login.
 - [x] Restringir rutas administrativas al rol admin.
+- [x] Proteger las vistas del portal cliente y administración en la navegación de la aplicación.
+- [x] Resolver el rol actual desde MariaDB en cada petición autenticada para revocar cambios de permisos sin esperar la expiración del JWT.
 - [x] Incorporar lectura operativa de clientes, productos, planes, suscripciones, órdenes, licencias y tickets.
 - [x] Incorporar actualización del estado de tickets con auditoría.
 - [x] Registrar consultas comerciales públicas con consentimiento y seguimiento de estado desde administración.
@@ -46,6 +48,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Incorporar alta y activación/desactivación de productos y planes desde administración, con auditoría.
 - [ ] Completar edición integral y operaciones de clientes, órdenes y licencias.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
+- [ ] Añadir pruebas automatizadas de regresión para expiración de sesiones, revocación de roles y acceso a rutas privadas.
 - [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, validación de ruta y protección contra symlinks.
 - [ ] Probar formulario comercial, permisos de administración y estados de consulta con MariaDB real en entorno de integración.
 - [ ] Probar descarga con MariaDB y archivo real en entorno de integración.
