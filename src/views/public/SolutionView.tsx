@@ -11,7 +11,7 @@ const content: Record<string, Solution> = {
  'solution-ai': {
   eyebrow:'INTELIGENCIA ARTIFICIAL',title:'La inteligencia que transforma tu forma de trabajar.',
   lead:'Diseñamos soluciones de inteligencia artificial para que tu empresa pueda automatizar tareas, asistir a sus equipos y aprovechar mejor su información.',
-  image:'photo-1677442136019-21780ecad995',detailImage:'photo-1451187580459-43490279c0fa',tag:'AI SYSTEMS / 01',
+  image:'/assets/marketai-ai-intelligence.svg',detailImage:'/assets/marketai-digital-network.svg',tag:'AI SYSTEMS / 01',
   problem:'La información dispersa, las consultas repetitivas y los procesos manuales consumen tiempo que tu equipo podría dedicar a tareas de mayor valor.',
   approach:'Analizamos cómo trabaja tu organización y proponemos una solución de IA conectada a objetivos concretos. No incorporamos tecnología por moda: definimos dónde aporta valor y cómo medir su utilidad.',
   points:['Asistentes inteligentes para consultas y tareas específicas','Agentes de IA orientados a procesos de negocio','Automatización de flujos con intervención humana cuando corresponde','Integración con aplicaciones, datos y herramientas existentes','Diseño de instrucciones, permisos y límites de uso'],
@@ -22,7 +22,7 @@ const content: Record<string, Solution> = {
  'solution-software': {
   eyebrow:'DESARROLLO DE SOFTWARE',title:'Software creado alrededor de tu negocio.',
   lead:'Creamos plataformas web, sistemas de gestión y aplicaciones a medida para ordenar operaciones, conectar equipos y acompañar el crecimiento.',
-  image:'photo-1518770660439-4636190af475',detailImage:'photo-1551288049-bebda4e38f71',tag:'CUSTOM SOFTWARE / 02',
+  image:'/assets/marketai-software-platform.svg',detailImage:'/assets/marketai-software-platform.svg',tag:'CUSTOM SOFTWARE / 02',
   problem:'Cuando las herramientas no se comunican o el negocio depende de planillas y tareas manuales, cuesta mantener el control y crecer sin fricción.',
   approach:'Diseñamos el sistema a partir de los procesos y roles de tu empresa. Definimos módulos, permisos, datos e integraciones antes de construir.',
   points:['Sistemas de gestión y paneles administrativos','Plataformas web y portales privados de clientes','Aplicaciones y herramientas internas','Integraciones entre servicios y bases de datos','Roles, permisos, reportes y trazabilidad'],
@@ -33,7 +33,7 @@ const content: Record<string, Solution> = {
  'solution-automation': {
   eyebrow:'AUTOMATIZACIÓN',title:'Conectá procesos. Recuperá tiempo.',
   lead:'Unimos herramientas, datos y tareas para reducir trabajo manual, evitar pasos repetidos y dar continuidad a los procesos de tu empresa.',
-  image:'photo-1451187580459-43490279c0fa',detailImage:'photo-1558494949-ef010cbdcc31',tag:'CONNECTED WORKFLOWS / 03',
+  image:'/assets/marketai-digital-network.svg',detailImage:'/assets/marketai-digital-network.svg',tag:'CONNECTED WORKFLOWS / 03',
   problem:'Copiar información entre sistemas, perseguir aprobaciones y repetir tareas simples genera demoras y errores evitables.',
   approach:'Mapeamos el recorrido de la información, detectamos cuellos de botella y conectamos los pasos que puedan automatizarse de forma confiable.',
   points:['Automatización de tareas administrativas repetitivas','Integración de aplicaciones y servicios compatibles','Notificaciones, alertas y asignación de tareas','Flujos de aprobación y validación','Registro de eventos y seguimiento de procesos'],
@@ -44,7 +44,7 @@ const content: Record<string, Solution> = {
  'solution-ecommerce': {
   eyebrow:'COMERCIO ELECTRÓNICO',title:'Tu negocio, listo para vender online.',
   lead:'Creamos y configuramos tiendas online profesionales sobre las plataformas que tus clientes ya conocen: Shopify, Tiendanube y WooCommerce.',
-  image:'photo-1556742049-0cfed4f6a45d',detailImage:'photo-1556740758-90de374c12ad',tag:'E-COMMERCE / 04',
+  image:'/assets/marketai-ecommerce-studio.svg',detailImage:'/assets/marketai-mobile-products.svg',tag:'E-COMMERCE / 04',
   problem:'Vender por redes o mensajes puede volverse difícil de administrar: catálogo disperso, pedidos manuales y una experiencia de compra poco clara.',
   approach:'Te ayudamos a elegir la plataforma adecuada, diseñamos la tienda y organizamos el recorrido de compra para que tus clientes puedan encontrar productos y completar pedidos.',
   points:['Tiendas online con Shopify','Tiendas online con Tiendanube','Tiendas WooCommerce sobre WordPress','Diseño visual, categorías y fichas de producto','Configuración de medios de pago y opciones de envío disponibles','Integraciones y herramientas comerciales según la plataforma','Preparación y revisión del recorrido de compra'],
@@ -56,7 +56,7 @@ const content: Record<string, Solution> = {
  'solution-agency': {
   eyebrow:'AGENCIA DIGITAL · META ADS',title:'Nosotros te llevamos los clientes. Vos vendés.',
   lead:'Planificamos y gestionamos campañas digitales para conectar tu negocio con personas interesadas en tus productos y servicios.',
-  image:'photo-1460925895917-afdab827c52f',detailImage:'photo-1552664730-d307ca884978',tag:'GROWTH & PERFORMANCE / 05',
+  image:'/assets/marketai-marketing-performance.svg',detailImage:'/assets/marketai-software-platform.svg',tag:'GROWTH & PERFORMANCE / 05',
   problem:'Publicar sin estrategia o invertir en anuncios sin seguimiento dificulta saber qué funciona, dónde se pierde presupuesto y qué oportunidades llegan.',
   approach:'Trabajamos sobre objetivos comerciales, campañas de Facebook e Instagram, piezas creativas y seguimiento de resultados. La estrategia se adapta a tu negocio y al material disponible.',
   points:['Planificación de campañas en Meta Ads','Publicidad en Facebook e Instagram','Definición de objetivos y públicos','Diseño y revisión de piezas publicitarias','Seguimiento de campañas y métricas disponibles','Panel de seguimiento para clientes','Carga de materiales, revisión y aprobación de creatividades'],
@@ -67,7 +67,7 @@ const content: Record<string, Solution> = {
  'solution-consulting': {
   eyebrow:'CONSULTORÍA Y ACOMPAÑAMIENTO',title:'Una mejor decisión empieza con una buena estrategia.',
   lead:'Te ayudamos a identificar oportunidades, ordenar prioridades y elegir tecnología con sentido para tu negocio.',
-  image:'photo-1521737711867-e3b97375f902',detailImage:'photo-1454165804606-c3d57bc86b40',tag:'DIGITAL STRATEGY / 06',
+  image:'/assets/marketai-digital-network.svg',detailImage:'/assets/marketai-software-platform.svg',tag:'DIGITAL STRATEGY / 06',
   problem:'Elegir herramientas o iniciar proyectos sin un diagnóstico puede generar costos, retrabajo y soluciones que no responden al problema real.',
   approach:'Escuchamos tus objetivos, analizamos el contexto y te ayudamos a convertir necesidades en decisiones y un plan de acción claro.',
   points:['Diagnóstico de procesos y necesidades','Evaluación de plataformas y herramientas','Priorización de oportunidades digitales','Planificación de proyectos tecnológicos','Acompañamiento en decisiones e implementación'],
@@ -78,7 +78,7 @@ const content: Record<string, Solution> = {
  'solution-cleaner': {
   eyebrow:'PRODUCTOS MARKETAI',title:'MarketAI Cleaner. Un nuevo producto de nuestro ecosistema.',
   lead:'MarketAI Cleaner forma parte de la línea de aplicaciones Android de MarketAI. Estamos preparando su presentación comercial y la información oficial de disponibilidad.',
-  image:'photo-1512941937669-90a1b58e7e9',detailImage:'photo-1511707171634-5f897ff02aa9',tag:'ANDROID PRODUCT / 07',
+  image:'/assets/marketai-mobile-products.svg',detailImage:'/assets/marketai-mobile-products.svg',tag:'ANDROID PRODUCT / 07',
   problem:'Cada producto MarketAI nace para responder a una necesidad concreta con una experiencia simple y cuidada.',
   approach:'Estamos preparando los detalles oficiales de MarketAI Cleaner. Preferimos compartir funciones y requisitos confirmados cuando su ficha de producto esté validada.',
   points:['Aplicación de la línea Android MarketAI','Ficha técnica y funciones oficiales en preparación','Información de disponibilidad y contratación por canales comerciales'],
@@ -89,7 +89,7 @@ const content: Record<string, Solution> = {
  'solution-products': {
   eyebrow:'ECOSISTEMA MARKETAI',title:'Productos digitales creados para resolver necesidades reales.',
   lead:'Desarrollamos aplicaciones y herramientas propias para acercar tecnología útil a personas y empresas.',
-  image:'photo-1518770660439-4636190af475',detailImage:'photo-1519389950473-47ba0277781c',tag:'PRODUCT ECOSYSTEM / 08',
+  image:'/assets/marketai-software-platform.svg',detailImage:'/assets/marketai-digital-network.svg',tag:'PRODUCT ECOSYSTEM / 08',
   problem:'La tecnología es más valiosa cuando responde a una necesidad concreta y puede evolucionar con quienes la utilizan.',
   approach:'Creamos productos digitales propios, con una experiencia enfocada y una evolución guiada por necesidades reales.',
   points:['Conductores Pro para conductores de plataformas','MarketAI Cleaner, producto Android en preparación','Nuevas aplicaciones y herramientas digitales','Información, licencias y soporte desde el ecosistema MarketAI'],
@@ -100,7 +100,7 @@ const content: Record<string, Solution> = {
  'solution-company': {
   eyebrow:'SOBRE MARKETAI',title:'Tecnología aplicada a desafíos reales.',
   lead:'MarketAI combina desarrollo de software, inteligencia artificial y estrategia digital para crear productos y soluciones que ayudan a personas y empresas a avanzar.',
-  image:'photo-1451187580459-43490279c0fa',detailImage:'photo-1519389950473-47ba0277781c',tag:'INTELLIGENCE IN MOTION',
+  image:'/assets/marketai-digital-network.svg',detailImage:'/assets/marketai-digital-network.svg',tag:'INTELLIGENCE IN MOTION',
   problem:'Los desafíos digitales rara vez se resuelven con una herramienta aislada: requieren entender el negocio, conectar capacidades y acompañar la implementación.',
   approach:'Integramos productos propios, desarrollo a medida, comercio electrónico y servicios de marketing dentro de una propuesta tecnológica amplia.',
   points:['Aplicaciones y productos digitales','Inteligencia artificial y automatización','Software y plataformas a medida','Comercio electrónico y soluciones de venta','Publicidad digital y adquisición de clientes','Consultoría y soporte'],
@@ -115,13 +115,13 @@ export function SolutionView({view,setCurrentView}:Props) {
  const isEcommerce=view==='solution-ecommerce';
  return <div className="ma-solution-page">
   <section className="ma-solution-hero">
-   <div className="ma-solution-image" style={{backgroundImage:`linear-gradient(90deg,#070b16 0%,rgba(7,11,22,.94) 32%,rgba(7,11,22,.48) 100%),url(https://images.unsplash.com/${data.image}?auto=format&fit=crop&w=2000&q=88)`}}/>
+   <div className="ma-solution-image" style={{backgroundImage:`linear-gradient(90deg,#070b16 0%,rgba(7,11,22,.94) 32%,rgba(7,11,22,.48) 100%),url(${data.image})`}}/>
    <div className="ma-solution-orb"/>
    <div className="ma-solution-hero-inner"><div className="ma-kicker"><span className="ma-live-dot"/>{data.eyebrow}</div><div className="ma-solution-code">{data.tag}</div><h1>{data.title}</h1><p>{data.lead}</p><div className="ma-solution-actions"><button className="ma-button ma-button-primary" onClick={()=>setCurrentView('support')}>Consultar por esta solución <ArrowUpRight size={17}/></button><button className="ma-button ma-button-ghost" onClick={()=>setCurrentView(view==='solution-products'?'conductores-pro':'home')}> {view==='solution-products'?'Ver Conductores Pro':'Explorar MarketAI'} <ArrowRight size={16}/></button></div></div>
    <div className="ma-solution-image-caption">MARKETAI / DIGITAL SOLUTIONS</div>
   </section>
   {isEcommerce&&<section className="ma-platform-strip"><div className="ma-platform-inner"><span>PLATAFORMAS DE COMERCIO ELECTRÓNICO</span>{data.brands?.map((brand)=><b key={brand}>{brand}</b>)}</div></section>}
-  <section className="ma-solution-section ma-solution-context"><div className="ma-solution-heading"><div className="ma-kicker">EL DESAFÍO</div><h2>La tecnología tiene que resolver <span>algo concreto.</span></h2><p>{data.problem}</p></div><div className="ma-solution-context-visual" style={{backgroundImage:`linear-gradient(0deg,rgba(7,11,22,.7),rgba(7,11,22,.12)),url(https://images.unsplash.com/${data.detailImage}?auto=format&fit=crop&w=1100&q=85)`}}><span><Sparkles size={15}/> MARKETAI / SOLUTIONS</span></div></section>
+  <section className="ma-solution-section ma-solution-context"><div className="ma-solution-heading"><div className="ma-kicker">EL DESAFÍO</div><h2>La tecnología tiene que resolver <span>algo concreto.</span></h2><p>{data.problem}</p></div><div className="ma-solution-context-visual" style={{backgroundImage:`linear-gradient(0deg,rgba(7,11,22,.7),rgba(7,11,22,.12)),url(${data.detailImage})`}}><span><Sparkles size={15}/> MARKETAI / SOLUTIONS</span></div></section>
   <section className="ma-solution-section ma-solution-includes"><div className="ma-solution-heading"><div className="ma-kicker">QUÉ INCLUYE</div><h2>Una solución pensada <span>para tu realidad.</span></h2><p>{data.approach}</p></div><div className="ma-solution-feature-grid">{data.points.map((point,i)=><article className="ma-solution-feature" key={point}><span>0{i+1}</span><Check size={18}/><h3>{point}</h3><p>El alcance se define y valida según las necesidades y condiciones de tu proyecto.</p></article>)}</div></section>
   <section className="ma-solution-benefits"><div><div className="ma-kicker">EL VALOR PARA TU NEGOCIO</div><h2>Más claridad.<br/><span>Mejores herramientas.</span></h2></div><div className="ma-benefit-list">{data.benefits.map((benefit,i)=><div key={benefit}><span><Check size={16}/></span><p>{benefit}</p></div>)}</div></section>
   <section className="ma-solution-process"><div><div className="ma-kicker">CÓMO TRABAJAMOS</div><h2>De la idea a una solución <span>que podés usar.</span></h2></div><div className="ma-process-list">{data.steps.map((step,i)=><div key={step}><b>0{i+1}</b><span>{step}</span><ArrowUpRight size={17}/></div>)}</div></section>
