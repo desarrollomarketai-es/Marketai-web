@@ -70,7 +70,9 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
       const link = document.createElement('a');
       link.href = objectUrl;
       const safeProductSlug = productSlug.replace(/[^a-zA-Z0-9._-]/g, '_') || 'marketai';
-      link.download = `${safeProductSlug}-${version.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const disposition = response.headers.get('content-disposition') || '';
+      const serverFilename = disposition.match(/filename="([^"]+)"/i)?.[1];
+      link.download = serverFilename || `${safeProductSlug}-${version.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
