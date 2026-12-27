@@ -1,5 +1,5 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
 import { resolveClientEntitlements } from '../src/utils/entitlements';
 
 const now = Date.parse('2026-12-27T12:00:00.000Z');
