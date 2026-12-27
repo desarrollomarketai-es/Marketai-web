@@ -99,7 +99,7 @@
     "metrics": {
       "users": "Usuarios registrados",
       "subscriptions": "Suscripciones vigentes",
-      "revenue": "Ingresos aprobados",
+      "revenue": "Ingresos aprobados (ARS)",
       "licenses": "Licencias activas",
       "inquiries": "Consultas nuevas"
     },
