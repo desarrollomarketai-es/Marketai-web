@@ -44,10 +44,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const data = await res.json();
         setUser(data.user);
         setToken(savedToken);
-      } else {
+      } else if (res.status === 401 || res.status === 403) {
+        // Clear credentials only when the server explicitly rejects the session.
+        // Temporary database/service errors must not silently log customers out.
         localStorage.removeItem('marketai_token');
         setUser(null);
         setToken(null);
+      } else {
+        setToken(savedToken);
+        console.error('Auth check temporarily unavailable:', res.status);
       }
     } catch (err) {
       console.error('Auth check error:', err);
