@@ -31,6 +31,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Exigir período de suscripción vigente para conceder acceso a módulos del portal.
 - [x] No conceder acceso permanente a partir de órdenes: los planes actuales son recurrentes y el pago aprobado por sí solo no constituye un entitlement.
 - [x] Establecer cero días de prueba por defecto en planes nuevos y documentar migración para bases existentes.
+- [x] Evitar que el registro público emita automáticamente pruebas, suscripciones o licencias; el alta de cuenta no equivale a una contratación.
 - [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
 - [ ] Revisar responsive, accesibilidad, estados de carga, error y vacío.
 
@@ -41,7 +42,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Proteger las vistas del portal cliente y administración en la navegación de la aplicación.
 - [x] Resolver el rol actual desde MariaDB en cada petición autenticada para revocar cambios de permisos sin esperar la expiración del JWT.
 - [x] Incorporar lectura operativa de clientes, productos, planes, suscripciones, órdenes, licencias y tickets.
-- [x] Calcular métricas administrativas de suscripciones y licencias considerando únicamente períodos no vencidos.
+- [x] Calcular métricas administrativas de suscripciones y licencias considerando únicamente períodos no vencidos, incluyendo la vigencia de la suscripción vinculada a cada licencia.
 - [x] Incorporar actualización del estado de tickets con auditoría.
 - [x] Registrar consultas comerciales públicas con consentimiento y seguimiento de estado desde administración.
 - [x] Eliminar métricas, estados, campañas, creatividades y enlaces ficticios del portal cliente.
