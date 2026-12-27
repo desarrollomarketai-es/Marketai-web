@@ -49,7 +49,7 @@ try {
   );
   const accountStatusColumn = (accountStatusColumns as any[])[0];
   const accountStatusType = String(accountStatusColumn?.COLUMN_TYPE || '').toLowerCase();
-  const accountStatusDefault = String(accountStatusColumn?.COLUMN_DEFAULT || '').replace(/^['"]|['"]$/g, '');
+  const accountStatusDefault = String(accountStatusColumn?.COLUMN_DEFAULT || '').replace(/^['"]+|['"]+$/g, '');
   if (!accountStatusColumn || !accountStatusType.includes('active') || !accountStatusType.includes('suspended') || accountStatusDefault !== 'active') {
     throw new Error(`users.account_status must support active/suspended and default to active (type=${accountStatusType || 'missing'}, default=${accountStatusDefault || 'missing'})`);
   }
