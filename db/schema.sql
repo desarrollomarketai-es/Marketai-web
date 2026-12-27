@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS products (
     INDEX idx_slug (slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 3. Subscription Plans (e.g. Conductores Pro Monthly with 7-day trial)
+-- 3. Subscription Plans (trial periods are opt-in and must be explicitly configured)
 CREATE TABLE IF NOT EXISTS plans (
     id INT AUTO_INCREMENT PRIMARY KEY,
     product_id INT NOT NULL,
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS plans (
     price DECIMAL(10, 2) NOT NULL,
     currency VARCHAR(3) DEFAULT 'ARS',
     billing_interval ENUM('monthly', 'yearly') DEFAULT 'monthly',
-    trial_days INT DEFAULT 7,
+    trial_days INT NOT NULL DEFAULT 0,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
