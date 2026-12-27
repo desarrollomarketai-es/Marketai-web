@@ -47,7 +47,7 @@ try {
   }
 
   const [foreignKeys] = await connection.query(
-    "SELECT DELETE_RULE FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'licenses' AND CONSTRAINT_NAME = 'fk_licenses_subscription'"
+    "SELECT DELETE_RULE FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'licenses' AND CONSTRAINT_NAME = 'fk_licenses_subscription_restrict'"
   );
   if ((foreignKeys as any[])[0]?.DELETE_RULE !== 'RESTRICT') {
     throw new Error('License subscription foreign key must use ON DELETE RESTRICT');
