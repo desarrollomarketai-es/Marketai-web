@@ -57,6 +57,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, suscripción asociada vigente, validación de ruta y protección contra symlinks.
 - [x] Exigir suscripción vigente al validar licencias vinculadas a una suscripción, además de verificar estado y vencimiento de la propia licencia.
 - [x] Impedir mediante clave foránea que una suscripción se elimine mientras tenga licencias vinculadas (migración 003), evitando que queden como licencias independientes.
+- [x] Incorporar verificación de esquema y migraciones sobre MariaDB 10.11 efímera en CI, incluida repetibilidad de las migraciones.
 - [ ] Probar formulario comercial, permisos de administración y estados de consulta con MariaDB real en entorno de integración.
 - [ ] Probar descarga con MariaDB y archivo real en entorno de integración.
 - [ ] Revisar consistencia transaccional y manejo de errores.
@@ -80,6 +81,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] TypeScript sin errores: GitHub Actions, Node.js 24, ejecución 27/12/2026.
 - [x] Build de producción: GitHub Actions, Node.js 24, ejecución 27/12/2026.
 - [x] Incorporar pruebas automatizadas reales de resolución de entitlements con Node.js test runner y ejecutarlas en CI.
+- [x] Incorporar prueba de integración de esquema/migraciones MariaDB 10.11 en CI.
 - [ ] Sustituir/revisar el script legacy de auditoría, que conserva simulaciones y no debe presentarse como prueba de integración.
 - [ ] Pruebas de circuitos de registro, login, portal, soporte, administración y licencias.
 - [ ] Auditoría final de enlaces, botones y navegación.
