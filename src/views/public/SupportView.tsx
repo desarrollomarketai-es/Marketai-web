@@ -4,11 +4,12 @@ import { AlertCircle, ArrowUpRight, CheckCircle2, FileKey2, Headphones, LifeBuoy
 
 interface SupportViewProps { setCurrentView: (view: string) => void; }
 
-export function SupportView({ setCurrentView }: SupportViewProps) {
+export function SupportView(_props: SupportViewProps) {
   const { isAuthenticated, token } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [website, setWebsite] = useState('');
   const [serviceInterest, setServiceInterest] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
@@ -24,12 +25,12 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
       const res = await fetch(isAuthenticated ? '/api/support/tickets' : '/api/contact/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(isAuthenticated && token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify(isAuthenticated ? { subject, message, priority } : { full_name: fullName, email, company, service_interest: serviceInterest, message })
+        body: JSON.stringify(isAuthenticated ? { subject, message, priority } : { full_name: fullName, email, company, service_interest: serviceInterest, message, website })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo enviar la consulta');
       setSuccessMsg(isAuthenticated ? 'Tu solicitud quedó registrada. Vas a poder seguirla desde tu Portal Cliente.' : '¡Gracias! Recibimos tu consulta comercial. El equipo de MarketAI podrá darle seguimiento.');
-      setSubject(''); setMessage(''); setPriority('medium'); setFullName(''); setEmail(''); setCompany(''); setServiceInterest('');
+      setSubject(''); setMessage(''); setPriority('medium'); setFullName(''); setEmail(''); setCompany(''); setServiceInterest(''); setWebsite('');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Error de conexión con el servidor');
     } finally { setLoading(false); }
@@ -51,7 +52,8 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
           {!isAuthenticated && <p className="mb-6 text-xs leading-6 text-slate-400">¿Estás evaluando una solución para tu negocio? Dejanos tus datos y contanos qué necesitás. No hace falta crear una cuenta.</p>}
           {successMsg && <div className="mb-5 flex items-center gap-2 rounded-xl border border-teal-300/20 bg-teal-400/10 p-3 text-xs text-teal-200"><CheckCircle2 size={16}/>{successMsg}</div>}
           {errorMsg && <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl border border-rose-300/20 bg-rose-400/10 p-3 text-xs text-rose-200"><AlertCircle size={16}/>{errorMsg}</div>}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="relative space-y-5">
+            {!isAuthenticated && <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true"><label>Dejar vacío<input tabIndex={-1} autoComplete="off" value={website} onChange={e=>setWebsite(e.target.value)}/></label></div>}
             {!isAuthenticated ? <>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Nombre y apellido<input required maxLength={150} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Tu nombre" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"/></label>
