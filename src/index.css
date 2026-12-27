@@ -253,3 +253,5 @@ button { cursor: pointer; }
 .ma-home-product-image{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;opacity:.58;mix-blend-mode:screen;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 88%)}
 .ma-product-glass{position:relative;z-index:1}
 .ma-product-chip{z-index:2}
+
+.ma-agency-demo-label{display:inline-flex;margin-top:10px;padding:5px 8px;border:1px solid #8daaff35;border-radius:6px;color:#92a8d1!important;font-size:7px!important;letter-spacing:.12em}
