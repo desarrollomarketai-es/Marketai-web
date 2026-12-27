@@ -75,6 +75,22 @@ try {
       "INSERT INTO users (email, full_name, role) VALUES ('schema-check@example.invalid', 'Schema Check', 'client')"
     );
     const userId = (userResult as any).insertId;
+    const [accountStatusResult] = await connection.query(
+      'SELECT account_status FROM users WHERE id = ?',
+      [userId]
+    );
+    if ((accountStatusResult as any[])[0]?.account_status !== 'active') {
+      throw new Error('New user accounts must default to active');
+    }
+    await connection.query('UPDATE users SET account_status = "suspended" WHERE id = ?', [userId]);
+    const [suspendedStatusResult] = await connection.query(
+      'SELECT account_status FROM users WHERE id = ?',
+      [userId]
+    );
+    if ((suspendedStatusResult as any[])[0]?.account_status !== 'suspended') {
+      throw new Error('Client account suspension state could not be persisted');
+    }
+
     const [productResult] = await connection.query(
       "INSERT INTO products (name, slug) VALUES ('Schema Check Product', 'schema-check-product')"
     );
