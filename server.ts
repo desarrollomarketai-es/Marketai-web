@@ -877,6 +877,57 @@ app.patch('/api/admin/inquiries/:inquiryId', authenticateToken, requireAdmin, as
   }
 });
 
+
+app.patch('/api/admin/licenses/:licenseId', authenticateToken, requireAdmin, async (req: AuthRequest, res: Response) => {
+  const licenseId = Number(req.params.licenseId);
+  const status = req.body?.status;
+  if (!Number.isSafeInteger(licenseId) || licenseId <= 0 || !['active', 'revoked'].includes(status)) {
+    return res.status(400).json({ error: 'Identificador o estado de licencia inválido.' });
+  }
+
+  let connection: mysql.PoolConnection | undefined;
+  try {
+    connection = await getDbPool().getConnection();
+    await connection.beginTransaction();
+    const [rows] = await connection.query(
+      `SELECT l.id, l.status, l.expires_at, l.subscription_id,
+              CASE WHEN l.expires_at > NOW() THEN 1 ELSE 0 END AS license_is_current,
+              CASE
+                WHEN l.subscription_id IS NULL THEN 1
+                WHEN s.status IN ('active', 'trialing') AND s.current_period_end > NOW() THEN 1
+                ELSE 0
+              END AS subscription_is_current
+       FROM licenses l
+       LEFT JOIN subscriptions s ON s.id = l.subscription_id
+       WHERE l.id = ? FOR UPDATE`,
+      [licenseId]
+    );
+    const license = (rows as any[])[0];
+    if (!license) {
+      await connection.rollback();
+      return res.status(404).json({ error: 'Licencia no encontrada.' });
+    }
+    if (status === 'active' && (Number(license.license_is_current) !== 1 || Number(license.subscription_is_current) !== 1)) {
+      await connection.rollback();
+      return res.status(409).json({ error: 'No se puede reactivar una licencia vencida o vinculada a una suscripción no vigente.' });
+    }
+
+    await connection.query('UPDATE licenses SET status = ? WHERE id = ?', [status, licenseId]);
+    await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_LICENSE_STATUS", ?)', [
+      req.user?.id,
+      JSON.stringify({ license_id: licenseId, previous_status: license.status, status })
+    ]);
+    await connection.commit();
+    res.json({ message: 'Estado de la licencia actualizado.', licenseId, status });
+  } catch (error) {
+    if (connection) await connection.rollback();
+    console.error('Admin license status update failed:', error);
+    res.status(500).json({ error: 'No se pudo actualizar la licencia.' });
+  } finally {
+    connection?.release();
+  }
+});
+
 // ==================== VITE MIDDLEWARE SETUP ====================
 
 async function startServer() {
