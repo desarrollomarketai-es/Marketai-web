@@ -234,5 +234,76 @@
     "urgent": "Urgent",
     "ticketSubmit": "Send support request",
     "contactError": "Your inquiry could not be sent"
+  },
+  "conductoresPage": {
+    "eyebrow": "TECHNOLOGY FOR DRIVERS",
+    "headline1": "Your shift.",
+    "headline2": "Your control.",
+    "lead": "A tool for platform drivers who want to review offers, organize trips and get a clearer view of their activity.",
+    "plans": "Ask about plans and availability",
+    "account": "Create account",
+    "deployment": "Online subscriptions and payments will be enabled after MarketAI has been deployed and verified.",
+    "concept": "CONCEPTUAL VIEW · ILLUSTRATIVE DATA",
+    "newOffer": "NEW OFFER",
+    "offered": "Offered amount",
+    "origin": "PICKUP",
+    "destination": "DESTINATION",
+    "originValue": "Pickup location",
+    "destinationValue": "Trip destination",
+    "accept": "ACCEPT",
+    "reject": "REJECT",
+    "daySummary": "SHIFT SUMMARY",
+    "activity": "Recorded activity",
+    "offers": "OFFERS",
+    "trips": "TRIPS",
+    "summary": "SUMMARY",
+    "liveControl": "REAL-TIME CONTROL",
+    "clearTrips": "YOUR TRIPS, MADE CLEARER",
+    "sectionKicker": "TOOLS FOR YOUR SHIFT",
+    "sectionTitle1": "Information to decide.",
+    "sectionTitle2": "Control to move forward.",
+    "sectionLead": "Features designed to support you from the moment an offer arrives until you finish your shift.",
+    "features": [
+      [
+        "Centralized offers",
+        "Review detected offer information in one unified experience."
+      ],
+      [
+        "Trip details",
+        "Check pickup, destination and trip details for better context."
+      ],
+      [
+        "Fare records",
+        "Record the amount collected and keep an activity history."
+      ],
+      [
+        "Driver control",
+        "You decide when to accept, reject and finish each trip."
+      ]
+    ],
+    "featureTag": "FEATURE",
+    "controlKicker": "SIMPLE. DIRECT. YOURS.",
+    "controlTitle1": "The decision always",
+    "controlTitle2": "belongs to the driver.",
+    "controlLead": "Conductores Pro is designed as an assistance tool. It does not accept or reject trips for you: the decision and control remain in your hands.",
+    "cards": [
+      [
+        "Your device",
+        "An Android experience designed to support your work."
+      ],
+      [
+        "Your pace",
+        "Information available when you need it."
+      ],
+      [
+        "Your control",
+        "Explicit confirmations and actions remain your choice."
+      ]
+    ],
+    "launchKicker": "COMING SOON TO MARKETAI",
+    "launchTitle1": "Ready to hit",
+    "launchTitle2": "the road.",
+    "launchLead": "We are preparing the commercial launch, subscriptions and secure app distribution. Send us an inquiry and we’ll share updates.",
+    "ask": "Ask about Conductores Pro"
   }
 }
