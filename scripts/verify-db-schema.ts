@@ -48,8 +48,10 @@ try {
     "SELECT COLUMN_TYPE, COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'account_status'"
   );
   const accountStatusColumn = (accountStatusColumns as any[])[0];
-  if (!accountStatusColumn || !String(accountStatusColumn.COLUMN_TYPE).includes("'active'") || !String(accountStatusColumn.COLUMN_TYPE).includes("'suspended'") || accountStatusColumn.COLUMN_DEFAULT !== 'active') {
-    throw new Error("users.account_status must support active/suspended and default to active");
+  const accountStatusType = String(accountStatusColumn?.COLUMN_TYPE || '').toLowerCase();
+  const accountStatusDefault = String(accountStatusColumn?.COLUMN_DEFAULT || '').replace(/^['"]|['"]$/g, '');
+  if (!accountStatusColumn || !accountStatusType.includes('active') || !accountStatusType.includes('suspended') || accountStatusDefault !== 'active') {
+    throw new Error(`users.account_status must support active/suspended and default to active (type=${accountStatusType || 'missing'}, default=${accountStatusDefault || 'missing'})`);
   }
 
   const [trialRows] = await connection.query(
