@@ -53,6 +53,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Resolver el rol actual desde MariaDB en cada petición autenticada para revocar cambios de permisos sin esperar la expiración del JWT.
 - [x] Incorporar lectura operativa de clientes, productos, planes, suscripciones, órdenes, licencias y tickets.
 - [x] Calcular métricas administrativas de suscripciones y licencias considerando únicamente períodos no vencidos, incluyendo la vigencia de la suscripción vinculada a cada licencia.
+- [x] Mostrar estados efectivos vencidos en las tablas administrativas, aunque el estado persistido aún figure como active/trialing.
 - [x] Evitar sumar importes de monedas distintas en un único indicador: los ingresos aprobados del resumen se limitan a ARS hasta implementar conversión con tipo de cambio verificable.
 - [x] Incorporar actualización del estado de tickets con auditoría.
 - [x] Registrar consultas comerciales públicas con consentimiento y seguimiento de estado desde administración.
