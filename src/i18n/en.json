@@ -194,6 +194,45 @@
     "privacy": "privacy policy",
     "heroVisual": "Your next solution starts with a conversation.",
     "supportTag": "A space to find answers",
-    "supportText": "Already a customer? Sign in to review licenses, subscribed services and previous requests."
+    "supportText": "Already a customer? Sign in to review licenses, subscribed services and previous requests.",
+    "publicTeamText": "A first point of contact to discuss your goals and needs.",
+    "privateTeamText": "Centralized assistance for your account and services.",
+    "clientCards": [
+      [
+        "Licenses and products",
+        "Activation, devices and access to your tools."
+      ],
+      [
+        "Subscribed services",
+        "Questions about projects, campaigns and deliverables."
+      ],
+      [
+        "Account and security",
+        "Help with your access and account information."
+      ]
+    ],
+    "publicCards": [
+      [
+        "AI and software",
+        "AI agents, automation and custom systems."
+      ],
+      [
+        "Online stores",
+        "Shopify, Tiendanube and WooCommerce stores ready to sell."
+      ],
+      [
+        "Digital advertising",
+        "Meta Ads campaigns, creative assets and customer acquisition."
+      ]
+    ],
+    "clientSupportText": "Your requests are linked to your account so you can track them from the Client Portal.",
+    "ticketSubject": "How can we help?",
+    "priority": "Priority",
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "urgent": "Urgent",
+    "ticketSubmit": "Send support request",
+    "contactError": "Your inquiry could not be sent"
   }
 }
