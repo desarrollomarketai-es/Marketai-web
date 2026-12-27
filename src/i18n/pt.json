@@ -194,6 +194,45 @@
     "privacy": "política de privacidade",
     "heroVisual": "Sua próxima solução começa com uma conversa.",
     "supportTag": "Um espaço para resolver",
-    "supportText": "Já é cliente? Entre para consultar licenças, serviços contratados e solicitações anteriores."
+    "supportText": "Já é cliente? Entre para consultar licenças, serviços contratados e solicitações anteriores.",
+    "publicTeamText": "Um primeiro contato para conversar sobre seus objetivos e necessidades.",
+    "privateTeamText": "Atendimento centralizado para sua conta e seus serviços.",
+    "clientCards": [
+      [
+        "Licenças e produtos",
+        "Ativação, dispositivos e acesso às suas ferramentas."
+      ],
+      [
+        "Serviços contratados",
+        "Dúvidas sobre projetos, campanhas e entregas."
+      ],
+      [
+        "Conta e segurança",
+        "Ajuda com seu acesso e os dados da sua conta."
+      ]
+    ],
+    "publicCards": [
+      [
+        "Inteligência e software",
+        "Agentes de IA, automações e sistemas sob medida."
+      ],
+      [
+        "Lojas online",
+        "Lojas Shopify, Tiendanube e WooCommerce prontas para vender."
+      ],
+      [
+        "Publicidade digital",
+        "Campanhas Meta Ads, criativos e aquisição de clientes."
+      ]
+    ],
+    "clientSupportText": "Suas solicitações ficam vinculadas à sua conta para acompanhamento no Portal do Cliente.",
+    "ticketSubject": "Como podemos ajudar?",
+    "priority": "Prioridade",
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "urgent": "Urgente",
+    "ticketSubmit": "Enviar solicitação de suporte",
+    "contactError": "Não foi possível enviar sua consulta"
   }
 }
