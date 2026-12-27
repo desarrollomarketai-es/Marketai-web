@@ -91,7 +91,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'No se pudo crear el plan');
-      setPlanForm({ product_id: '', name: '', description: '', price: '3500', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' });
+      setPlanForm({ product_id: '', name: '', description: '', price: '', currency: 'ARS', billing_interval: 'monthly', trial_days: '0' });
       setCatalogMessage('Plan creado correctamente.');
       await loadData();
     } catch (err) { setCatalogError(err instanceof Error ? err.message : 'Error al crear el plan'); }
