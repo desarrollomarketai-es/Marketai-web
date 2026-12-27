@@ -6,6 +6,10 @@ interface SupportViewProps { setCurrentView: (view: string) => void; }
 
 export function SupportView({ setCurrentView }: SupportViewProps) {
   const { isAuthenticated, token } = useAuth();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [serviceInterest, setServiceInterest] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [priority, setPriority] = useState('medium');
@@ -15,18 +19,17 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAuthenticated) { setCurrentView('login'); return; }
     setLoading(true); setSuccessMsg(''); setErrorMsg('');
     try {
-      const res = await fetch('/api/support/tickets', {
+      const res = await fetch(isAuthenticated ? '/api/support/tickets' : '/api/contact/inquiries', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ subject, message, priority })
+        headers: { 'Content-Type': 'application/json', ...(isAuthenticated && token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify(isAuthenticated ? { subject, message, priority } : { full_name: fullName, email, company, service_interest: serviceInterest, message })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo enviar la consulta');
-      setSuccessMsg('Tu solicitud quedó registrada. Vas a poder seguirla desde tu Portal Cliente.');
-      setSubject(''); setMessage(''); setPriority('medium');
+      setSuccessMsg(isAuthenticated ? 'Tu solicitud quedó registrada. Vas a poder seguirla desde tu Portal Cliente.' : '¡Gracias! Recibimos tu consulta comercial. El equipo de MarketAI podrá darle seguimiento.');
+      setSubject(''); setMessage(''); setPriority('medium'); setFullName(''); setEmail(''); setCompany(''); setServiceInterest('');
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Error de conexión con el servidor');
     } finally { setLoading(false); }
@@ -45,14 +48,23 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
         </div>
         <div className="rounded-[24px] border border-white/10 bg-gradient-to-br from-[#121d34] to-[#0b1222] p-6 shadow-[0_25px_80px_rgba(0,0,0,.25)] sm:p-9">
           <div className="mb-7 flex items-center justify-between"><div><div className="text-[9px] font-bold tracking-[.18em] text-blue-300">NEW SUPPORT REQUEST</div><h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-semibold">Crear una solicitud</h2></div><span className="grid h-11 w-11 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Send size={18}/></span></div>
-          {!isAuthenticated && <div className="mb-6 flex flex-col gap-3 rounded-xl border border-amber-300/20 bg-amber-400/[0.07] p-4 sm:flex-row sm:items-center sm:justify-between"><span className="text-xs leading-5 text-amber-100">Iniciá sesión para crear una solicitud y consultar su seguimiento.</span><button onClick={() => setCurrentView('login')} className="inline-flex shrink-0 items-center gap-2 text-xs font-bold text-amber-200">Iniciar sesión <ArrowUpRight size={14}/></button></div>}
+          {!isAuthenticated && <p className="mb-6 text-xs leading-6 text-slate-400">¿Estás evaluando una solución para tu negocio? Dejanos tus datos y contanos qué necesitás. No hace falta crear una cuenta.</p>}
           {successMsg && <div className="mb-5 flex items-center gap-2 rounded-xl border border-teal-300/20 bg-teal-400/10 p-3 text-xs text-teal-200"><CheckCircle2 size={16}/>{successMsg}</div>}
           {errorMsg && <div role="alert" className="mb-5 flex items-center gap-2 rounded-xl border border-rose-300/20 bg-rose-400/10 p-3 text-xs text-rose-200"><AlertCircle size={16}/>{errorMsg}</div>}
           <form onSubmit={handleSubmit} className="space-y-5">
-            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Asunto<input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="¿En qué podemos ayudarte?" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none transition focus:border-blue-400/60"/></label>
-            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Prioridad<select value={priority} onChange={(e) => setPriority(e.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option><option value="urgent">Urgente</option></select></label>
-            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Detalle de tu consulta<textarea required maxLength={10000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Contanos qué pasó y qué necesitás resolver..." className="resize-y rounded-xl border border-white/10 bg-[#080f1e] px-4 py-3 text-xs leading-6 text-white outline-none transition focus:border-blue-400/60"/></label>
-            <button type="submit" disabled={loading || !isAuthenticated} className="ma-button ma-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Enviando solicitud…' : 'Enviar solicitud'} <ArrowUpRight size={17}/></button>
+            {!isAuthenticated ? <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Nombre y apellido<input required maxLength={150} value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Tu nombre" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"/></label>
+                <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Correo electrónico<input required type="email" maxLength={255} value={email} onChange={e=>setEmail(e.target.value)} placeholder="nombre@empresa.com" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"/></label>
+              </div>
+              <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Empresa (opcional)<input maxLength={150} value={company} onChange={e=>setCompany(e.target.value)} placeholder="Nombre de tu negocio" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"/></label>
+              <label className="grid gap-2 text-[11px] font-semibold text-slate-300">¿Qué solución te interesa?<select required value={serviceInterest} onChange={e=>setServiceInterest(e.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"><option value="">Seleccioná un área</option><option value="Inteligencia artificial">Inteligencia artificial</option><option value="Software a medida">Software a medida</option><option value="Tiendas online: Shopify, Tiendanube o WooCommerce">Tiendas online: Shopify, Tiendanube o WooCommerce</option><option value="Agencia digital y Meta Ads">Agencia digital y Meta Ads</option><option value="Aplicaciones Android">Aplicaciones Android</option><option value="Consultoría tecnológica">Consultoría tecnológica</option><option value="Otra consulta">Otra consulta</option></select></label>
+            </> : <>
+              <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Asunto<input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="¿En qué podemos ayudarte?" className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none transition focus:border-blue-400/60"/></label>
+              <label className="grid gap-2 text-[11px] font-semibold text-slate-300">Prioridad<select value={priority} onChange={(e) => setPriority(e.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[#080f1e] px-4 text-xs text-white outline-none focus:border-blue-400/60"><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option><option value="urgent">Urgente</option></select></label>
+            </>}
+            <label className="grid gap-2 text-[11px] font-semibold text-slate-300">{isAuthenticated ? 'Detalle de tu consulta' : 'Contanos sobre tu proyecto'}<textarea required maxLength={10000} rows={6} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={isAuthenticated ? 'Contanos qué pasó y qué necesitás resolver...' : '¿Qué querés lograr? ¿En qué etapa está tu negocio?'} className="resize-y rounded-xl border border-white/10 bg-[#080f1e] px-4 py-3 text-xs leading-6 text-white outline-none transition focus:border-blue-400/60"/></label>
+            <button type="submit" disabled={loading} className="ma-button ma-button-primary w-full disabled:cursor-not-allowed disabled:opacity-50">{loading ? 'Enviando…' : isAuthenticated ? 'Enviar solicitud de soporte' : 'Enviar consulta comercial'} <ArrowUpRight size={17}/></button>
           </form>
         </div>
       </div>
