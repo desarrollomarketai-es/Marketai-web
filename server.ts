@@ -35,6 +35,15 @@ if (isProduction) {
 const activeJwtSecret = JWT_SECRET || 'marketai_local_development_only_secret';
 
 const app = express();
+const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? 0);
+if (!Number.isSafeInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 5) {
+  throw new Error('TRUST_PROXY_HOPS must be an integer between 0 and 5.');
+}
+if (trustProxyHops > 0) {
+  // Trust only the explicitly configured number of reverse-proxy hops.
+  // Never enable blanket trust (true) because clients could spoof forwarded IPs.
+  app.set('trust proxy', trustProxyHops);
+}
 app.disable('x-powered-by');
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
