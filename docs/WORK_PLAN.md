@@ -27,9 +27,9 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Rediseñar acceso, registro y soporte con el sistema visual MarketAI.
 - [x] Aplicar el sistema oscuro premium al portal cliente.
 - [x] Completar páginas comerciales detalladas por solución con alcance, beneficios, proceso y preguntas frecuentes.
-- [x] Mostrar únicamente módulos respaldados por suscripción vigente, licencia activa u orden aprobada en el portal de clientes.
+- [x] Mostrar únicamente módulos respaldados por suscripciones vigentes o licencias activas en el portal de clientes.
 - [x] Exigir período de suscripción vigente para conceder acceso a módulos del portal.
-- [x] Evitar que órdenes asociadas a suscripciones vencidas mantengan acceso permanente.
+- [x] No conceder acceso permanente a partir de órdenes: los planes actuales son recurrentes y el pago aprobado por sí solo no constituye un entitlement.
 - [x] Establecer cero días de prueba por defecto en planes nuevos y documentar migración para bases existentes.
 - [ ] Completar revisión responsive y de estados vacíos/errores en todas las pantallas.
 - [ ] Revisar responsive, accesibilidad, estados de carga, error y vacío.
@@ -49,8 +49,10 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Incorporar alta y activación/desactivación de productos y planes desde administración, con auditoría.
 - [ ] Completar edición integral y operaciones de clientes, órdenes y licencias.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
-- [ ] Añadir pruebas automatizadas de regresión para expiración de sesiones, revocación de roles y acceso a rutas privadas.
-- [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, validación de ruta y protección contra symlinks.
+- [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
+- [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
+- [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, suscripción asociada vigente, validación de ruta y protección contra symlinks.
+- [x] Exigir suscripción vigente al validar licencias vinculadas a una suscripción, además de verificar estado y vencimiento de la propia licencia.
 - [ ] Probar formulario comercial, permisos de administración y estados de consulta con MariaDB real en entorno de integración.
 - [ ] Probar descarga con MariaDB y archivo real en entorno de integración.
 - [ ] Revisar consistencia transaccional y manejo de errores.
@@ -73,7 +75,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 
 - [x] TypeScript sin errores: GitHub Actions, Node.js 24, ejecución 27/12/2026.
 - [x] Build de producción: GitHub Actions, Node.js 24, ejecución 27/12/2026.
-- [ ] Pruebas automatizadas reales (el script existente contiene simulaciones y debe sustituirse).
+- [x] Incorporar pruebas automatizadas reales de resolución de entitlements con Node.js test runner y ejecutarlas en CI.
+- [ ] Sustituir/revisar el script legacy de auditoría, que conserva simulaciones y no debe presentarse como prueba de integración.
 - [ ] Pruebas de circuitos de registro, login, portal, soporte, administración y licencias.
 - [ ] Auditoría final de enlaces, botones y navegación.
 - [ ] Publicar resumen de hallazgos resueltos y pendientes.
