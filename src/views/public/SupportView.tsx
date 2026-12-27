@@ -36,11 +36,11 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
         body: JSON.stringify(isAuthenticated ? { subject, message, priority } : { full_name: fullName, email, company, service_interest: serviceInterest, message, website, consent })
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'No se pudo enviar la consulta');
+      if (!res.ok) throw new Error(data.error || t('contactPage.contactError'));
       setSuccessMsg(isAuthenticated ? t('contactPage.receivedPrivate') : t('contactPage.receivedPublic'));
       setSubject(''); setMessage(''); setPriority('medium'); setFullName(''); setEmail(''); setCompany(''); setServiceInterest(''); setWebsite(''); setConsent(false);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Error de conexión con el servidor');
+      setErrorMsg(err instanceof Error ? err.message : t('contactPage.contactError'));
     } finally { setLoading(false); }
   };
 
@@ -48,13 +48,21 @@ export function SupportView({ setCurrentView }: SupportViewProps) {
     <div className="mx-auto max-w-[1180px]">
       <div className="mb-12 grid gap-8 lg:grid-cols-[1fr_.7fr] lg:items-end">
         <div><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-300/20 bg-teal-400/10 px-3 py-2 text-[9px] font-bold tracking-[.18em] text-teal-200"><span className="h-1.5 w-1.5 rounded-full bg-teal-300"/> {isAuthenticated ? t('contactPage.privateKicker') : t('contactPage.publicKicker')}</div><h1 className="font-['Space_Grotesk'] text-4xl font-semibold tracking-tight sm:text-5xl">{isAuthenticated ? <>{t('contactPage.privateTitle')}</> : <>{t('contactPage.publicTitle')}</>}</h1><p className="mt-5 max-w-xl text-sm leading-7 text-slate-400">{isAuthenticated ? t('contactPage.privateLead') : t('contactPage.publicLead')}</p></div>
-        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#121e39] to-[#0c1426] p-5"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Headphones size={23}/></span><div><b className="block text-sm">{isAuthenticated ? t('contactPage.privateTeam') : t('contactPage.publicTeam')}</b><span className="mt-1 block text-[10px] text-slate-500">{isAuthenticated ? 'Atención centralizada para tu cuenta y tus servicios.' : 'Un primer contacto para conversar sobre tus objetivos y necesidades.'}</span></div><Sparkles className="ml-auto text-violet-300" size={19}/></div>
+        <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-gradient-to-br from-[#121e39] to-[#0c1426] p-5"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Headphones size={23}/></span><div><b className="block text-sm">{isAuthenticated ? t('contactPage.privateTeam') : t('contactPage.publicTeam')}</b><span className="mt-1 block text-[10px] text-slate-500">{isAuthenticated ? t('contactPage.privateTeamText') : t('contactPage.publicTeamText')}</span></div><Sparkles className="ml-auto text-violet-300" size={19}/></div>
       </div>
       <div className="ma-contact-visual" style={{backgroundImage:"linear-gradient(90deg,rgba(7,11,22,.95),rgba(7,11,22,.52)),url(/assets/marketai-digital-network.svg)"}}><div><span>MARKETAI / CONNECTED POSSIBILITIES</span><b>{t('contactPage.heroVisual')}</b></div><Sparkles size={28}/></div>
       <div className="grid gap-7 lg:grid-cols-[.72fr_1.28fr]">
         <div className="space-y-4">
-          {(isAuthenticated ? [{icon:FileKey2,title:'Licencias y productos',text:'Activación, dispositivos y acceso a tus herramientas.'},{icon:MessageSquareText,title:'Servicios contratados',text:'Consultas sobre proyectos, campañas y entregables.'},{icon:ShieldCheck,title:'Cuenta y seguridad',text:'Ayuda con tu acceso y los datos de tu cuenta.'}] : [{icon:Sparkles,title:'Inteligencia y software',text:'Agentes de IA, automatizaciones y sistemas a medida.'},{icon:FileKey2,title:'Tiendas online',text:'Shopify, Tiendanube y WooCommerce listas para vender.'},{icon:MessageSquareText,title:'Publicidad digital',text:'Campañas Meta Ads, creatividades y captación de clientes.'}]).map((item) => {const Icon=item.icon;return <div key={item.title} className="flex gap-4 rounded-2xl border border-white/10 bg-[#0d1527] p-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.04] text-blue-300"><Icon size={19}/></span><div><b className="text-xs text-slate-100">{item.title}</b><p className="mt-2 text-[11px] leading-5 text-slate-500">{item.text}</p></div></div>;})}
-          <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.06] p-5"><LifeBuoy size={20} className="mb-3 text-violet-200"/><b className="text-xs text-violet-100">{t('contactPage.supportTag')}</b><p className="mt-2 text-[11px] leading-5 text-slate-400">{isAuthenticated ? 'Tus solicitudes quedan asociadas a tu cuenta para que puedas consultar su seguimiento desde el Portal Cliente.' : t('contactPage.supportText')}</p></div>
+          {(isAuthenticated ? [
+            {icon:FileKey2,title:t('contactPage.clientCards.0.0'),text:t('contactPage.clientCards.0.1')},
+            {icon:MessageSquareText,title:t('contactPage.clientCards.1.0'),text:t('contactPage.clientCards.1.1')},
+            {icon:ShieldCheck,title:t('contactPage.clientCards.2.0'),text:t('contactPage.clientCards.2.1')}
+          ] : [
+            {icon:Sparkles,title:t('contactPage.publicCards.0.0'),text:t('contactPage.publicCards.0.1')},
+            {icon:FileKey2,title:t('contactPage.publicCards.1.0'),text:t('contactPage.publicCards.1.1')},
+            {icon:MessageSquareText,title:t('contactPage.publicCards.2.0'),text:t('contactPage.publicCards.2.1')}
+          ]).map((item) => {const Icon=item.icon;return <div key={item.title} className="flex gap-4 rounded-2xl border border-white/10 bg-[#0d1527] p-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/[0.04] text-blue-300"><Icon size={19}/></span><div><b className="text-xs text-slate-100">{item.title}</b><p className="mt-2 text-[11px] leading-5 text-slate-500">{item.text}</p></div></div>;})}
+          <div className="rounded-2xl border border-violet-300/15 bg-violet-400/[0.06] p-5"><LifeBuoy size={20} className="mb-3 text-violet-200"/><b className="text-xs text-violet-100">{t('contactPage.supportTag')}</b><p className="mt-2 text-[11px] leading-5 text-slate-400">{isAuthenticated ? t('contactPage.clientSupportText') : t('contactPage.supportText')}</p></div>
         </div>
         <div className="rounded-[24px] border border-white/10 bg-gradient-to-br from-[#121d34] to-[#0b1222] p-6 shadow-[0_25px_80px_rgba(0,0,0,.25)] sm:p-9">
           <div className="mb-7 flex items-center justify-between"><div><div className="text-[9px] font-bold tracking-[.18em] text-blue-300">{isAuthenticated ? 'NEW SUPPORT REQUEST' : 'START A PROJECT'}</div><h2 className="mt-2 font-['Space_Grotesk'] text-2xl font-semibold">{isAuthenticated ? t('contactPage.privateForm') : t('contactPage.publicForm')}</h2></div><span className="grid h-11 w-11 place-items-center rounded-xl border border-blue-300/20 bg-blue-500/10 text-blue-200"><Send size={18}/></span></div>
