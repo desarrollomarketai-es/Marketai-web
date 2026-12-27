@@ -53,7 +53,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
     fetchDashboard();
   }, [token]);
 
-  const handleDownload = async (releaseId: number, version: string) => {
+  const handleDownload = async (releaseId: number, version: string, productSlug: string) => {
     if (!token || downloadingRelease !== null) return;
     setDownloadingRelease(releaseId);
     setDownloadError('');
@@ -69,7 +69,8 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
       const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = objectUrl;
-      link.download = `Conductores-Pro-${version.replace(/[^a-zA-Z0-9._-]/g, '_')}.apk`;
+      const safeProductSlug = productSlug.replace(/[^a-zA-Z0-9._-]/g, '_') || 'marketai';
+      link.download = `${safeProductSlug}-${version.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -319,12 +320,12 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
               {dashboardData?.releases?.length ? dashboardData.releases.map((rel: any) => (
                 <div key={rel.id} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200 dark:border-slate-700">
                   <div className="space-y-1">
-                    <h4 className="font-semibold text-slate-900 dark:text-white">Conductores Pro ({rel.version_number})</h4>
+                    <h4 className="font-semibold text-slate-900 dark:text-white">{rel.product_name || 'Producto MarketAI'} ({rel.version_number})</h4>
                     <p className="text-xs text-slate-500">{rel.changelog}</p>
                   </div>
-                  <button type="button" onClick={() => handleDownload(rel.id, rel.version_number)} disabled={downloadingRelease !== null} className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-colors flex items-center gap-2 disabled:opacity-50">
+                  <button type="button" onClick={() => handleDownload(rel.id, rel.version_number, rel.product_slug || 'marketai')} disabled={downloadingRelease !== null} className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-xl hover:bg-blue-500 transition-colors flex items-center gap-2 disabled:opacity-50">
                     <Download className="w-4 h-4" />
-                    {downloadingRelease === rel.id ? 'Preparando descarga…' : 'Descargar APK'}
+                    {downloadingRelease === rel.id ? 'Preparando descarga…' : 'Descargar versión'}
                   </button>
                 </div>
               )) : <p className="rounded-xl border border-dashed border-slate-700 p-6 text-center text-xs text-slate-500">Todavía no hay versiones descargables publicadas para tu cuenta.</p>}
