@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, BrainCircuit, Bot, Boxes, Check, Code2, Cpu, Database, Globe2, Layers3, Network, ShieldCheck, ShoppingBag, Sparkles, Workflow, Zap, LineChart } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BrainCircuit, MonitorSmartphone, Network, Sparkles, Workflow } from 'lucide-react';
 interface Props {setCurrentView:(view:string)=>void}
 const cards=[
  {n:'01',title:'Inteligencia artificial',desc:'Agentes inteligentes, asistentes y automatización para trabajar mejor.',view:'solution-ai',image:'photo-1677442136019-21780ecad995',tag:'AI & AUTOMATION'},
