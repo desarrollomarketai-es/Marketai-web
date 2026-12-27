@@ -648,7 +648,7 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req: AuthReq
     const pool = getDbPool();
     const [usersCount] = await pool.query('SELECT COUNT(*) as count FROM users');
     const [activeSubs] = await pool.query('SELECT COUNT(*) as count FROM subscriptions WHERE status IN ("active", "trialing") AND current_period_end > NOW()');
-    const [totalRevenue] = await pool.query('SELECT SUM(amount) as total FROM orders WHERE status = "approved"');
+    const [totalRevenue] = await pool.query('SELECT SUM(amount) as total FROM orders WHERE status = "approved" AND currency = "ARS"');
     const [activeLicenses] = await pool.query(
       `SELECT COUNT(*) AS count FROM licenses l
        WHERE l.status = 'active' AND l.expires_at > NOW()
