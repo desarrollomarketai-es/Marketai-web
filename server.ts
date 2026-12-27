@@ -346,7 +346,19 @@ app.get('/api/client/dashboard', authenticateToken, async (req: AuthRequest, res
     const [licenses] = await pool.query('SELECT l.*, pr.name as product_name, pr.slug as product_slug FROM licenses l JOIN products pr ON l.product_id = pr.id WHERE l.user_id = ?', [userId]);
     const [orders] = await pool.query('SELECT o.*, p.name as plan_name, pr.name as product_name, pr.slug as product_slug FROM orders o JOIN plans p ON o.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE o.user_id = ? ORDER BY o.created_at DESC LIMIT 10', [userId]);
     const [tickets] = await pool.query('SELECT * FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC', [userId]);
-    const [releases] = await pool.query('SELECT DISTINCT pr.* FROM product_releases pr JOIN licenses l ON l.product_id = pr.product_id WHERE l.user_id = ? AND l.status = "active" AND l.expires_at > NOW() AND pr.is_latest = TRUE', [userId]);
+    const [releases] = await pool.query(
+      `SELECT DISTINCT pr.* FROM product_releases pr
+       JOIN licenses l ON l.product_id = pr.product_id
+       WHERE l.user_id = ? AND l.status = 'active' AND l.expires_at > NOW()
+         AND (l.subscription_id IS NULL OR EXISTS (
+           SELECT 1 FROM subscriptions s
+           WHERE s.id = l.subscription_id
+             AND s.status IN ('active', 'trialing')
+             AND s.current_period_end > NOW()
+         ))
+         AND pr.is_latest = TRUE`,
+      [userId]
+    );
 
     res.json({
       subscriptions: subs,
@@ -374,6 +386,12 @@ app.get('/api/downloads/:releaseId', authenticateToken, async (req: AuthRequest,
        FROM product_releases r
        INNER JOIN licenses l ON l.product_id = r.product_id
        WHERE r.id = ? AND l.user_id = ? AND l.status = 'active' AND l.expires_at > NOW()
+         AND (l.subscription_id IS NULL OR EXISTS (
+           SELECT 1 FROM subscriptions s
+           WHERE s.id = l.subscription_id
+             AND s.status IN ('active', 'trialing')
+             AND s.current_period_end > NOW()
+         ))
        LIMIT 1`,
       [releaseId, req.user?.id]
     );
@@ -468,7 +486,17 @@ app.post('/api/licenses/validate', licenseRateLimit, async (req: Request, res: R
     await connection.beginTransaction();
 
     const [rows] = await connection.query(
-      'SELECT l.*, u.full_name, p.name as product_name FROM licenses l JOIN users u ON l.user_id = u.id JOIN products p ON l.product_id = p.id WHERE l.license_key = ? FOR UPDATE',
+      `SELECT l.*, u.full_name, p.name AS product_name,
+              CASE
+                WHEN l.subscription_id IS NULL THEN 1
+                WHEN s.status IN ('active', 'trialing') AND s.current_period_end > NOW() THEN 1
+                ELSE 0
+              END AS subscription_is_valid
+       FROM licenses l
+       JOIN users u ON l.user_id = u.id
+       JOIN products p ON l.product_id = p.id
+       LEFT JOIN subscriptions s ON s.id = l.subscription_id
+       WHERE l.license_key = ? FOR UPDATE`,
       [licenseKey]
     );
     const licenses = rows as any[];
@@ -484,6 +512,12 @@ app.post('/api/licenses/validate', licenseRateLimit, async (req: Request, res: R
       await connection.rollback();
       connection.release();
       return res.status(403).json({ error: `Licencia inactiva o revocada (Estado: ${license.status})` });
+    }
+
+    if (Number(license.subscription_is_valid) !== 1) {
+      await connection.rollback();
+      connection.release();
+      return res.status(403).json({ error: 'La suscripción asociada no está vigente. Renovala para volver a utilizar esta licencia.' });
     }
 
     if (new Date(license.expires_at) < new Date()) {
