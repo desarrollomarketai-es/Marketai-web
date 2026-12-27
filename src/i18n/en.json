@@ -327,5 +327,16 @@
     "loginError": "We couldn't connect to MarketAI. Please try again.",
     "registerError": "The account could not be created",
     "kicker": "MARKETAI / DIGITAL ACCESS"
+  },
+  "legalPage": {
+    "title": "MarketAI legal information",
+    "intro": "General information about platform use, data handling and the current status of commercial services.",
+    "termsTitle": "Terms of use",
+    "termsBody": "Access to MarketAI and its products is subject to the specific terms disclosed for each service or purchase. Scope, requirements, licenses, responsibilities and applicable limitations will be provided before a purchase is confirmed. Users must use the services lawfully and respect intellectual property rights.",
+    "privacyTitle": "Privacy and personal data",
+    "privacyBody": "MarketAI uses account data to manage platform access and information submitted through forms to respond to inquiries and provide support. Passwords are stored as hashes, and private routes require authentication and permissions. Do not submit sensitive information that is not necessary for your inquiry. Detailed information about purposes, retention, rights and providers will be completed in the final privacy policy before commercial launch.",
+    "billingTitle": "Subscriptions, payments and cancellations",
+    "billingBody": "Online purchases and payments are not enabled yet. There are no automatic renewals or seven-day trial periods preconfigured for new purchases. When the official payment integration is enabled, pricing, billing frequency, renewal, cancellation and refund terms will be disclosed before purchase. Demonstration screens must not be interpreted as a current commercial offer.",
+    "notice": "This section is informational and must be completed and legally reviewed before online sales and payments are enabled."
   }
 }
