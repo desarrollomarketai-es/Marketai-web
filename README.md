@@ -35,6 +35,7 @@ Useful checks:
 - Keep MariaDB bound to localhost/private networking; do not expose port 3306 publicly.
 - Put the Express server behind HTTPS with a reverse proxy.
 - Configure exact public origins in `ALLOWED_ORIGINS`.
+- If Express sits behind a reverse proxy, set `TRUST_PROXY_HOPS` to the exact number of trusted proxy hops (usually `1` for a single Nginx proxy). Keep it at `0` when accessed directly; never use blanket proxy trust. This keeps IP-based rate limiting tied to the actual client address without accepting spoofed forwarding headers.
 
 ## Private software downloads
 
