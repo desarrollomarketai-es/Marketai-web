@@ -21,7 +21,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Traducir páginas de inicio de sesión y registro, incluida la validación y estados de envío.
 - [x] Traducir la página comercial de Conductores Pro y sus mockups conceptuales.
 - [x] Traducir navegación, métricas principales y acciones de licencias del panel administrativo.
-- [ ] Traducir íntegramente el contenido descriptivo de cada solución, textos restantes de contacto, autenticación y tablas/estados del panel; todavía hay fragmentos en español.
+- [ ] Traducir íntegramente el contenido descriptivo de cada solución, textos secundarios de contacto y tablas/estados del panel; todavía hay fragmentos en español.
 
 ## Etapa 2 — Identidad visual y experiencia
 
@@ -56,7 +56,10 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Eliminar métricas, estados, campañas, creatividades y enlaces ficticios del portal cliente.
 - [x] Mostrar historial real de órdenes y suscripciones en el Portal Cliente.
 - [x] Incorporar alta y activación/desactivación de productos y planes desde administración, con auditoría.
-- [ ] Completar edición integral y operaciones de clientes, órdenes y licencias.
+- [x] Incorporar revocación/reactivación administrativa de licencias con transacción, validación de vencimiento/suscripción y auditoría.
+- [x] Deshabilitar reactivación en la interfaz cuando la licencia o la suscripción vinculada no estén vigentes.
+- [ ] Definir gestión de cuentas de clientes con estados explícitos y trazabilidad; el listado permanece en solo lectura.
+- [ ] Completar acciones administrativas de órdenes y suscripciones después de integrar webhooks verificados de Mercado Pago; los estados de pago no se modificarán manualmente.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
 - [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
@@ -80,6 +83,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Configurar confianza explícita por cantidad de proxies para que el rate limiting use IPs reales sin aceptar cabeceras reenviadas falsificadas.
 - [x] Validar formato de email y longitudes de datos principales.
 - [ ] Revisar rate limiting distribuido y cabeceras de seguridad adicionales.
+- [x] Retirar afirmaciones legales no respaldadas sobre cifrado integral, renovaciones automáticas, cancelación desde el portal y pruebas de siete días.
+- [ ] Completar revisión legal profesional de términos y privacidad antes de habilitar ventas y pagos.
 - [ ] Revisar permisos de soporte/finanzas/admin con mínimo privilegio.
 - [ ] Revisar logs y datos personales.
 - [ ] Preparar variables de entorno y despliegue MariaDB.
@@ -111,7 +116,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 2. El webhook anterior podía marcar una orden arbitraria como aprobada sin validar firma ni consultar el pago al proveedor.
 3. La página de Conductores Pro llamaba a ese flujo de pago simulado. Se retiró esa llamada y se informa que la contratación se habilitará tras el despliegue.
 4. El panel cliente contenía métricas y creatividades de demostración; se retiraron y ahora muestra estados honestos sin conexión o sin datos.
-5. El panel administrativo ahora consulta datos reales, permite gestionar altas y activación/desactivación de productos y planes, y actualizar tickets con auditoría. La edición completa y gestión de clientes, órdenes y licencias siguen pendientes.
+5. El panel administrativo consulta datos reales, permite gestionar altas y activación/desactivación de productos y planes, actualizar tickets y consultas comerciales, y revocar/reactivar licencias con auditoría. Las cuentas de clientes y las órdenes/suscripciones permanecen en modo lectura por seguridad y porque los pagos aún no están conectados a Mercado Pago.
 6. El seed apuntaba a un APK no presente en el repositorio y a una versión no verificada; se eliminó la publicación automática. Se añadió descarga privada condicionada a licencia activa, pero no se puede probar hasta publicar un APK verificado.
 7. El proyecto dispone de un script de auditoría que simula comprobaciones; no constituye por sí solo pruebas de integración ni valida las rutas reales.
 8. La configuración anterior incluía credenciales MariaDB fijas en Docker, metadatos genéricos y un README de plantilla; se corrigieron.
