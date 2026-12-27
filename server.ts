@@ -536,7 +536,7 @@ app.post('/api/contact/inquiries', contactRateLimit, async (req: Request, res: R
   if (typeof body.website === 'string' && body.website.trim()) {
     return res.status(201).json({ message: 'Consulta recibida.' });
   }
-  if (!fullName || !email || !service || !message) {
+  if (!fullName || !email || !service || !message || body.consent !== true) {
     return res.status(400).json({ error: 'Completá nombre, correo, servicio y mensaje.' });
   }
   if (fullName.length > 150 || email.length > 255 || company.length > 150 || service.length > 100 || message.length > 10000) {
