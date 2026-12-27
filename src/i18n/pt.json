@@ -153,6 +153,12 @@
       "new": "Nova",
       "revoked": "Revogada",
       "suspended": "Suspensa"
+    },
+    "priorities": {
+      "low": "Baixa",
+      "medium": "Média",
+      "high": "Alta",
+      "urgent": "Urgente"
     }
   },
   "footer": {
