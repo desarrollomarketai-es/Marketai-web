@@ -1,32 +1,131 @@
 import React from 'react';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, CircleHelp, Layers3, ShieldCheck, Sparkles, Workflow } from 'lucide-react';
 
 interface Props { view: string; setCurrentView: (view:string)=>void; }
-const content: Record<string, any> = {
- 'solution-ai': {eyebrow:'INTELIGENCIA ARTIFICIAL',title:'La inteligencia que transforma tu forma de trabajar.',lead:'Diseñamos soluciones de IA que ayudan a las empresas a automatizar tareas, responder mejor y convertir información en decisiones.',image:'photo-1677442136019-21780ecad995',tag:'AI SYSTEMS / 01',points:['Asistentes inteligentes para tareas y consultas','Automatización de procesos y flujos de trabajo','Integración de IA con herramientas y sistemas existentes','Diseño de soluciones según objetivos reales'],steps:['Entendemos el proceso y el problema','Diseñamos la solución y sus integraciones','Implementamos, probamos y ajustamos']},
- 'solution-software': {eyebrow:'DESARROLLO DE SOFTWARE',title:'Software creado alrededor de tu negocio.',lead:'Creamos plataformas, aplicaciones y sistemas de gestión a medida para ordenar operaciones, conectar equipos y acompañar el crecimiento.',image:'photo-1518770660439-4636190af475',tag:'CUSTOM SOFTWARE / 02',points:['Sistemas de gestión y paneles administrativos','Plataformas web y aplicaciones','Integraciones entre servicios y bases de datos','Digitalización de procesos internos'],steps:['Mapeamos tus necesidades','Definimos arquitectura y experiencia','Desarrollamos y validamos cada módulo']},
- 'solution-automation': {eyebrow:'AUTOMATIZACIÓN',title:'Conectá procesos. Recuperá tiempo.',lead:'Unimos herramientas, datos y tareas para reducir trabajo manual y dar continuidad a los procesos de tu empresa.',image:'photo-1451187580459-43490279c0fa',tag:'CONNECTED WORKFLOWS / 03',points:['Automatización de tareas repetitivas','Integración de aplicaciones y servicios','Flujos de aprobación y notificaciones','Seguimiento y trazabilidad de procesos'],steps:['Detectamos cuellos de botella','Diseñamos el flujo automatizado','Conectamos, probamos y documentamos']},
- 'solution-ecommerce': {eyebrow:'COMERCIO ELECTRÓNICO',title:'Tu negocio, listo para vender online.',lead:'Creamos y configuramos tiendas online profesionales sobre las plataformas que tus clientes ya conocen: Shopify, Tiendanube y WooCommerce.',image:'photo-1556742049-0cfed4f6a45d',tag:'E-COMMERCE / 04',points:['Tiendas con Shopify','Tiendas con Tiendanube','Tiendas WooCommerce sobre WordPress','Diseño de catálogo, categorías y fichas de producto','Configuración de medios de pago, envíos e integraciones','Acompañamiento para preparar el lanzamiento'],steps:['Elegimos la plataforma adecuada para tu operación','Diseñamos la tienda y organizamos el catálogo','Configuramos pagos, envíos y herramientas','Revisamos el recorrido de compra antes de publicar'],brands:['Shopify','Tiendanube','WooCommerce']},
- 'solution-agency': {eyebrow:'AGENCIA DIGITAL · META ADS',title:'Nosotros te llevamos los clientes. Vos vendés.',lead:'Planificamos y gestionamos campañas digitales para conectar tu negocio con personas interesadas en tus productos y servicios.',image:'photo-1460925895917-afdab827c52f',tag:'GROWTH & PERFORMANCE / 05',points:['Publicidad en Facebook e Instagram','Planificación y gestión de campañas Meta Ads','Diseño y revisión de piezas publicitarias','Seguimiento de resultados y métricas','Panel de seguimiento para clientes','Carga de materiales y aprobación de creatividades'],steps:['Conocemos tu negocio y definimos objetivos','Preparamos campañas, públicos y creatividades','Monitoreamos resultados y proponemos mejoras']},
- 'solution-consulting': {eyebrow:'CONSULTORÍA',title:'Una mejor decisión empieza con una buena estrategia.',lead:'Te ayudamos a identificar oportunidades, ordenar prioridades y elegir tecnología con sentido para tu negocio.',image:'photo-1521737711867-e3b97375f902',tag:'DIGITAL STRATEGY / 06',points:['Diagnóstico de procesos y necesidades','Evaluación de herramientas y plataformas','Planificación de proyectos digitales','Acompañamiento y soporte de implementación'],steps:['Conversamos sobre tus objetivos','Evaluamos alternativas y prioridades','Definimos un plan de acción']},
- 'solution-cleaner': {eyebrow:'PRODUCTOS MARKETAI',title:'MarketAI Cleaner.',lead:'Una aplicación Android del ecosistema MarketAI. Conocé el producto y consultá su disponibilidad y características comerciales.',image:'photo-1512941937669-90a1b58e7e9',tag:'ANDROID PRODUCT / 07',points:['Producto del ecosistema MarketAI','Experiencia diseñada para dispositivos Android','Información de disponibilidad y novedades desde MarketAI'],steps:['Conocé el producto','Consultá disponibilidad','Recibí novedades y soporte']},
- 'solution-products': {eyebrow:'ECOSISTEMA MARKETAI',title:'Tecnología que crece con nuevas ideas.',lead:'Desarrollamos productos digitales propios para resolver necesidades concretas de personas y empresas.',image:'photo-1518770660439-4636190af475',tag:'PRODUCT ECOSYSTEM / 08',points:['Aplicaciones Android','Herramientas digitales propias','Nuevos productos y servicios en desarrollo'],steps:['Identificamos una necesidad','Diseñamos y construimos el producto','Lo evolucionamos a partir del uso y el aprendizaje']},
- 'solution-company': {eyebrow:'SOBRE MARKETAI',title:'Tecnología aplicada a desafíos reales.',lead:'MarketAI combina desarrollo de software, inteligencia artificial y estrategia digital para crear productos y soluciones que ayudan a personas y empresas a avanzar.',image:'photo-1451187580459-43490279c0fa',tag:'INTELLIGENCE IN MOTION',points:['Desarrollo de productos digitales','Soluciones tecnológicas para empresas','Estrategia y crecimiento digital','Acompañamiento durante cada etapa'],steps:['Escuchamos antes de proponer','Construimos con objetivos claros','Acompañamos la evolución de cada solución']}
+type Solution = {
+  eyebrow:string; title:string; lead:string; image:string; detailImage:string; tag:string;
+  problem:string; approach:string; points:string[]; benefits:string[]; steps:string[];
+  faqs:{q:string;a:string}[]; brands?:string[];
+};
+const content: Record<string, Solution> = {
+ 'solution-ai': {
+  eyebrow:'INTELIGENCIA ARTIFICIAL',title:'La inteligencia que transforma tu forma de trabajar.',
+  lead:'Diseñamos soluciones de inteligencia artificial para que tu empresa pueda automatizar tareas, asistir a sus equipos y aprovechar mejor su información.',
+  image:'photo-1677442136019-21780ecad995',detailImage:'photo-1451187580459-43490279c0fa',tag:'AI SYSTEMS / 01',
+  problem:'La información dispersa, las consultas repetitivas y los procesos manuales consumen tiempo que tu equipo podría dedicar a tareas de mayor valor.',
+  approach:'Analizamos cómo trabaja tu organización y proponemos una solución de IA conectada a objetivos concretos. No incorporamos tecnología por moda: definimos dónde aporta valor y cómo medir su utilidad.',
+  points:['Asistentes inteligentes para consultas y tareas específicas','Agentes de IA orientados a procesos de negocio','Automatización de flujos con intervención humana cuando corresponde','Integración con aplicaciones, datos y herramientas existentes','Diseño de instrucciones, permisos y límites de uso'],
+  benefits:['Menos tareas repetitivas para los equipos','Respuestas y procesos más consistentes','Información más accesible para decidir','Una implementación ajustada a la operación real'],
+  steps:['Relevamiento: entendemos el proceso, sus usuarios y sus límites.','Diseño: definimos el agente, sus fuentes, permisos e integraciones.','Implementación: construimos, probamos y ajustamos con casos reales.','Evolución: documentamos y mejoramos según el uso.'],
+  faqs:[{q:'¿La IA puede conectarse con mis sistemas?',a:'Se evalúa según las herramientas, sus APIs, permisos y condiciones técnicas. Definimos las integraciones posibles durante el relevamiento.'},{q:'¿Puedo empezar con un solo proceso?',a:'Sí. Se puede delimitar un primer caso de uso y ampliar la solución por etapas.'},{q:'¿La IA toma decisiones sin supervisión?',a:'El nivel de autonomía se define según el riesgo del proceso. Podemos incluir validaciones y aprobación humana.'}]
+ },
+ 'solution-software': {
+  eyebrow:'DESARROLLO DE SOFTWARE',title:'Software creado alrededor de tu negocio.',
+  lead:'Creamos plataformas web, sistemas de gestión y aplicaciones a medida para ordenar operaciones, conectar equipos y acompañar el crecimiento.',
+  image:'photo-1518770660439-4636190af475',detailImage:'photo-1551288049-bebda4e38f71',tag:'CUSTOM SOFTWARE / 02',
+  problem:'Cuando las herramientas no se comunican o el negocio depende de planillas y tareas manuales, cuesta mantener el control y crecer sin fricción.',
+  approach:'Diseñamos el sistema a partir de los procesos y roles de tu empresa. Definimos módulos, permisos, datos e integraciones antes de construir.',
+  points:['Sistemas de gestión y paneles administrativos','Plataformas web y portales privados de clientes','Aplicaciones y herramientas internas','Integraciones entre servicios y bases de datos','Roles, permisos, reportes y trazabilidad'],
+  benefits:['Procesos centralizados en una herramienta','Información ordenada y disponible para cada rol','Menos duplicación de tareas y datos','Una plataforma que puede evolucionar por módulos'],
+  steps:['Descubrimiento: procesos, usuarios y objetivos.','Arquitectura: módulos, flujos, datos y permisos.','Construcción: desarrollo iterativo con revisiones.','Validación: pruebas, documentación y preparación de entrega.'],
+  faqs:[{q:'¿Desarrollan sistemas desde cero?',a:'Sí. El alcance se define a partir de los procesos y requisitos del proyecto.'},{q:'¿Pueden integrar herramientas que ya usamos?',a:'Cuando las plataformas ofrecen APIs o mecanismos de integración adecuados, evaluamos y diseñamos esa conexión.'},{q:'¿El sistema puede crecer con mi empresa?',a:'La arquitectura y el alcance se plantean para permitir evolución y nuevas etapas.'}]
+ },
+ 'solution-automation': {
+  eyebrow:'AUTOMATIZACIÓN',title:'Conectá procesos. Recuperá tiempo.',
+  lead:'Unimos herramientas, datos y tareas para reducir trabajo manual, evitar pasos repetidos y dar continuidad a los procesos de tu empresa.',
+  image:'photo-1451187580459-43490279c0fa',detailImage:'photo-1558494949-ef010cbdcc31',tag:'CONNECTED WORKFLOWS / 03',
+  problem:'Copiar información entre sistemas, perseguir aprobaciones y repetir tareas simples genera demoras y errores evitables.',
+  approach:'Mapeamos el recorrido de la información, detectamos cuellos de botella y conectamos los pasos que puedan automatizarse de forma confiable.',
+  points:['Automatización de tareas administrativas repetitivas','Integración de aplicaciones y servicios compatibles','Notificaciones, alertas y asignación de tareas','Flujos de aprobación y validación','Registro de eventos y seguimiento de procesos'],
+  benefits:['Menos carga operativa manual','Mayor continuidad entre herramientas','Procesos más fáciles de seguir','Menos errores por transcripción repetida'],
+  steps:['Mapa del proceso actual y sus excepciones.','Diseño del flujo, reglas y responsables.','Configuración e integración de herramientas.','Pruebas, documentación y ajustes.'],
+  faqs:[{q:'¿Se puede automatizar cualquier proceso?',a:'No todos. Primero evaluamos estabilidad, reglas, excepciones, herramientas y riesgos.'},{q:'¿Necesito cambiar mis sistemas actuales?',a:'No necesariamente. Si permiten integraciones adecuadas, podemos trabajar sobre las herramientas existentes.'},{q:'¿Qué pasa si una automatización falla?',a:'El diseño contempla registros y manejo de errores según el sistema y el alcance acordado.'}]
+ },
+ 'solution-ecommerce': {
+  eyebrow:'COMERCIO ELECTRÓNICO',title:'Tu negocio, listo para vender online.',
+  lead:'Creamos y configuramos tiendas online profesionales sobre las plataformas que tus clientes ya conocen: Shopify, Tiendanube y WooCommerce.',
+  image:'photo-1556742049-0cfed4f6a45d',detailImage:'photo-1556740758-90de374c12ad',tag:'E-COMMERCE / 04',
+  problem:'Vender por redes o mensajes puede volverse difícil de administrar: catálogo disperso, pedidos manuales y una experiencia de compra poco clara.',
+  approach:'Te ayudamos a elegir la plataforma adecuada, diseñamos la tienda y organizamos el recorrido de compra para que tus clientes puedan encontrar productos y completar pedidos.',
+  points:['Tiendas online con Shopify','Tiendas online con Tiendanube','Tiendas WooCommerce sobre WordPress','Diseño visual, categorías y fichas de producto','Configuración de medios de pago y opciones de envío disponibles','Integraciones y herramientas comerciales según la plataforma','Preparación y revisión del recorrido de compra'],
+  benefits:['Un catálogo online organizado y disponible','Una experiencia de compra coherente con tu marca','Pedidos centralizados en la plataforma elegida','Una base preparada para ampliar el canal digital'],
+  steps:['Plataforma: comparamos necesidades, presupuesto operativo y funciones.','Estructura: definimos diseño, categorías y catálogo.','Configuración: pagos, envíos, dominio e integraciones disponibles.','Lanzamiento: revisamos navegación y proceso de compra antes de publicar.'],
+  brands:['Shopify','Tiendanube','WooCommerce'],
+  faqs:[{q:'¿Trabajan con Shopify?',a:'Sí. Diseñamos y configuramos tiendas sobre Shopify según el alcance del proyecto.'},{q:'¿También hacen tiendas con Tiendanube?',a:'Sí. Tiendanube es una de las plataformas contempladas para proyectos de comercio electrónico.'},{q:'¿Pueden crear una tienda WooCommerce?',a:'Sí. Trabajamos con WooCommerce sobre WordPress y definimos las extensiones e integraciones necesarias.'},{q:'¿Cuál plataforma me conviene?',a:'Depende del catálogo, operación, integraciones, presupuesto y autonomía que necesites. Te ayudamos a comparar antes de elegir.'}]
+ },
+ 'solution-agency': {
+  eyebrow:'AGENCIA DIGITAL · META ADS',title:'Nosotros te llevamos los clientes. Vos vendés.',
+  lead:'Planificamos y gestionamos campañas digitales para conectar tu negocio con personas interesadas en tus productos y servicios.',
+  image:'photo-1460925895917-afdab827c52f',detailImage:'photo-1552664730-d307ca884978',tag:'GROWTH & PERFORMANCE / 05',
+  problem:'Publicar sin estrategia o invertir en anuncios sin seguimiento dificulta saber qué funciona, dónde se pierde presupuesto y qué oportunidades llegan.',
+  approach:'Trabajamos sobre objetivos comerciales, campañas de Facebook e Instagram, piezas creativas y seguimiento de resultados. La estrategia se adapta a tu negocio y al material disponible.',
+  points:['Planificación de campañas en Meta Ads','Publicidad en Facebook e Instagram','Definición de objetivos y públicos','Diseño y revisión de piezas publicitarias','Seguimiento de campañas y métricas disponibles','Panel de seguimiento para clientes','Carga de materiales, revisión y aprobación de creatividades'],
+  benefits:['Una estrategia de anuncios alineada al negocio','Seguimiento ordenado de campañas y materiales','Mayor claridad sobre el rendimiento publicitario','Vos podés concentrarte en atender y vender'],
+  steps:['Diagnóstico: conocemos tu negocio, oferta y público.','Estrategia: definimos objetivos, campañas y materiales.','Activación: preparamos anuncios y revisamos su publicación.','Seguimiento: analizamos métricas disponibles y proponemos mejoras.'],
+  faqs:[{q:'¿Qué plataformas publicitarias trabajan?',a:'La oferta contempla campañas de Meta Ads para Facebook e Instagram.'},{q:'¿Tengo que aportar fotos y videos?',a:'Podés compartir materiales de tu negocio para revisión y preparación de creatividades. El alcance de producción se acuerda para cada servicio.'},{q:'¿Voy a poder ver los resultados?',a:'El servicio contempla seguimiento de métricas y un panel para clientes. La disponibilidad de datos depende de la conexión y permisos de las cuentas publicitarias.'},{q:'¿Garantizan una cantidad de ventas?',a:'No prometemos resultados fijos. El rendimiento depende de la oferta, mercado, inversión, materiales y otros factores.'}]
+ },
+ 'solution-consulting': {
+  eyebrow:'CONSULTORÍA Y ACOMPAÑAMIENTO',title:'Una mejor decisión empieza con una buena estrategia.',
+  lead:'Te ayudamos a identificar oportunidades, ordenar prioridades y elegir tecnología con sentido para tu negocio.',
+  image:'photo-1521737711867-e3b97375f902',detailImage:'photo-1454165804606-c3d57bc86b40',tag:'DIGITAL STRATEGY / 06',
+  problem:'Elegir herramientas o iniciar proyectos sin un diagnóstico puede generar costos, retrabajo y soluciones que no responden al problema real.',
+  approach:'Escuchamos tus objetivos, analizamos el contexto y te ayudamos a convertir necesidades en decisiones y un plan de acción claro.',
+  points:['Diagnóstico de procesos y necesidades','Evaluación de plataformas y herramientas','Priorización de oportunidades digitales','Planificación de proyectos tecnológicos','Acompañamiento en decisiones e implementación'],
+  benefits:['Prioridades más claras','Mejor criterio para elegir tecnología','Alcance y próximos pasos definidos','Acompañamiento durante el proceso'],
+  steps:['Conversación inicial y contexto.','Relevamiento y evaluación de alternativas.','Propuesta de prioridades y alcance.','Acompañamiento según lo acordado.'],
+  faqs:[{q:'¿La consultoría es solo para empresas grandes?',a:'No. El alcance se adapta al tamaño, etapa y necesidades del negocio.'},{q:'¿Puedo consultar antes de contratar un desarrollo?',a:'Sí. La consultoría puede ayudar a definir qué conviene construir y por dónde empezar.'},{q:'¿Entregan un plan de trabajo?',a:'El entregable se define según el alcance acordado al inicio.'}]
+ },
+ 'solution-cleaner': {
+  eyebrow:'PRODUCTOS MARKETAI',title:'MarketAI Cleaner. Un nuevo producto de nuestro ecosistema.',
+  lead:'MarketAI Cleaner forma parte de la línea de aplicaciones Android de MarketAI. Estamos preparando su presentación comercial y la información oficial de disponibilidad.',
+  image:'photo-1512941937669-90a1b58e7e9',detailImage:'photo-1511707171634-5f897ff02aa9',tag:'ANDROID PRODUCT / 07',
+  problem:'Cada producto MarketAI nace para responder a una necesidad concreta con una experiencia simple y cuidada.',
+  approach:'Estamos preparando los detalles oficiales de MarketAI Cleaner. Preferimos compartir funciones y requisitos confirmados cuando su ficha de producto esté validada.',
+  points:['Aplicación de la línea Android MarketAI','Ficha técnica y funciones oficiales en preparación','Información de disponibilidad y contratación por canales comerciales'],
+  benefits:['Un ecosistema de productos MarketAI','Información oficial antes de contratar','Soporte y novedades centralizados en MarketAI'],
+  steps:['Presentación del producto y sus funciones confirmadas.','Publicación de requisitos y disponibilidad.','Acceso a contratación y soporte cuando esté habilitado.'],
+  faqs:[{q:'¿Ya está disponible para descargar?',a:'La disponibilidad oficial todavía no está publicada. Consultanos para recibir novedades.'},{q:'¿Dónde voy a ver sus funciones y requisitos?',a:'Los publicaremos en esta página cuando la ficha técnica esté confirmada.'}]
+ },
+ 'solution-products': {
+  eyebrow:'ECOSISTEMA MARKETAI',title:'Productos digitales creados para resolver necesidades reales.',
+  lead:'Desarrollamos aplicaciones y herramientas propias para acercar tecnología útil a personas y empresas.',
+  image:'photo-1518770660439-4636190af475',detailImage:'photo-1519389950473-47ba0277781c',tag:'PRODUCT ECOSYSTEM / 08',
+  problem:'La tecnología es más valiosa cuando responde a una necesidad concreta y puede evolucionar con quienes la utilizan.',
+  approach:'Creamos productos digitales propios, con una experiencia enfocada y una evolución guiada por necesidades reales.',
+  points:['Conductores Pro para conductores de plataformas','MarketAI Cleaner, producto Android en preparación','Nuevas aplicaciones y herramientas digitales','Información, licencias y soporte desde el ecosistema MarketAI'],
+  benefits:['Productos con identidad y soporte centralizados','Experiencias enfocadas en problemas concretos','Evolución continua del ecosistema'],
+  steps:['Identificamos una necesidad concreta.','Diseñamos y desarrollamos el producto.','Validamos la experiencia y preparamos su distribución.','Acompañamos su evolución.'],
+  faqs:[{q:'¿Dónde veo los productos disponibles?',a:'Cada producto cuenta con su propia ficha en MarketAI. La disponibilidad se informa en cada una.'},{q:'¿Los productos tienen soporte?',a:'Los productos comercializados cuentan con canales de soporte definidos según sus condiciones.'}]
+ },
+ 'solution-company': {
+  eyebrow:'SOBRE MARKETAI',title:'Tecnología aplicada a desafíos reales.',
+  lead:'MarketAI combina desarrollo de software, inteligencia artificial y estrategia digital para crear productos y soluciones que ayudan a personas y empresas a avanzar.',
+  image:'photo-1451187580459-43490279c0fa',detailImage:'photo-1519389950473-47ba0277781c',tag:'INTELLIGENCE IN MOTION',
+  problem:'Los desafíos digitales rara vez se resuelven con una herramienta aislada: requieren entender el negocio, conectar capacidades y acompañar la implementación.',
+  approach:'Integramos productos propios, desarrollo a medida, comercio electrónico y servicios de marketing dentro de una propuesta tecnológica amplia.',
+  points:['Aplicaciones y productos digitales','Inteligencia artificial y automatización','Software y plataformas a medida','Comercio electrónico y soluciones de venta','Publicidad digital y adquisición de clientes','Consultoría y soporte'],
+  benefits:['Un punto de contacto para distintas necesidades digitales','Soluciones elegidas según objetivos concretos','Continuidad entre estrategia, desarrollo y operación'],
+  steps:['Escuchamos y entendemos el desafío.','Definimos la solución y el alcance.','Construimos, configuramos o implementamos.','Acompañamos el siguiente paso.'],
+  faqs:[{q:'¿MarketAI vende productos y también servicios?',a:'Sí. La propuesta combina productos digitales propios y servicios tecnológicos/comerciales.'},{q:'¿Trabajan con proyectos a medida?',a:'Sí. Evaluamos necesidades y definimos un alcance específico para cada proyecto.'}]
+ }
 };
 const fallback = content['solution-ai'];
 export function SolutionView({view,setCurrentView}:Props) {
  const data=content[view]||fallback;
- const ecommerce= view==='solution-ecommerce';
+ const isEcommerce=view==='solution-ecommerce';
  return <div className="ma-solution-page">
   <section className="ma-solution-hero">
-   <div className="ma-solution-image" style={{backgroundImage:`linear-gradient(90deg,#070b16 0%,rgba(7,11,22,.92) 36%,rgba(7,11,22,.42) 100%),url(https://images.unsplash.com/${data.image}?auto=format&fit=crop&w=1900&q=88)`}}/>
+   <div className="ma-solution-image" style={{backgroundImage:`linear-gradient(90deg,#070b16 0%,rgba(7,11,22,.94) 32%,rgba(7,11,22,.48) 100%),url(https://images.unsplash.com/${data.image}?auto=format&fit=crop&w=2000&q=88)`}}/>
    <div className="ma-solution-orb"/>
-   <div className="ma-solution-hero-inner"><div className="ma-kicker"><span className="ma-live-dot"/>{data.eyebrow}</div><div className="ma-solution-code">{data.tag}</div><h1>{data.title}</h1><p>{data.lead}</p><div className="ma-solution-actions"><button className="ma-button ma-button-primary" onClick={()=>setCurrentView('support')}>Consultar por esta solución <ArrowUpRight size={17}/></button><button className="ma-button ma-button-ghost" onClick={()=>setCurrentView('home')}>Explorar MarketAI <ArrowRight size={16}/></button></div></div>
+   <div className="ma-solution-hero-inner"><div className="ma-kicker"><span className="ma-live-dot"/>{data.eyebrow}</div><div className="ma-solution-code">{data.tag}</div><h1>{data.title}</h1><p>{data.lead}</p><div className="ma-solution-actions"><button className="ma-button ma-button-primary" onClick={()=>setCurrentView('support')}>Consultar por esta solución <ArrowUpRight size={17}/></button><button className="ma-button ma-button-ghost" onClick={()=>setCurrentView(view==='solution-products'?'conductores-pro':'home')}> {view==='solution-products'?'Ver Conductores Pro':'Explorar MarketAI'} <ArrowRight size={16}/></button></div></div>
    <div className="ma-solution-image-caption">MARKETAI / DIGITAL SOLUTIONS</div>
   </section>
-  {ecommerce&&<section className="ma-platform-strip"><div className="ma-platform-inner"><span>TRABAJAMOS CON PLATAFORMAS RECONOCIDAS</span>{data.brands.map((brand:string)=><b key={brand}>{brand}</b>)}</div></section>}
-  <section className="ma-solution-section"><div className="ma-solution-heading"><div className="ma-kicker">QUÉ PODEMOS HACER</div><h2>Una solución pensada<br/><span>para tu realidad.</span></h2><p>Definimos el alcance de acuerdo con tus objetivos, tu operación y las herramientas que ya utilizás.</p></div><div className="ma-solution-feature-grid">{data.points.map((point:string,i:number)=><article className="ma-solution-feature" key={point}><span>0{i+1}</span><Check size={18}/><h3>{point}</h3><p>Diseñamos cada parte para que tenga una función clara dentro de tu proyecto.</p></article>)}</div></section>
-  <section className="ma-solution-process"><div><div className="ma-kicker">CÓMO TRABAJAMOS</div><h2>De la idea a una solución<br/><span>que podés usar.</span></h2></div><div className="ma-process-list">{data.steps.map((step:string,i:number)=><div key={step}><b>0{i+1}</b><span>{step}</span><ArrowUpRight size={17}/></div>)}</div></section>
+  {isEcommerce&&<section className="ma-platform-strip"><div className="ma-platform-inner"><span>PLATAFORMAS DE COMERCIO ELECTRÓNICO</span>{data.brands?.map((brand)=><b key={brand}>{brand}</b>)}</div></section>}
+  <section className="ma-solution-section ma-solution-context"><div className="ma-solution-heading"><div className="ma-kicker">EL DESAFÍO</div><h2>La tecnología tiene que resolver <span>algo concreto.</span></h2><p>{data.problem}</p></div><div className="ma-solution-context-visual" style={{backgroundImage:`linear-gradient(0deg,rgba(7,11,22,.7),rgba(7,11,22,.12)),url(https://images.unsplash.com/${data.detailImage}?auto=format&fit=crop&w=1100&q=85)`}}><span><Sparkles size={15}/> MARKETAI / SOLUTIONS</span></div></section>
+  <section className="ma-solution-section ma-solution-includes"><div className="ma-solution-heading"><div className="ma-kicker">QUÉ INCLUYE</div><h2>Una solución pensada <span>para tu realidad.</span></h2><p>{data.approach}</p></div><div className="ma-solution-feature-grid">{data.points.map((point,i)=><article className="ma-solution-feature" key={point}><span>0{i+1}</span><Check size={18}/><h3>{point}</h3><p>El alcance se define y valida según las necesidades y condiciones de tu proyecto.</p></article>)}</div></section>
+  <section className="ma-solution-benefits"><div><div className="ma-kicker">EL VALOR PARA TU NEGOCIO</div><h2>Más claridad.<br/><span>Mejores herramientas.</span></h2></div><div className="ma-benefit-list">{data.benefits.map((benefit,i)=><div key={benefit}><span><Check size={16}/></span><p>{benefit}</p></div>)}</div></section>
+  <section className="ma-solution-process"><div><div className="ma-kicker">CÓMO TRABAJAMOS</div><h2>De la idea a una solución <span>que podés usar.</span></h2></div><div className="ma-process-list">{data.steps.map((step,i)=><div key={step}><b>0{i+1}</b><span>{step}</span><ArrowUpRight size={17}/></div>)}</div></section>
+  <section className="ma-solution-faq"><div className="ma-kicker"><CircleHelp size={15}/> PREGUNTAS FRECUENTES</div><h2>Antes de empezar, <span>aclaramos tus dudas.</span></h2><div className="ma-faq-list">{data.faqs.map((faq)=><details key={faq.q}><summary>{faq.q}<ArrowUpRight size={16}/></summary><p>{faq.a}</p></details>)}</div></section>
   <section className="ma-solution-cta"><div className="ma-kicker">EL PRÓXIMO PASO</div><h2>Contanos qué necesitás.<br/><span>Lo pensamos juntos.</span></h2><p>Recibí asesoramiento para encontrar el alcance y la solución adecuados para tu proyecto.</p><button className="ma-button ma-button-primary" onClick={()=>setCurrentView('support')}>Hablemos de tu proyecto <ArrowUpRight size={17}/></button></section>
  </div>;
 }
