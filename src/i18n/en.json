@@ -131,7 +131,10 @@
       "customer": "Customer",
       "license": "License key",
       "devices": "Devices",
-      "account": "Account"
+      "account": "Account",
+      "active": "Active",
+      "expired": "Expired",
+      "subscriptionExpired": "Subscription expired"
     }
   },
   "footer": {
