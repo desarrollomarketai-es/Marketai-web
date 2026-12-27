@@ -25,7 +25,7 @@
     "title": "Our Products & Solutions",
     "subtitle": "Tools designed with technical rigor, security, and superior performance.",
     "learnMore": "View Datasheet",
-    "trialBadge": "7-day free trial"
+    "trialBadge": "Ask about commercial terms"
   },
   "conductores": {
     "title": "Conductores Pro",
@@ -55,7 +55,7 @@
     "registerTitle": "Create MarketAI Account",
     "registerSubtitle": "Create your MarketAI account to access the products, services, licenses, and requests associated with your account.",
     "fullNameLabel": "Full Name",
-    "registerBtn": "Register Free",
+    "registerBtn": "Create account",
     "hasAccount": "Already have an account?",
     "loginHere": "Sign in"
   },
@@ -67,7 +67,7 @@
     "orders": "Order History",
     "downloads": "Software Downloads",
     "support": "Support Center",
-    "downloadApk": "Download APK",
+    "downloadApk": "Download release",
     "key": "License Key",
     "devices": "Active Devices",
     "expires": "Expires",
@@ -84,7 +84,52 @@
     "tabUsers": "Users",
     "tabProducts": "Products",
     "tabLicenses": "Licenses",
-    "tabOrders": "Sales & Payments"
+    "tabOrders": "Sales & Payments",
+    "tabs": {
+      "overview": "Overview",
+      "clients": "Clients",
+      "catalog": "Catalog",
+      "subscriptions": "Subscriptions",
+      "payments": "Orders",
+      "licenses": "Licenses",
+      "support": "Support",
+      "inquiries": "Commercial inquiries"
+    },
+    "metrics": {
+      "users": "Registered users",
+      "subscriptions": "Current subscriptions",
+      "revenue": "Approved revenue",
+      "licenses": "Active licenses",
+      "inquiries": "New inquiries"
+    },
+    "actions": {
+      "refresh": "Refresh data",
+      "createProduct": "Create product",
+      "createPlan": "Create plan",
+      "revoke": "Revoke",
+      "reactivate": "Reactivate",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "labels": {
+      "email": "Email",
+      "role": "Role",
+      "verification": "Verification",
+      "registered": "Registered",
+      "product": "Product",
+      "slug": "Identifier",
+      "status": "Status",
+      "description": "Description",
+      "plan": "Plan",
+      "amount": "Amount",
+      "period": "Period",
+      "trial": "Trial",
+      "expires": "Expires",
+      "action": "Action",
+      "customer": "Customer",
+      "license": "License key",
+      "devices": "Devices"
+    }
   },
   "footer": {
     "rights": "All rights reserved.",
