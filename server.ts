@@ -319,8 +319,8 @@ app.get('/api/client/dashboard', authenticateToken, async (req: AuthRequest, res
     const pool = getDbPool();
     const userId = req.user?.id;
 
-    const [subs] = await pool.query('SELECT s.*, p.name as plan_name FROM subscriptions s JOIN plans p ON s.plan_id = p.id WHERE s.user_id = ?', [userId]);
-    const [licenses] = await pool.query('SELECT l.*, pr.name as product_name FROM licenses l JOIN products pr ON l.product_id = pr.id WHERE l.user_id = ?', [userId]);
+    const [subs] = await pool.query('SELECT s.*, p.name as plan_name, pr.name as product_name, pr.slug as product_slug FROM subscriptions s JOIN plans p ON s.plan_id = p.id JOIN products pr ON p.product_id = pr.id WHERE s.user_id = ?', [userId]);
+    const [licenses] = await pool.query('SELECT l.*, pr.name as product_name, pr.slug as product_slug FROM licenses l JOIN products pr ON l.product_id = pr.id WHERE l.user_id = ?', [userId]);
     const [orders] = await pool.query('SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC LIMIT 10', [userId]);
     const [tickets] = await pool.query('SELECT * FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC', [userId]);
     const [releases] = await pool.query('SELECT DISTINCT pr.* FROM product_releases pr JOIN licenses l ON l.product_id = pr.product_id WHERE l.user_id = ? AND l.status = "active" AND l.expires_at > NOW() AND pr.is_latest = TRUE', [userId]);
