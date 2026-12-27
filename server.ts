@@ -149,6 +149,7 @@ function createRateLimiter(windowMs: number, maxRequests: number) {
 const authRateLimit = createRateLimiter(15 * 60 * 1000, 10);
 const licenseRateLimit = createRateLimiter(60 * 1000, 30);
 const supportRateLimit = createRateLimiter(60 * 60 * 1000, 10);
+const contactRateLimit = createRateLimiter(60 * 60 * 1000, 5);
 
 // ==================== API REST ROUTES ====================
 
@@ -523,6 +524,40 @@ app.post('/api/licenses/validate', licenseRateLimit, async (req: Request, res: R
   }
 });
 
+// Public commercial contact form. Prospects do not need to create an account.
+app.post('/api/contact/inquiries', contactRateLimit, async (req: Request, res: Response) => {
+  const body = req.body || {};
+  const fullName = typeof body.full_name === 'string' ? body.full_name.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const company = typeof body.company === 'string' ? body.company.trim() : '';
+  const service = typeof body.service_interest === 'string' ? body.service_interest.trim() : '';
+  const message = typeof body.message === 'string' ? body.message.trim() : '';
+  // Honeypot field for basic automated-spam filtering.
+  if (typeof body.website === 'string' && body.website.trim()) {
+    return res.status(201).json({ message: 'Consulta recibida.' });
+  }
+  if (!fullName || !email || !service || !message) {
+    return res.status(400).json({ error: 'Completá nombre, correo, servicio y mensaje.' });
+  }
+  if (fullName.length > 150 || email.length > 255 || company.length > 150 || service.length > 100 || message.length > 10000) {
+    return res.status(400).json({ error: 'Uno de los campos supera la longitud permitida.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'El correo electrónico no tiene un formato válido.' });
+  }
+  try {
+    const pool = getDbPool();
+    await pool.query(
+      'INSERT INTO contact_inquiries (full_name, email, company, service_interest, message) VALUES (?, ?, ?, ?, ?)',
+      [fullName, email, company || null, service, message]
+    );
+    res.status(201).json({ message: 'Consulta comercial recibida.' });
+  } catch (error) {
+    console.error('Commercial inquiry could not be saved.');
+    res.status(500).json({ error: 'No se pudo registrar la consulta. Intentá nuevamente más tarde.' });
+  }
+});
+
 // 6. Support Tickets
 app.post('/api/support/tickets', authenticateToken, supportRateLimit, async (req: AuthRequest, res: Response) => {
   try {
@@ -580,14 +615,15 @@ app.get('/api/admin/stats', authenticateToken, requireAdmin, async (req: AuthReq
 app.get('/api/admin/operations', authenticateToken, requireAdmin, async (_req: AuthRequest, res: Response) => {
   try {
     const pool = getDbPool();
-    const [users, products, plans, subscriptions, orders, licenses, tickets] = await Promise.all([
+    const [users, products, plans, subscriptions, orders, licenses, tickets, inquiries] = await Promise.all([
       pool.query('SELECT id, email, full_name, role, email_verified, created_at FROM users ORDER BY created_at DESC LIMIT 200'),
       pool.query('SELECT * FROM products ORDER BY created_at DESC LIMIT 200'),
       pool.query('SELECT pl.*, p.name AS product_name FROM plans pl JOIN products p ON p.id = pl.product_id ORDER BY pl.created_at DESC LIMIT 200'),
       pool.query('SELECT s.*, u.email, u.full_name, pl.name AS plan_name FROM subscriptions s JOIN users u ON u.id = s.user_id JOIN plans pl ON pl.id = s.plan_id ORDER BY s.created_at DESC LIMIT 200'),
       pool.query('SELECT o.*, u.email, pl.name AS plan_name FROM orders o JOIN users u ON u.id = o.user_id JOIN plans pl ON pl.id = o.plan_id ORDER BY o.created_at DESC LIMIT 200'),
       pool.query('SELECT l.*, u.email, p.name AS product_name FROM licenses l JOIN users u ON u.id = l.user_id JOIN products p ON p.id = l.product_id ORDER BY l.created_at DESC LIMIT 200'),
-      pool.query('SELECT t.*, u.email, u.full_name FROM support_tickets t JOIN users u ON u.id = t.user_id ORDER BY t.created_at DESC LIMIT 200')
+      pool.query('SELECT t.*, u.email, u.full_name FROM support_tickets t JOIN users u ON u.id = t.user_id ORDER BY t.created_at DESC LIMIT 200'),
+      pool.query('SELECT * FROM contact_inquiries ORDER BY created_at DESC LIMIT 200')
     ]);
 
     res.json({
@@ -597,7 +633,8 @@ app.get('/api/admin/operations', authenticateToken, requireAdmin, async (_req: A
       subscriptions: subscriptions[0],
       orders: orders[0],
       licenses: licenses[0],
-      tickets: tickets[0]
+      tickets: tickets[0],
+      inquiries: inquiries[0]
     });
   } catch (error) {
     console.error('Admin operations query failed:', error);
