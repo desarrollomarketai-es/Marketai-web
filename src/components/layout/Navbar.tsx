@@ -76,6 +76,18 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
       <button onClick={() => navigate('home')}>{labels.home}</button>
       {menus.map(menu => <section key={menu.label}><b>{menu.label}</b>{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}>{item.title}<small>{item.desc}</small></button>)}</section>)}
       <button onClick={() => navigate('solution-agency')}>{labels.agency}</button><button onClick={() => navigate('solution-company')}>{labels.company}</button><button onClick={() => navigate('support')}>{labels.contact}</button>
+      <div className="ma-mobile-preferences">
+        <label>{language === 'en' ? 'Language' : language === 'pt' ? 'Idioma' : 'Idioma'}
+          <select aria-label={language === 'en' ? 'Language' : 'Idioma'} value={language} onChange={event => setLanguage(event.target.value as 'es' | 'en' | 'pt')}>
+            <option value="es">Español</option><option value="en">English</option><option value="pt">Português</option>
+          </select>
+        </label>
+        <label>{language === 'en' ? 'Appearance' : language === 'pt' ? 'Aparência' : 'Apariencia'}
+          <select aria-label={language === 'en' ? 'Appearance' : language === 'pt' ? 'Aparência' : 'Apariencia'} value={theme} onChange={event => setTheme(event.target.value as 'dark' | 'light' | 'system')}>
+            <option value="dark">{labels.dark}</option><option value="light">{labels.light}</option><option value="system">{labels.system}</option>
+          </select>
+        </label>
+      </div>
       {isAuthenticated ? <><button onClick={() => navigate('client-dashboard')}>{labels.portal}</button>{isAdmin&&<button onClick={() => navigate('admin-dashboard')}>{labels.admin}</button>}<button onClick={() => {logout();setMobileMenuOpen(false);}}>{labels.logout}</button></> : <div className="ma-mobile-auth"><button onClick={() => navigate('login')}>{labels.login}</button><button onClick={() => navigate('register')}>{labels.account}</button></div>}
     </div>}
   </header>;
