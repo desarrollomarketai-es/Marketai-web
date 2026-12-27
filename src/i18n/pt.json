@@ -325,6 +325,7 @@
     "registering": "Criando conta…",
     "secure": "Seus dados são transmitidos por uma conexão segura.",
     "loginError": "Não foi possível conectar à MarketAI. Tente novamente.",
-    "registerError": "Não foi possível criar a conta"
+    "registerError": "Não foi possível criar a conta",
+    "kicker": "MARKETAI / ACESSO DIGITAL"
   }
 }
