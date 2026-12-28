@@ -184,6 +184,17 @@ export function registerCreativeAssetRoutes(
         const checksum = createHash('sha256').update(data).digest('hex');
         connection = await pool.getConnection();
         await connection.beginTransaction();
+        if (revisionOfAssetId) {
+          const [lockedParent] = await connection.query(
+            'SELECT id FROM creative_assets WHERE id = ? AND project_id = ? AND status = \'changes_requested\' FOR UPDATE',
+            [revisionOfAssetId, projectId]
+          );
+          if ((lockedParent as any[]).length === 0) {
+            await connection.rollback();
+            if (absolutePath) await fs.unlink(absolutePath).catch(() => undefined);
+            return res.status(409).json({ error: 'La versión anterior cambió de estado o ya no pertenece a este proyecto.' });
+          }
+        }
         const [insert] = await connection.query(
           `INSERT INTO creative_assets
            (project_id, campaign_id, revision_of_asset_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
@@ -240,6 +251,17 @@ export function registerCreativeAssetRoutes(
         const checksum = createHash('sha256').update(data).digest('hex');
         connection = await pool.getConnection();
         await connection.beginTransaction();
+        if (revisionOfAssetId) {
+          const [lockedParent] = await connection.query(
+            'SELECT id FROM creative_assets WHERE id = ? AND project_id = ? AND status = \'changes_requested\' FOR UPDATE',
+            [revisionOfAssetId, projectId]
+          );
+          if ((lockedParent as any[]).length === 0) {
+            await connection.rollback();
+            if (absolutePath) await fs.unlink(absolutePath).catch(() => undefined);
+            return res.status(409).json({ error: 'La versión anterior cambió de estado o ya no pertenece a este proyecto.' });
+          }
+        }
         const [insert] = await connection.query(
           `INSERT INTO creative_assets
            (project_id, campaign_id, revision_of_asset_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
