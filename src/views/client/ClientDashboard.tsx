@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { resolveClientEntitlements } from '../../utils/entitlements';
@@ -35,7 +35,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   const hasLicenses = validLicenses.length > 0;
   const hasDownloads = (dashboardData?.releases || []).length > 0;
 
-  const loadDashboard = async () => {
+  const loadDashboard = useCallback(async () => {
     if (!token) { setLoading(false); return; }
     setLoading(true);
     try {
@@ -51,11 +51,11 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token, t]);
 
   useEffect(() => {
     loadDashboard();
-  }, [token]);
+  }, [loadDashboard]);
 
   const handleDownload = async (releaseId: number, version: string, productSlug: string) => {
     if (!token || downloadingRelease !== null) return;
@@ -151,7 +151,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
         </button>
       </div>
 
-      {dashboardError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-xs text-rose-200"><span>{dashboardError}</span><button type="button" onClick={loadDashboard} disabled={loading} className="rounded-lg border border-rose-300/30 px-3 py-2 font-semibold text-rose-100 transition hover:bg-rose-300/10 disabled:cursor-wait disabled:opacity-50">{loading ? t('clientPage.loading') : t('clientPage.retry')}</button></div>}
+      {dashboardError && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-xs text-rose-200"><span>{dashboardError}</span><button type="button" onClick={loadDashboard} disabled={loading} className="rounded-lg border border-rose-300/30 px-3 py-2 font-semibold text-rose-100 transition hover:bg-rose-300/10 disabled:cursor-wait disabled:opacity-50">{t('clientPage.retry')}</button></div>}
 
       {/* Modular Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-px overflow-x-auto">
