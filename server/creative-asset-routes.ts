@@ -9,6 +9,10 @@ import { createReadStream } from 'node:fs';
 type UserRequest = Request & { user?: { id: number; role: string } };
 type ReviewDecision = 'approved' | 'changes_requested' | 'rejected';
 
+export function canAdminReviewCreative(status: unknown): boolean {
+  return status === 'uploaded' || status === 'changes_requested';
+}
+
 const MAX_CREATIVE_BYTES = 20 * 1024 * 1024;
 const MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -324,8 +328,17 @@ export function registerCreativeAssetRoutes(
     try {
       connection = await pool.getConnection();
       await connection.beginTransaction();
-      const [rows] = await connection.query('SELECT id FROM creative_assets WHERE id = ? FOR UPDATE', [assetId]);
-      if ((rows as any[]).length === 0) { await connection.rollback(); return res.status(404).json({ error: 'Archivo no encontrado.' }); }
+      const [rows] = await connection.query('SELECT id, status, uploaded_by FROM creative_assets WHERE id = ? FOR UPDATE', [assetId]);
+      const asset = (rows as any[])[0];
+      if (!asset) { await connection.rollback(); return res.status(404).json({ error: 'Archivo no encontrado.' }); }
+      if (Number(asset.uploaded_by) === actorId(req)) {
+        await connection.rollback();
+        return res.status(403).json({ error: 'No podés revisar un archivo que vos mismo subiste.' });
+      }
+      if (!canAdminReviewCreative(asset.status)) {
+        await connection.rollback();
+        return res.status(409).json({ error: 'Este archivo no está pendiente de revisión administrativa.' });
+      }
       await connection.query('INSERT INTO creative_reviews (asset_id, reviewer_user_id, decision, comment) VALUES (?, ?, ?, ?)',
         [assetId, actorId(req), decision, comment || null]);
       await connection.query('UPDATE creative_assets SET status = ? WHERE id = ?', [decision, assetId]);
