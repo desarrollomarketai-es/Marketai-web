@@ -325,8 +325,9 @@ export function registerCreativeAssetRoutes(
     if (!assetId) return res.status(400).json({ error: 'Archivo inválido.' });
     try {
       const [rows] = await pool.query(
-        `SELECT r.id, r.reviewer_user_id, r.decision, r.comment, r.created_at
+        `SELECT r.id, r.reviewer_user_id, u.full_name AS reviewer_name, u.role AS reviewer_role, r.decision, r.comment, r.created_at
          FROM creative_reviews r
+         INNER JOIN users u ON u.id = r.reviewer_user_id
          INNER JOIN creative_assets a ON a.id = r.asset_id
          INNER JOIN client_projects p ON p.id = a.project_id
          WHERE a.id = ? AND p.client_user_id = ? AND a.client_visible = TRUE
@@ -351,8 +352,10 @@ export function registerCreativeAssetRoutes(
       const [assets] = await pool.query('SELECT id FROM creative_assets WHERE id = ? LIMIT 1', [assetId]);
       if ((assets as any[]).length === 0) return res.status(404).json({ error: 'Archivo no encontrado.' });
       const [rows] = await pool.query(
-        `SELECT id, reviewer_user_id, decision, comment, created_at
-         FROM creative_reviews WHERE asset_id = ?
+        `SELECT r.id, r.reviewer_user_id, u.full_name AS reviewer_name, u.role AS reviewer_role, r.decision, r.comment, r.created_at
+         FROM creative_reviews r
+         INNER JOIN users u ON u.id = r.reviewer_user_id
+         WHERE r.asset_id = ?
          ORDER BY created_at ASC, id ASC LIMIT 100`,
         [assetId]
       );
