@@ -115,7 +115,6 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const loadProjectCreatives = async (id: string) => {
     const requestId = ++projectCreativesRequestId.current;
     selectedProjectRef.current = id;
-    projectCreativesRequestId.current++;
     historyRequestId.current++;
     setReviewHistory({}); setHistoryOpen({}); setHistoryLoading(null);
     setProjectId(id); setRevisionOfAssetId(''); setCreatives([]); setError('');
