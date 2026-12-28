@@ -9,7 +9,7 @@ type Creative = {
   mime_type: string; file_size: number; status: string; created_at: string;
   latest_decision: string | null; latest_comment: string | null;
 };
-type Review = { id: number; reviewer_user_id: number; decision: string; comment: string | null; created_at: string };
+type Review = { id: number; reviewer_user_id: number; reviewer_name: string; reviewer_role: string; decision: string; comment: string | null; created_at: string };
 type Locale = 'es' | 'en' | 'pt';
 
 const copy: Record<Locale, Record<string, string>> = {
@@ -25,7 +25,7 @@ const copy: Record<Locale, Record<string, string>> = {
     download: 'Descargar archivo', status: 'Estado', client: 'Cliente', date: 'Fecha', uploader: 'Subido por usuario',
     approve: 'Aprobar', changes: 'Solicitar cambios', reject: 'Rechazar',
     comment: 'Comentario para el cliente (opcional)', emptyComment: 'Sin comentarios.',
-    statuses: 'Estado de revisión', bytes: 'KB', adminUpload: 'Material compartido por MarketAI', history: 'Ver historial', hideHistory: 'Ocultar historial', historyLoading: 'Cargando historial…', noHistory: 'Todavía no hay revisiones.', reviewer: 'Revisó usuario', decision: 'Decisión'
+    statuses: 'Estado de revisión', bytes: 'KB', adminUpload: 'Material compartido por MarketAI', history: 'Ver historial', hideHistory: 'Ocultar historial', historyLoading: 'Cargando historial…', noHistory: 'Todavía no hay revisiones.', reviewer: 'Revisó', decision: 'Decisión'
   },
   en: {
     title: 'Assets and creatives', description: 'Review client uploads and share new assets for approval.',
@@ -39,7 +39,7 @@ const copy: Record<Locale, Record<string, string>> = {
     download: 'Download file', status: 'Status', client: 'Client', date: 'Date', uploader: 'Uploaded by user',
     approve: 'Approve', changes: 'Request changes', reject: 'Reject',
     comment: 'Comment for the client (optional)', emptyComment: 'No comments.',
-    statuses: 'Review status', bytes: 'KB', adminUpload: 'Asset shared by MarketAI', history: 'View history', hideHistory: 'Hide history', historyLoading: 'Loading history…', noHistory: 'No reviews yet.', reviewer: 'Reviewed by user', decision: 'Decision'
+    statuses: 'Review status', bytes: 'KB', adminUpload: 'Asset shared by MarketAI', history: 'View history', hideHistory: 'Hide history', historyLoading: 'Loading history…', noHistory: 'No reviews yet.', reviewer: 'Reviewed by', decision: 'Decision'
   },
   pt: {
     title: 'Materiais e criativos', description: 'Revise os arquivos enviados pelos clientes e compartilhe novas peças para aprovação.',
@@ -53,7 +53,7 @@ const copy: Record<Locale, Record<string, string>> = {
     download: 'Baixar arquivo', status: 'Status', client: 'Cliente', date: 'Data', uploader: 'Enviado pelo usuário',
     approve: 'Aprovar', changes: 'Solicitar alterações', reject: 'Rejeitar',
     comment: 'Comentário para o cliente (opcional)', emptyComment: 'Sem comentários.',
-    statuses: 'Status da revisão', bytes: 'KB', adminUpload: 'Material compartilhado pela MarketAI', history: 'Ver histórico', hideHistory: 'Ocultar histórico', historyLoading: 'Carregando histórico…', noHistory: 'Ainda não há revisões.', reviewer: 'Revisado pelo usuário', decision: 'Decisão'
+    statuses: 'Status da revisão', bytes: 'KB', adminUpload: 'Material compartilhado pela MarketAI', history: 'Ver histórico', hideHistory: 'Ocultar histórico', historyLoading: 'Carregando histórico…', noHistory: 'Ainda não há revisões.', reviewer: 'Revisado por', decision: 'Decisão'
   }
 };
 const labels: Record<Locale, Record<string, string>> = {
@@ -206,7 +206,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
           {historyOpen[asset.id] && <div className="mt-2 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
             {historyLoading === asset.id ? <p className="text-xs text-slate-500">{c.historyLoading}</p> : reviewHistory[asset.id]?.length ? reviewHistory[asset.id].map(item => <div key={item.id} className="border-l-2 border-blue-400/40 pl-3 py-1">
               <p className="text-[11px] font-semibold text-slate-200">{c.decision}: {labels[lang][item.decision] || item.decision}</p>
-              <p className="mt-1 text-[10px] text-slate-500">{c.reviewer} #{item.reviewer_user_id} · {new Date(item.created_at).toLocaleString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>
+              <p className="mt-1 text-[10px] text-slate-500">{c.reviewer} {item.reviewer_name} ({item.reviewer_role}) · {new Date(item.created_at).toLocaleString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>
               {item.comment && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-400">{item.comment}</p>}
             </div>) : <p className="text-xs text-slate-500">{c.noHistory}</p>}
           </div>}
