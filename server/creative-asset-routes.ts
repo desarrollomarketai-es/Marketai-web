@@ -320,6 +320,46 @@ export function registerCreativeAssetRoutes(
     } finally { connection?.release(); }
   });
 
+  app.get('/api/client/creatives/:assetId/reviews', authenticateToken, async (req: Request, res: Response) => {
+    const assetId = positiveId(req.params.assetId);
+    if (!assetId) return res.status(400).json({ error: 'Archivo inválido.' });
+    try {
+      const [rows] = await pool.query(
+        `SELECT r.id, r.reviewer_user_id, r.decision, r.comment, r.created_at
+         FROM creative_reviews r
+         INNER JOIN creative_assets a ON a.id = r.asset_id
+         INNER JOIN client_projects p ON p.id = a.project_id
+         WHERE a.id = ? AND p.client_user_id = ? AND a.client_visible = TRUE
+         ORDER BY r.created_at ASC, r.id ASC LIMIT 100`,
+        [assetId, actorId(req)]
+      );
+      const [assets] = await pool.query(
+        `SELECT a.id FROM creative_assets a
+         INNER JOIN client_projects p ON p.id = a.project_id
+         WHERE a.id = ? AND p.client_user_id = ? AND a.client_visible = TRUE LIMIT 1`,
+        [assetId, actorId(req)]
+      );
+      if ((assets as any[]).length === 0) return res.status(404).json({ error: 'Archivo no encontrado.' });
+      return res.json({ reviews: rows });
+    } catch (error) { return sendFailure(res, error, 'Client creative review history failed:'); }
+  });
+
+  app.get('/api/admin/creatives/:assetId/reviews', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
+    const assetId = positiveId(req.params.assetId);
+    if (!assetId) return res.status(400).json({ error: 'Archivo inválido.' });
+    try {
+      const [assets] = await pool.query('SELECT id FROM creative_assets WHERE id = ? LIMIT 1', [assetId]);
+      if ((assets as any[]).length === 0) return res.status(404).json({ error: 'Archivo no encontrado.' });
+      const [rows] = await pool.query(
+        `SELECT id, reviewer_user_id, decision, comment, created_at
+         FROM creative_reviews WHERE asset_id = ?
+         ORDER BY created_at ASC, id ASC LIMIT 100`,
+        [assetId]
+      );
+      return res.json({ reviews: rows });
+    } catch (error) { return sendFailure(res, error, 'Admin creative review history failed:'); }
+  });
+
   app.post('/api/admin/creatives/:assetId/reviews', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
     const assetId = positiveId(req.params.assetId);
     const decision = req.body?.decision as ReviewDecision;
