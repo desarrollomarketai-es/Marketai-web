@@ -86,7 +86,8 @@
     "tabProducts": "Productos",
     "tabLicenses": "Licencias",
     "tabOrders": "Ventas y Pagos",
-    "tabs": {
+   ,
+      "campaigns": "Campañas" "tabs": {
       "overview": "Resumen",
       "clients": "Clientes",
       "catalog": "Catálogo",
