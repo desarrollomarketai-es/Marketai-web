@@ -43,10 +43,10 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           headers: { Authorization: `Bearer ${token}` }
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'No se pudo cargar tu portal');
+        if (!res.ok) throw new Error(data.error || t('clientPage.portalLoadError'));
         setDashboardData(data);
       } catch (err) {
-        setDashboardError(err instanceof Error ? err.message : 'Error al cargar tu portal');
+        setDashboardError(err instanceof Error ? err.message : t('clientPage.portalLoadError'));
       } finally {
         setLoading(false);
       }
@@ -111,7 +111,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
       const refreshed = await fetch('/api/client/dashboard', { headers: { Authorization: `Bearer ${token}` } });
       if (refreshed.ok) setDashboardData(await refreshed.json());
     } catch (err) {
-      setTicketError(err instanceof Error ? err.message : 'Error al crear el ticket');
+      setTicketError(err instanceof Error ? err.message : t('clientPage.ticketError'));
     } finally {
       setTicketLoading(false);
     }
@@ -270,15 +270,15 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
                 <span className="text-xs text-slate-500">{t('clientPage.reach')}</span>
-                <p className="text-lg font-semibold text-slate-400">Sin datos</p>
+                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                <span className="text-xs text-slate-500">Clics</span>
-                <p className="text-lg font-semibold text-slate-400">Sin datos</p>
+                <span className="text-xs text-slate-500">{t('clientPage.clicks')}</span>
+                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
               </div>
               <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
                 <span className="text-xs text-slate-500">{t('clientPage.leads')}</span>
-                <p className="text-lg font-semibold text-slate-400">Sin datos</p>
+                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
               </div>
             </div>
           </div>
