@@ -14,6 +14,7 @@ import jwt from 'jsonwebtoken';
 import mysql from 'mysql2/promise';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import { registerClientDeliveryRoutes } from './server/client-delivery-routes';
 
 dotenv.config();
 
@@ -1018,6 +1019,9 @@ app.patch('/api/admin/licenses/:licenseId', authenticateToken, requireAdmin, asy
     connection?.release();
   }
 });
+
+// Client delivery workspace: scoped client reads and audited admin operations.
+registerClientDeliveryRoutes(app, getDbPool(), authenticateToken, requireAdmin);
 
 // ==================== VITE MIDDLEWARE SETUP ====================
 
