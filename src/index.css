@@ -323,3 +323,16 @@ button { cursor: pointer; }
 .ma-benefit-list>div{transition:transform .2s,border-color .2s}
 .ma-benefit-list>div:hover{transform:translateX(4px);border-color:#18b6a455}
 @media(max-width:640px){.ma-solution-hero:after{background:linear-gradient(90deg,rgba(7,11,22,.94),rgba(7,11,22,.65)),linear-gradient(0deg,#070b16,transparent 45%)}.ma-solution-feature{min-height:0}}
+
+
+/* Navigation interaction and accessibility polish */
+.ma-navbar{position:relative;z-index:50}
+.ma-nav-links button:focus-visible,.ma-nav-actions button:focus-visible,.ma-mobile-toggle:focus-visible,.ma-mobile-panel button:focus-visible,.ma-mobile-panel select:focus-visible{outline:2px solid #7da0ff;outline-offset:3px}
+.ma-nav-menu>button[aria-expanded="true"]{color:#fff}
+.ma-nav-menu>button[aria-expanded="true"] svg{transform:rotate(180deg)}
+.ma-nav-menu>button svg{transition:transform .2s}
+.ma-mega-menu{animation:ma-menu-enter .18s ease-out both;transform-origin:top center}
+.ma-nav-pop{animation:ma-menu-enter .16s ease-out both;transform-origin:top right}
+.ma-mobile-panel{animation:ma-menu-enter .2s ease-out both}
+@keyframes ma-menu-enter{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.ma-mega-menu,.ma-nav-pop,.ma-mobile-panel{animation:none!important}.ma-nav-menu>button svg{transition:none}}
