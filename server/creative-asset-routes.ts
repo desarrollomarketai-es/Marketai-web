@@ -43,7 +43,7 @@ export function isPrivateStoragePath(candidate: string, publicRoot = path.join(p
   const resolvedPublicRoot = path.resolve(publicRoot);
   const relative = path.relative(resolvedPublicRoot, resolvedCandidate);
   // Reject both the public directory itself and every descendant of it.
-  return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+  return relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative);
 }
 function storageRoot(): string {
   const configured = path.resolve(process.env.CREATIVE_STORAGE_DIR || path.join(process.cwd(), 'private', 'creative-assets'));
