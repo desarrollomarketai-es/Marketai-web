@@ -285,3 +285,17 @@ button { cursor: pointer; }
 .ma-client-shell h2,.ma-client-shell h3,.ma-admin-shell h1,.ma-admin-shell h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-.035em}
 .ma-admin-shell .overflow-hidden.rounded-2xl.border.border-white\/10.bg-\[\#0d1527\]{border-color:rgba(126,153,218,.2);background:#0b1427;box-shadow:0 16px 48px rgba(0,0,0,.18)}
 @media(max-width:720px){.ma-admin-shell,.ma-client-shell{padding-left:14px;padding-right:14px}.ma-admin-shell .ma-admin-hero{padding:24px!important;border-radius:20px!important}.ma-client-shell{padding-top:26px}.ma-client-hero{border-radius:20px!important}.ma-admin-shell table{min-width:760px}}
+
+/* Five-area solutions grid: keep the final card balanced on wide screens. */
+@media (min-width: 900px) {
+  .ma-home-card-grid > .ma-home-card:nth-child(5) {
+    grid-column: 1 / -1;
+    width: calc(50% - 10px);
+    justify-self: center;
+  }
+}
+@media (max-width: 640px) {
+  .ma-home-card-grid > .ma-home-card:nth-child(5) {
+    width: 100%;
+  }
+}
