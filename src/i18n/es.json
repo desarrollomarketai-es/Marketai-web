@@ -280,7 +280,8 @@
     "explore": "Explorar MarketAI",
     "products": "Ver Conductores Pro",
     "brandLine": "PLATAFORMAS DE COMERCIO ELECTRÓNICO",
-    "caption": "MARKETAI / SOLUCIONES DIGITALES"
+    "caption": "MARKETAI / SOLUCIONES DIGITALES",
+    "scopeNote": "El alcance se define y valida según las necesidades y condiciones de tu proyecto."
   },
   "contactPage": {
     "publicKicker": "CONTACTO COMERCIAL",
@@ -351,7 +352,12 @@
     "high": "Alta",
     "urgent": "Urgente",
     "ticketSubmit": "Enviar solicitud de soporte",
-    "contactError": "No se pudo enviar la consulta"
+    "contactError": "No se pudo enviar la consulta",
+    "formKickerPrivate": "NUEVA SOLICITUD DE SOPORTE",
+    "formKickerPublic": "INICIAR UN PROYECTO",
+    "nameInputPlaceholder": "Tu nombre",
+    "companyInputPlaceholder": "Nombre de tu negocio",
+    "subjectPlaceholder": "¿En qué podemos ayudarte?"
   },
   "conductoresPage": {
     "eyebrow": "TECNOLOGÍA PARA CONDUCTORES",
