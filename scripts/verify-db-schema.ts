@@ -21,7 +21,8 @@ try {
     'db/migrations/001_contact_inquiries.sql',
     'db/migrations/002_disable_implicit_plan_trials.sql',
     'db/migrations/003_restrict_license_subscription_delete.sql',
-    'db/migrations/004_user_account_status.sql'
+    'db/migrations/004_user_account_status.sql',
+    'db/migrations/005_client_delivery_workspace.sql'
   ]) {
     await connection.query(await readFile(migration, 'utf8'));
   }
@@ -31,7 +32,8 @@ try {
     'db/migrations/001_contact_inquiries.sql',
     'db/migrations/002_disable_implicit_plan_trials.sql',
     'db/migrations/003_restrict_license_subscription_delete.sql',
-    'db/migrations/004_user_account_status.sql'
+    'db/migrations/004_user_account_status.sql',
+    'db/migrations/005_client_delivery_workspace.sql'
   ]) {
     await connection.query(await readFile(migration, 'utf8'));
   }
@@ -40,7 +42,7 @@ try {
     "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE()"
   );
   const tableNames = new Set((tables as Array<{ TABLE_NAME: string }>).map((row) => row.TABLE_NAME));
-  for (const required of ['users', 'products', 'plans', 'subscriptions', 'orders', 'licenses', 'license_devices', 'product_releases', 'support_tickets', 'contact_inquiries', 'audit_logs']) {
+  for (const required of ['users', 'products', 'plans', 'subscriptions', 'orders', 'licenses', 'license_devices', 'product_releases', 'support_tickets', 'contact_inquiries', 'audit_logs', 'client_projects', 'marketing_campaigns', 'campaign_metric_snapshots', 'creative_assets', 'creative_reviews']) {
     if (!tableNames.has(required)) throw new Error(`Required table missing after schema/migrations: ${required}`);
   }
 
@@ -118,11 +120,48 @@ try {
       else throw error;
     }
     if (!deletionBlocked) throw new Error('MariaDB allowed deletion of a subscription that still owns a license');
+    const [projectResult] = await connection.query(
+      "INSERT INTO client_projects (client_user_id, service_type, name, created_by) VALUES (?, 'meta_ads', 'Schema Check Agency Project', ?)",
+      [userId, userId]
+    );
+    const projectId = (projectResult as any).insertId;
+    const [campaignResult] = await connection.query(
+      "INSERT INTO marketing_campaigns (project_id, name, status) VALUES (?, 'Schema Check Campaign', 'active')",
+      [projectId]
+    );
+    const campaignId = (campaignResult as any).insertId;
+    await connection.query(
+      "INSERT INTO campaign_metric_snapshots (campaign_id, report_date, source, currency, spend, impressions, reach, clicks, leads) VALUES (?, CURRENT_DATE(), 'manual_import', 'ARS', 1250.00, 1000, 800, 40, 5)",
+      [campaignId]
+    );
+    const [assetResult] = await connection.query(
+      "INSERT INTO creative_assets (project_id, campaign_id, uploaded_by, original_filename, storage_key, mime_type, file_size) VALUES (?, ?, ?, 'creative.png', 'schema-check/creative.png', 'image/png', 1024)",
+      [projectId, campaignId, userId]
+    );
+    const assetId = (assetResult as any).insertId;
+    await connection.query(
+      "INSERT INTO creative_reviews (asset_id, reviewer_user_id, decision, comment) VALUES (?, ?, 'changes_requested', 'Schema verification review')",
+      [assetId, userId]
+    );
+    const [workspaceRows] = await connection.query(
+      `SELECT cp.client_user_id, mc.project_id, cms.campaign_id, ca.project_id AS asset_project_id, cr.asset_id
+       FROM client_projects cp
+       JOIN marketing_campaigns mc ON mc.project_id = cp.id
+       JOIN campaign_metric_snapshots cms ON cms.campaign_id = mc.id
+       JOIN creative_assets ca ON ca.campaign_id = mc.id
+       JOIN creative_reviews cr ON cr.asset_id = ca.id
+       WHERE cp.id = ? AND cp.client_user_id = ?`,
+      [projectId, userId]
+    );
+    if ((workspaceRows as any[]).length !== 1) {
+      throw new Error('Client delivery workspace project/campaign/metrics/creative/review relationships failed');
+    }
+
   } finally {
     await connection.rollback();
   }
 
-  console.log('MariaDB schema and migrations verified: required tables, active/suspended account state, zero-day trial default, RESTRICT license FK, deletion guard and repeatable migrations.');
+  console.log('MariaDB schema and migrations verified: core tables, client delivery workspace relationships, account state, trial default, license FK, deletion guard and repeatable migrations.');
 } finally {
   await connection.end();
 }
