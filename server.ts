@@ -15,6 +15,7 @@ import mysql from 'mysql2/promise';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { registerClientDeliveryRoutes } from './server/client-delivery-routes';
+import { registerCreativeAssetRoutes } from './server/creative-asset-routes';
 
 dotenv.config();
 
@@ -1022,6 +1023,7 @@ app.patch('/api/admin/licenses/:licenseId', authenticateToken, requireAdmin, asy
 
 // Client delivery workspace: scoped client reads and audited admin operations.
 registerClientDeliveryRoutes(app, getDbPool(), authenticateToken, requireAdmin);
+registerCreativeAssetRoutes(app, getDbPool(), authenticateToken, requireAdmin);
 
 // ==================== VITE MIDDLEWARE SETUP ====================
 
