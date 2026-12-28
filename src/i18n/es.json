@@ -97,7 +97,8 @@
       "support": "Soporte",
       "inquiries": "Consultas comerciales",
       "projects": "Proyectos"
-    },
+    
+    "creatives": "Creatividades",},
     "metrics": {
       "users": "Usuarios registrados",
       "subscriptions": "Suscripciones vigentes",
