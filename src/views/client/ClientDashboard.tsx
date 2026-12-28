@@ -294,7 +294,7 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
             <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/30 px-6 py-10 text-center">
               <Share2 className="mx-auto mb-3 h-8 w-8 text-slate-500" />
               <h4 className="text-sm font-semibold text-slate-200">{t('clientPage.noCreatives')}</h4>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-slate-500">Cuando tu servicio de marketing esté activo, vas a poder revisar las piezas, aprobarlas o solicitar cambios desde este espacio.</p>
+              <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-slate-500">{t('clientPage.creativesPortalPending')}</p>
             </div>
           </div>
         )}
