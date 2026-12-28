@@ -356,7 +356,7 @@ export function registerCreativeAssetRoutes(
          FROM creative_reviews r
          INNER JOIN users u ON u.id = r.reviewer_user_id
          WHERE r.asset_id = ?
-         ORDER BY created_at ASC, id ASC LIMIT 100`,
+         ORDER BY r.created_at ASC, r.id ASC LIMIT 100`,
         [assetId]
       );
       return res.json({ reviews: rows });
