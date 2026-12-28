@@ -255,3 +255,33 @@ button { cursor: pointer; }
 .ma-product-chip{z-index:2}
 
 .ma-agency-demo-label{display:inline-flex;margin-top:10px;padding:5px 8px;border:1px solid #8daaff35;border-radius:6px;color:#92a8d1!important;font-size:7px!important;letter-spacing:.12em}
+
+
+/* MarketAI workspace design system — admin + client portal */
+.ma-admin-shell,.ma-client-shell{position:relative;isolation:isolate;color:#edf3ff}
+.ma-admin-shell:before,.ma-client-shell:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:520px;pointer-events:none;background:radial-gradient(ellipse at 12% 0%,rgba(49,92,245,.12),transparent 42%),radial-gradient(ellipse at 88% 8%,rgba(139,92,246,.10),transparent 38%)}
+.ma-admin-content{width:min(100%,1440px)}
+.ma-admin-hero,.ma-client-hero{position:relative;border:1px solid rgba(125,157,235,.24)!important;background:radial-gradient(ellipse at 82% 8%,rgba(49,92,245,.22),transparent 36%),radial-gradient(ellipse at 8% 100%,rgba(24,182,164,.09),transparent 42%),linear-gradient(130deg,#121f3b 0%,#0b1428 58%,#11142c 100%)!important;box-shadow:0 28px 90px rgba(0,0,0,.3),inset 0 1px rgba(255,255,255,.06)!important}
+.ma-admin-hero:after,.ma-client-hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(144,169,226,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(144,169,226,.14) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,black,transparent 80%)}
+.ma-admin-shell .grid>div.rounded-2xl.border.border-white\/10.bg-gradient-to-br{position:relative;overflow:hidden;min-height:126px;border-color:rgba(127,157,226,.2);border-radius:20px;background:linear-gradient(145deg,rgba(20,34,62,.96),rgba(10,18,35,.98));box-shadow:0 15px 42px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.035);transition:transform .25s,border-color .25s}
+.ma-admin-shell .grid>div.rounded-2xl.border.border-white\/10.bg-gradient-to-br:hover{transform:translateY(-3px);border-color:rgba(111,150,255,.45)}
+.ma-admin-shell .grid>div.rounded-2xl.border.border-white\/10.bg-gradient-to-br:after{content:"";position:absolute;width:120px;height:120px;right:-55px;bottom:-75px;border-radius:50%;background:rgba(49,92,245,.16);filter:blur(24px)}
+.ma-admin-shell table{border-collapse:separate;border-spacing:0}
+.ma-admin-shell thead th{background:#111d34;color:#8295bb;letter-spacing:.15em}
+.ma-admin-shell tbody tr{transition:background .18s}
+.ma-admin-shell tbody tr:hover{background:rgba(80,117,205,.075)}
+.ma-admin-shell input,.ma-admin-shell textarea,.ma-admin-shell select,.ma-client-shell input,.ma-client-shell textarea,.ma-client-shell select{outline:none;transition:border-color .2s,box-shadow .2s}
+.ma-admin-shell input:focus,.ma-admin-shell textarea:focus,.ma-admin-shell select:focus,.ma-client-shell input:focus,.ma-client-shell textarea:focus,.ma-client-shell select:focus{border-color:rgba(101,145,255,.75)!important;box-shadow:0 0 0 3px rgba(49,92,245,.13)}
+.ma-admin-shell button,.ma-client-shell button{transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
+.ma-admin-shell button:not(:disabled):hover,.ma-client-shell button:not(:disabled):hover{border-color:rgba(126,158,255,.48)}
+.ma-admin-shell [role="alert"],.ma-client-shell [role="alert"]{backdrop-filter:blur(12px)}
+.ma-client-shell{padding-top:46px;padding-bottom:76px}
+.ma-client-hero{padding:clamp(26px,4vw,48px)!important;border-radius:28px!important}
+.ma-client-hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;color:#f5f7ff!important}
+.ma-client-shell>div:nth-of-type(3){scrollbar-width:thin;scrollbar-color:#425b91 transparent}
+.ma-client-shell>div:nth-of-type(3) button{border-radius:10px 10px 0 0}
+.ma-client-shell .rounded-2xl.border.border-white\/10.bg-\[\#101a2d\]{position:relative;overflow:hidden;border-color:rgba(126,153,218,.2);background:linear-gradient(145deg,#121f38,#0b1427);box-shadow:0 14px 40px rgba(0,0,0,.14)}
+.ma-client-shell .rounded-3xl.border.border-white\/10.bg-\[\#0d1527\]{border-color:rgba(126,153,218,.18);background:linear-gradient(145deg,rgba(15,26,47,.98),rgba(9,16,31,.98));box-shadow:0 18px 50px rgba(0,0,0,.16)}
+.ma-client-shell h2,.ma-client-shell h3,.ma-admin-shell h1,.ma-admin-shell h2{font-family:'Space Grotesk',sans-serif;letter-spacing:-.035em}
+.ma-admin-shell .overflow-hidden.rounded-2xl.border.border-white\/10.bg-\[\#0d1527\]{border-color:rgba(126,153,218,.2);background:#0b1427;box-shadow:0 16px 48px rgba(0,0,0,.18)}
+@media(max-width:720px){.ma-admin-shell,.ma-client-shell{padding-left:14px;padding-right:14px}.ma-admin-shell .ma-admin-hero{padding:24px!important;border-radius:20px!important}.ma-client-shell{padding-top:26px}.ma-client-hero{border-radius:20px!important}.ma-admin-shell table{min-width:760px}}
