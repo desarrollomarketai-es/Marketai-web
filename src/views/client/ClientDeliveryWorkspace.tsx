@@ -76,7 +76,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     if (failed >= 0) throw new Error(results[failed]?.error || t('clientPage.delivery.loadError'));
     const nextCreatives = results[0].creatives || [];
     setCreatives(nextCreatives);
-    setRevisionOfAssetId((current) => current && !nextCreatives.some((asset: Creative) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
+    setRevisionOfAssetId((current) => current && !nextCreatives.some((asset: any) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
     if (serviceType === 'meta_ads') {
       setCampaigns(results[1].campaigns || []);
       setMetrics(results[2].metrics || []);
