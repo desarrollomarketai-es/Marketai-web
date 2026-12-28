@@ -74,7 +74,7 @@ export function AdminProjectsPanel({ token, clients }: { token: string; clients:
   };
 
   const fieldClass = 'w-full rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white';
-  const activeClients = clients.filter(client => client.role === 'client' && client.account_status !== 'suspended');
+  const activeClients = clients.filter(client => client.role === 'client' && client.account_status === 'active');
   return <section className="space-y-6">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div><h2 className="text-lg font-bold text-white">{t('admin.projects.title')}</h2><p className="mt-1 text-xs text-slate-400">{t('admin.projects.description')}</p></div>
