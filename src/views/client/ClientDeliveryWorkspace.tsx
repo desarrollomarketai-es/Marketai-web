@@ -197,7 +197,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
         <>
           <div className={card}>
             <label className="mb-2 block text-xs font-semibold text-slate-300">{t('clientPage.delivery.project')}</label>
-            <select value={selectedProjectId} onChange={(event) => setSelectedProjectId(event.target.value)} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-4 py-3 text-sm text-white">
+            <select value={selectedProjectId} onChange={(event) => { setSelectedProjectId(event.target.value); setCampaignId(''); setRevisionOfAssetId(''); setFile(null); }} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-4 py-3 text-sm text-white">
               {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
             </select>
             {selectedProject && <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-400">
