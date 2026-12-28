@@ -13,6 +13,10 @@ export function canAdminReviewCreative(status: unknown): boolean {
   return status === 'uploaded';
 }
 
+export function canCreativeRevise(status: unknown): boolean {
+  return status === 'changes_requested';
+}
+
 const MAX_CREATIVE_BYTES = 20 * 1024 * 1024;
 const MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -124,7 +128,7 @@ export function registerCreativeAssetRoutes(
     if (!projectId) return res.status(400).json({ error: 'Proyecto inválido.' });
     try {
       const [rows] = await pool.query(
-        `SELECT a.id, a.project_id, a.campaign_id, a.uploaded_by, a.original_filename, a.mime_type, a.file_size,
+        `SELECT a.id, a.project_id, a.campaign_id, a.revision_of_asset_id, a.uploaded_by, a.original_filename, a.mime_type, a.file_size,
                 a.status, a.created_at, c.name AS campaign_name,
                 (SELECT r.decision FROM creative_reviews r WHERE r.asset_id = a.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS latest_decision,
                 (SELECT r.comment FROM creative_reviews r WHERE r.asset_id = a.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS latest_comment
@@ -144,8 +148,10 @@ export function registerCreativeAssetRoutes(
       const projectId = positiveId(req.params.projectId);
       const campaignHeader = req.headers['x-campaign-id'];
       const campaignId = campaignHeader === undefined ? null : positiveId(campaignHeader);
+      const revisionHeader = req.headers['x-revision-of-asset-id'];
+      const revisionOfAssetId = revisionHeader === undefined ? null : positiveId(revisionHeader);
       const data = Buffer.isBuffer(req.body) ? req.body : null;
-      if (!projectId || (campaignHeader !== undefined && !campaignId) || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
+      if (!projectId || (campaignHeader !== undefined && !campaignId) || (revisionHeader !== undefined && !revisionOfAssetId) || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
         return res.status(400).json({ error: 'Archivo o proyecto inválido. Límite: 20 MB.' });
       }
       const mimeType = detectCreativeMime(data);
@@ -167,15 +173,22 @@ export function registerCreativeAssetRoutes(
           );
           if ((campaigns as any[]).length === 0) return res.status(404).json({ error: 'Campaña no encontrada en este proyecto.' });
         }
+        if (revisionOfAssetId) {
+          const [previousAssets] = await pool.query(
+            'SELECT id FROM creative_assets WHERE id = ? AND project_id = ? AND status = \'changes_requested\' LIMIT 1',
+            [revisionOfAssetId, projectId]
+          );
+          if ((previousAssets as any[]).length === 0) return res.status(409).json({ error: 'La versión anterior no pertenece a este proyecto o no tiene cambios solicitados.' });
+        }
         absolutePath = await writePrivateFile(key, data);
         const checksum = createHash('sha256').update(data).digest('hex');
         connection = await pool.getConnection();
         await connection.beginTransaction();
         const [insert] = await connection.query(
           `INSERT INTO creative_assets
-           (project_id, campaign_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'uploaded', TRUE)`,
-          [projectId, campaignId, actorId(req), originalFilename, key, mimeType, data.length, checksum]
+           (project_id, campaign_id, revision_of_asset_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'uploaded', TRUE)`,
+          [projectId, campaignId, revisionOfAssetId, actorId(req), originalFilename, key, mimeType, data.length, checksum]
         );
         const assetId = (insert as any).insertId;
         await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
@@ -194,8 +207,10 @@ export function registerCreativeAssetRoutes(
       const projectId = positiveId(req.params.projectId);
       const campaignHeader = req.headers['x-campaign-id'];
       const campaignId = campaignHeader === undefined ? null : positiveId(campaignHeader);
+      const revisionHeader = req.headers['x-revision-of-asset-id'];
+      const revisionOfAssetId = revisionHeader === undefined ? null : positiveId(revisionHeader);
       const data = Buffer.isBuffer(req.body) ? req.body : null;
-      if (!projectId || (campaignHeader !== undefined && !campaignId) || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
+      if (!projectId || (campaignHeader !== undefined && !campaignId) || (revisionHeader !== undefined && !revisionOfAssetId) || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
         return res.status(400).json({ error: 'Archivo o proyecto inválido. Límite: 20 MB.' });
       }
       const mimeType = detectCreativeMime(data);
@@ -214,15 +229,22 @@ export function registerCreativeAssetRoutes(
           );
           if ((campaigns as any[]).length === 0) return res.status(404).json({ error: 'Campaña no encontrada en este proyecto.' });
         }
+        if (revisionOfAssetId) {
+          const [previousAssets] = await pool.query(
+            'SELECT id FROM creative_assets WHERE id = ? AND project_id = ? AND status = \'changes_requested\' LIMIT 1',
+            [revisionOfAssetId, projectId]
+          );
+          if ((previousAssets as any[]).length === 0) return res.status(409).json({ error: 'La versión anterior no pertenece a este proyecto o no tiene cambios solicitados.' });
+        }
         absolutePath = await writePrivateFile(key, data);
         const checksum = createHash('sha256').update(data).digest('hex');
         connection = await pool.getConnection();
         await connection.beginTransaction();
         const [insert] = await connection.query(
           `INSERT INTO creative_assets
-           (project_id, campaign_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'in_review', TRUE)`,
-          [projectId, campaignId, actorId(req), originalFilename, key, mimeType, data.length, checksum]
+           (project_id, campaign_id, revision_of_asset_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'in_review', TRUE)`,
+          [projectId, campaignId, revisionOfAssetId, actorId(req), originalFilename, key, mimeType, data.length, checksum]
         );
         const assetId = (insert as any).insertId;
         await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
