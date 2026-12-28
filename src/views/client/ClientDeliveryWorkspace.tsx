@@ -74,9 +74,10 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     }
     const responses = await Promise.all(requests);
     const results = await Promise.all(responses.map((response) => response.json()));
+    // Ignore stale responses, including errors, after the user switches projects or filters.
+    if (requestId !== workspaceRequestId.current) return;
     const failed = responses.findIndex((response) => !response.ok);
     if (failed >= 0) throw new Error(results[failed]?.error || t('clientPage.delivery.loadError'));
-    if (requestId !== workspaceRequestId.current) return;
     const nextCreatives = results[0].creatives || [];
     setCreatives(nextCreatives);
     setRevisionOfAssetId((current) => current && !nextCreatives.some((asset: any) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
