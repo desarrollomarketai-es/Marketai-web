@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 type Project = { id: number; name: string; client_name: string; client_email: string; service_type: string };
 type Creative = {
-  id: number; project_id: number; campaign_id: number | null; campaign_name?: string | null; uploaded_by: number; original_filename: string;
+  id: number; project_id: number; campaign_id: number | null; revision_of_asset_id?: number | null; campaign_name?: string | null; uploaded_by: number; original_filename: string;
   mime_type: string; file_size: number; status: string; created_at: string;
   latest_decision: string | null; latest_comment: string | null;
 };
@@ -70,6 +70,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const [projectId, setProjectId] = useState('');
   const [creatives, setCreatives] = useState<Creative[]>([]);
   const [file, setFile] = useState<File | null>(null);
+  const [revisionOfAssetId, setRevisionOfAssetId] = useState('');
   const [comments, setComments] = useState<Record<number, string>>({});
   const [reviewHistory, setReviewHistory] = useState<Record<number, Review[]>>({});
   const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});
@@ -123,12 +124,12 @@ export function AdminCreativesPanel({ token }: { token: string }) {
     try {
       const response = await fetch(`/api/admin/projects/${projectId}/creatives`, {
         method: 'POST',
-        headers: { ...headers, 'Content-Type': 'application/octet-stream', 'X-File-Name': file.name.replace(/[^a-zA-Z0-9._-]/g, '_') },
+        headers: { ...headers, 'Content-Type': 'application/octet-stream', 'X-File-Name': file.name.replace(/[^a-zA-Z0-9._-]/g, '_'), ...(revisionOfAssetId ? { 'X-Revision-Of-Asset-Id': revisionOfAssetId } : {}) },
         body: await file.arrayBuffer()
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || c.uploadError);
-      setFile(null); setMessage(c.uploadSuccess);
+      setFile(null); setRevisionOfAssetId(''); setMessage(c.uploadSuccess);
       await loadProjectCreatives(projectId);
     } catch (err) { setError(err instanceof Error ? err.message : c.uploadError); }
     finally { setWorking(false); }
@@ -193,13 +194,14 @@ export function AdminCreativesPanel({ token }: { token: string }) {
           <option value="">{c.project}</option>{projects.map(item => <option key={item.id} value={item.id}>{item.name} · {item.client_name}</option>)}
         </select>
         <input key={file ? file.name : 'empty'} required type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf" onChange={event => setFile(event.target.files?.[0] || null)} aria-label={c.chooseFile} className={field}/>
+        {creatives.some(asset => asset.status === 'changes_requested') && <select value={revisionOfAssetId} onChange={event => setRevisionOfAssetId(event.target.value)} aria-label={lang === 'en' ? 'Previous version' : lang === 'pt' ? 'Versão anterior' : 'Versión anterior'} className={field}><option value="">{lang === 'en' ? 'New asset (not a revision)' : lang === 'pt' ? 'Novo material (não é revisão)' : 'Material nuevo (no es una revisión)'}</option>{creatives.filter(asset => asset.status === 'changes_requested').map(asset => <option key={asset.id} value={asset.id}>#{asset.id} · {asset.original_filename}</option>)}</select>}
         <p className="text-[11px] text-slate-500 md:col-span-2">{c.limit}</p>
         <button disabled={!file || !projectId || working} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white disabled:opacity-50">{working ? c.uploading : c.upload}</button>
       </form>
       {loading ? <div className="rounded-2xl border border-white/10 bg-[#0d1527] p-8 text-center text-xs text-slate-400">{c.loading}</div> : creatives.length ? <div className="grid gap-4 xl:grid-cols-2">
         {creatives.map(asset => <article key={asset.id} className="rounded-2xl border border-white/10 bg-[#0d1527] p-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0"><div className="flex items-center gap-2 text-blue-300"><Image className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-[.15em]">CREATIVE #{asset.id}</span></div><h3 className="mt-2 break-words text-sm font-bold text-white">{asset.original_filename}</h3><p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB · {new Date(asset.created_at).toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{lang === 'en' ? 'Campaign' : lang === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}<p className="mt-1 text-[11px] text-slate-500">{c.uploader} #{asset.uploaded_by}</p></div>
+            <div className="min-w-0"><div className="flex items-center gap-2 text-blue-300"><Image className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-[.15em]">CREATIVE #{asset.id}</span></div><h3 className="mt-2 break-words text-sm font-bold text-white">{asset.original_filename}</h3>{asset.revision_of_asset_id && <p className="mt-1 text-[10px] text-amber-200/80">{lang === 'en' ? 'Revision of' : lang === 'pt' ? 'Revisão de' : 'Versión de'} #{asset.revision_of_asset_id}</p>}<p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB · {new Date(asset.created_at).toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{lang === 'en' ? 'Campaign' : lang === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}<p className="mt-1 text-[11px] text-slate-500">{c.uploader} #{asset.uploaded_by}</p></div>
             <span className="shrink-0 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-[10px] font-semibold text-blue-200">{labels[lang][asset.status] || asset.status}</span>
           </div>
           {asset.latest_comment && <p className="mt-3 whitespace-pre-wrap rounded-xl border border-white/5 bg-white/[0.025] p-3 text-xs text-slate-400">{asset.latest_comment}</p>}
