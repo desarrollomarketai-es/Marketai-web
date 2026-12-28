@@ -38,12 +38,24 @@ function safeOriginalName(value: unknown): string {
   const normalized = path.basename(value).replace(/[\u0000-\u001f\u007f]/g, '').trim();
   return (normalized || 'archivo').slice(0, 255);
 }
+export function isPrivateStoragePath(candidate: string, publicRoot = path.join(process.cwd(), 'public')): boolean {
+  const resolvedCandidate = path.resolve(candidate);
+  const resolvedPublicRoot = path.resolve(publicRoot);
+  const relative = path.relative(resolvedPublicRoot, resolvedCandidate);
+  // Reject both the public directory itself and every descendant of it.
+  return relative !== '' && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
 function storageRoot(): string {
-  return path.resolve(process.env.CREATIVE_STORAGE_DIR || path.join(process.cwd(), 'private', 'creative-assets'));
+  const configured = path.resolve(process.env.CREATIVE_STORAGE_DIR || path.join(process.cwd(), 'private', 'creative-assets'));
+  if (!isPrivateStoragePath(configured)) {
+    throw new Error('Creative storage must be outside the public web directory');
+  }
+  return configured;
 }
 async function writePrivateFile(key: string, data: Buffer): Promise<string> {
   const configuredRoot = storageRoot();
   await fs.mkdir(configuredRoot, { recursive: true, mode: 0o700 });
+  await fs.chmod(configuredRoot, 0o700);
   const realRoot = await fs.realpath(configuredRoot);
   const target = path.join(realRoot, key);
   if (!target.startsWith(realRoot + path.sep)) throw new Error('Unsafe creative storage path');
