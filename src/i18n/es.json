@@ -357,7 +357,8 @@
     "formKickerPublic": "INICIAR UN PROYECTO",
     "nameInputPlaceholder": "Tu nombre",
     "companyInputPlaceholder": "Nombre de tu negocio",
-    "subjectPlaceholder": "¿En qué podemos ayudarte?"
+    "subjectPlaceholder": "¿En qué podemos ayudarte?",
+    "subjectLabel": "Asunto"
   },
   "conductoresPage": {
     "eyebrow": "TECNOLOGÍA PARA CONDUCTORES",
