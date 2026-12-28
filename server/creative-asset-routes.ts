@@ -259,7 +259,8 @@ export function registerCreativeAssetRoutes(
                 a.file_size, a.status, a.client_visible, a.created_at,
                 (SELECT r.decision FROM creative_reviews r WHERE r.asset_id = a.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS latest_decision,
                 (SELECT r.comment FROM creative_reviews r WHERE r.asset_id = a.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS latest_comment
-         FROM creative_assets a WHERE a.project_id = ? ORDER BY a.created_at DESC LIMIT 200`,
+         FROM creative_assets a LEFT JOIN marketing_campaigns c ON c.id = a.campaign_id AND c.project_id = a.project_id
+          WHERE a.project_id = ? ORDER BY a.created_at DESC LIMIT 200`,
         [projectId]
       );
       return res.json({ creatives: rows });
