@@ -22,7 +22,8 @@ try {
     'db/migrations/002_disable_implicit_plan_trials.sql',
     'db/migrations/003_restrict_license_subscription_delete.sql',
     'db/migrations/004_user_account_status.sql',
-    'db/migrations/005_client_delivery_workspace.sql'
+    'db/migrations/005_client_delivery_workspace.sql',
+    'db/migrations/006_creative_asset_revisions.sql'
   ]) {
     await connection.query(await readFile(migration, 'utf8'));
   }
@@ -33,7 +34,8 @@ try {
     'db/migrations/002_disable_implicit_plan_trials.sql',
     'db/migrations/003_restrict_license_subscription_delete.sql',
     'db/migrations/004_user_account_status.sql',
-    'db/migrations/005_client_delivery_workspace.sql'
+    'db/migrations/005_client_delivery_workspace.sql',
+    'db/migrations/006_creative_asset_revisions.sql'
   ]) {
     await connection.query(await readFile(migration, 'utf8'));
   }
@@ -157,11 +159,36 @@ try {
       throw new Error('Client delivery workspace project/campaign/metrics/creative/review relationships failed');
     }
 
+    const [revisionColumnRows] = await connection.query(
+      "SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'creative_assets' AND COLUMN_NAME = 'revision_of_asset_id'"
+    );
+    if (String((revisionColumnRows as any[])[0]?.COLUMN_TYPE || '').toLowerCase() !== 'bigint unsigned') {
+      throw new Error('creative_assets.revision_of_asset_id must be BIGINT UNSIGNED');
+    }
+    const [revisionFkRows] = await connection.query(
+      "SELECT DELETE_RULE FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'creative_assets' AND CONSTRAINT_NAME = 'fk_creative_assets_revision_parent'"
+    );
+    if ((revisionFkRows as any[])[0]?.DELETE_RULE !== 'RESTRICT') {
+      throw new Error('Creative revision parent foreign key must use ON DELETE RESTRICT');
+    }
+    await connection.query("UPDATE creative_assets SET status = 'changes_requested' WHERE id = ?", [assetId]);
+    const [revisionResult] = await connection.query(
+      "INSERT INTO creative_assets (project_id, campaign_id, revision_of_asset_id, uploaded_by, original_filename, storage_key, mime_type, file_size) VALUES (?, ?, ?, ?, 'creative-revision.png', 'schema-check/creative-revision.png', 'image/png', 2048)",
+      [projectId, campaignId, assetId, userId]
+    );
+    const [revisionRows] = await connection.query(
+      'SELECT revision_of_asset_id FROM creative_assets WHERE id = ? AND project_id = ?',
+      [(revisionResult as any).insertId, projectId]
+    );
+    if (Number((revisionRows as any[])[0]?.revision_of_asset_id) !== Number(assetId)) {
+      throw new Error('Creative revision parent relationship could not be persisted');
+    }
+
   } finally {
     await connection.rollback();
   }
 
-  console.log('MariaDB schema and migrations verified: core tables, client delivery workspace relationships, account state, trial default, license FK, deletion guard and repeatable migrations.');
+  console.log('MariaDB schema and migrations verified: core tables, client delivery workspace and creative revision relationships, account state, trial default, license FK, deletion guard and repeatable migrations.');
 } finally {
   await connection.end();
 }
