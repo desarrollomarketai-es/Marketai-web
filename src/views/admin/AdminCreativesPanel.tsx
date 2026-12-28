@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 
 type Project = { id: number; name: string; client_name: string; client_email: string; service_type: string };
 type Creative = {
-  id: number; project_id: number; campaign_id: number | null; campaign_name?: string | null; original_filename: string;
+  id: number; project_id: number; campaign_id: number | null; campaign_name?: string | null; uploaded_by: number; original_filename: string;
   mime_type: string; file_size: number; status: string; created_at: string;
   latest_decision: string | null; latest_comment: string | null;
 };
@@ -21,7 +21,7 @@ const copy: Record<Locale, Record<string, string>> = {
     uploadError: 'No se pudo subir el archivo.', uploadSuccess: 'Material compartido correctamente.',
     loadError: 'No se pudieron cargar los materiales.', reviewError: 'No se pudo registrar la revisión.',
     reviewSuccess: 'Revisión registrada.', downloadError: 'No se pudo descargar el archivo.',
-    download: 'Descargar archivo', status: 'Estado', client: 'Cliente', date: 'Fecha',
+    download: 'Descargar archivo', status: 'Estado', client: 'Cliente', date: 'Fecha', uploader: 'Subido por usuario',
     approve: 'Aprobar', changes: 'Solicitar cambios', reject: 'Rechazar',
     comment: 'Comentario para el cliente (opcional)', emptyComment: 'Sin comentarios.',
     statuses: 'Estado de revisión', bytes: 'KB', adminUpload: 'Material compartido por MarketAI'
@@ -35,7 +35,7 @@ const copy: Record<Locale, Record<string, string>> = {
     uploadError: 'Could not upload the file.', uploadSuccess: 'Asset shared successfully.',
     loadError: 'Could not load assets.', reviewError: 'Could not save the review.',
     reviewSuccess: 'Review saved.', downloadError: 'Could not download the file.',
-    download: 'Download file', status: 'Status', client: 'Client', date: 'Date',
+    download: 'Download file', status: 'Status', client: 'Client', date: 'Date', uploader: 'Uploaded by user',
     approve: 'Approve', changes: 'Request changes', reject: 'Reject',
     comment: 'Comment for the client (optional)', emptyComment: 'No comments.',
     statuses: 'Review status', bytes: 'KB', adminUpload: 'Asset shared by MarketAI'
@@ -49,7 +49,7 @@ const copy: Record<Locale, Record<string, string>> = {
     uploadError: 'Não foi possível enviar o arquivo.', uploadSuccess: 'Material compartilhado com sucesso.',
     loadError: 'Não foi possível carregar os materiais.', reviewError: 'Não foi possível salvar a revisão.',
     reviewSuccess: 'Revisão salva.', downloadError: 'Não foi possível baixar o arquivo.',
-    download: 'Baixar arquivo', status: 'Status', client: 'Cliente', date: 'Data',
+    download: 'Baixar arquivo', status: 'Status', client: 'Cliente', date: 'Data', uploader: 'Enviado pelo usuário',
     approve: 'Aprovar', changes: 'Solicitar alterações', reject: 'Rejeitar',
     comment: 'Comentário para o cliente (opcional)', emptyComment: 'Sem comentários.',
     statuses: 'Status da revisão', bytes: 'KB', adminUpload: 'Material compartilhado pela MarketAI'
@@ -180,7 +180,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       {loading ? <div className="rounded-2xl border border-white/10 bg-[#0d1527] p-8 text-center text-xs text-slate-400">{c.loading}</div> : creatives.length ? <div className="grid gap-4 xl:grid-cols-2">
         {creatives.map(asset => <article key={asset.id} className="rounded-2xl border border-white/10 bg-[#0d1527] p-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0"><div className="flex items-center gap-2 text-blue-300"><Image className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-[.15em]">CREATIVE #{asset.id}</span></div><h3 className="mt-2 break-words text-sm font-bold text-white">{asset.original_filename}</h3><p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB · {new Date(asset.created_at).toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{lang === 'en' ? 'Campaign' : lang === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}</div>
+            <div className="min-w-0"><div className="flex items-center gap-2 text-blue-300"><Image className="h-4 w-4"/><span className="text-[9px] font-bold uppercase tracking-[.15em]">CREATIVE #{asset.id}</span></div><h3 className="mt-2 break-words text-sm font-bold text-white">{asset.original_filename}</h3><p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB · {new Date(asset.created_at).toLocaleDateString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{lang === 'en' ? 'Campaign' : lang === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}<p className="mt-1 text-[11px] text-slate-500">{c.uploader} #{asset.uploaded_by}</p></div>
             <span className="shrink-0 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-[10px] font-semibold text-blue-200">{labels[lang][asset.status] || asset.status}</span>
           </div>
           {asset.latest_comment && <p className="mt-3 whitespace-pre-wrap rounded-xl border border-white/5 bg-white/[0.025] p-3 text-xs text-slate-400">{asset.latest_comment}</p>}
