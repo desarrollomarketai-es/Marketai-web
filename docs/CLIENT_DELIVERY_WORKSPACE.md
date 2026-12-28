@@ -2,7 +2,7 @@
 
 ## Alcance y estado
 
-La migración 005 crea el modelo persistente para los servicios que MarketAI entrega a clientes. Incluye proyectos por cliente, campañas Meta, snapshots de métricas, archivos creativos y revisiones. **No habilita todavía endpoints ni pantallas**. Las pestañas del portal deben seguir indicando que el módulo está pendiente hasta que las operaciones descritas aquí estén conectadas y verificadas.
+La migración 005 crea el modelo persistente para los servicios que MarketAI entrega a clientes. Incluye proyectos por cliente, campañas Meta, snapshots de métricas, archivos creativos y revisiones. La API inicial de proyectos, campañas y métricas ya está registrada en `server/client-delivery-routes.ts`: lectura de proyectos/campañas/métricas para clientes con filtro de propietario en SQL y gestión administrativa de proyectos/campañas/importaciones manuales. La validación de fechas tiene pruebas unitarias. **Todavía no está completo el módulo ni deben habilitarse las pantallas como operativas**: faltan pruebas de aislamiento HTTP multiusuario, almacenamiento privado, endpoints de creatividades/revisiones, UI conectada y pruebas E2E.
 
 No se generan campañas, resultados, gastos, métricas, aprobaciones ni proyectos ficticios. Los registros de prueba de CI se insertan dentro de una transacción y se revierten.
 
@@ -53,7 +53,7 @@ Las rutas internas deben usar `authenticateToken` y `requireAdmin` inicialmente.
 ## Secuencia de implementación
 
 1. **Modelo de datos:** migración 005 y verificación repetible en MariaDB CI. (Implementado en esta rama.)
-2. **API y aislamiento:** endpoints de proyectos, campañas, métricas, creatividades y revisiones; pruebas de cliente A contra proyecto B, cliente suspendido y rol no autorizado.
+2. **API y aislamiento:** (parcial) rutas de proyectos, campañas y métricas implementadas; falta probar cliente A contra proyecto B, cliente suspendido y rol no autorizado, y desarrollar creatividades/revisiones.
 3. **Almacenamiento:** carga/descarga privada con límites, MIME, checksum, traversal/symlink tests y limpieza de archivos huérfanos.
 4. **Portal cliente:** reemplazar placeholders por proyectos asignados; panel Meta Ads sólo con snapshots disponibles; galería con aprobación/solicitud de cambios; estado real de tiendas.
 5. **Administración:** CRUD de proyectos/campañas, carga de métricas, revisión de creatividades y auditoría.
