@@ -94,7 +94,8 @@
       "payments": "Orders",
       "licenses": "Licenses",
       "support": "Support",
-      "inquiries": "Commercial inquiries"
+      "inquiries": "Commercial inquiries",
+      "projects": "Projects"
     },
     "metrics": {
       "users": "Registered users",
@@ -247,6 +248,37 @@
       "admin": "Administrator",
       "support": "Support",
       "finance": "Finance"
+    },
+    "projects": {
+      "title": "Client projects",
+      "description": "Organize each client's contracted services and ongoing work in one place.",
+      "loadError": "Could not load projects.",
+      "createError": "Could not create the project.",
+      "updateError": "Could not update the project.",
+      "created": "Project created successfully.",
+      "updated": "Project status updated.",
+      "newProject": "Create service project",
+      "selectClient": "Select a client",
+      "projectName": "Project name",
+      "projectDescription": "Description and scope of work",
+      "create": "Create project",
+      "noClients": "An active client account is required first.",
+      "empty": "There are no client projects yet.",
+      "status": "Status",
+      "services": {
+        "meta_ads": "Meta Ads and advertising",
+        "online_store": "Online store",
+        "custom_software": "Custom software",
+        "other": "Other service"
+      },
+      "statuses": {
+        "intake": "Intake",
+        "in_progress": "In progress",
+        "waiting_client": "Waiting for client",
+        "paused": "Paused",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      }
     }
   },
   "footer": {
