@@ -15,6 +15,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Ejecutar build y verificación TypeScript en GitHub Actions con Node.js 24.
 - [x] Incorporar formulario comercial público sin requerir cuenta y su bandeja de consultas en administración.
 - [ ] Completar matriz pantalla → acción → endpoint → tabla.
+- [x] Revisar estáticamente el circuito base del portal cliente (dashboard, tickets y descargas) y contrastarlo con sus rutas backend; la CI del commit 3e2bad2 completó TypeScript, pruebas automatizadas, verificación de esquema MariaDB y build de producción.
 - [x] Conectar todas las secciones principales de Home a textos ES/EN/PT.
 - [x] Traducir navegación, títulos y llamadas a la acción de páginas de soluciones.
 - [x] Traducir formularios, mensajes de envío y tarjetas principales de contacto/soporte.
@@ -23,7 +24,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Traducir navegación, métricas principales, acciones de licencias/cuentas y estados/prioridades de tickets del panel administrativo.
 - [x] Traducir navegación, métricas, secciones principales, descargas y soporte del Portal Cliente.
 - [x] Retirar promesas de aprobación de creatividades no implementadas y referencias de tienda que asumían WooCommerce como plataforma única.
-- [ ] Traducir íntegramente el contenido descriptivo de cada solución, textos secundarios de contacto y tablas/estados del panel; todavía hay fragmentos en español.
+- [x] Traducir íntegramente el contenido descriptivo de las soluciones principales al inglés y portugués (commit 3e2bad2); quedan por revisar textos secundarios y tablas/estados de algunas vistas.
 
 ## Etapa 2 — Identidad visual y experiencia
 
@@ -67,6 +68,8 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Bloquear login y toda petición autenticada de cuentas suspendidas; los roles admin/soporte/finanzas no se pueden suspender desde este flujo.
 - [ ] Completar acciones administrativas de órdenes y suscripciones después de integrar webhooks verificados de Mercado Pago; los estados de pago no se modificarán manualmente.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
+- [ ] Implementar los módulos operativos de Agencia en el Portal Cliente: campañas y métricas reales, carga de materiales/creatividades, revisión, aprobación o solicitud de cambios y seguimiento. Hoy las pestañas son estados informativos sin conexión a datos ni endpoints de campaña.
+- [ ] Implementar el módulo de tiendas/servicios contratados en el Portal Cliente: asignación del proyecto, estado, hitos y entregables. Hoy la pestaña Tienda muestra un estado vacío/no asignado y no tiene API propia.
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
 - [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
 - [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, suscripción asociada vigente, validación de ruta y protección contra symlinks.
@@ -121,7 +124,7 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 1. El endpoint anterior de creación de pagos fabricaba un identificador de preferencia y una URL, no una preferencia emitida por Mercado Pago.
 2. El webhook anterior podía marcar una orden arbitraria como aprobada sin validar firma ni consultar el pago al proveedor.
 3. La página de Conductores Pro llamaba a ese flujo de pago simulado. Se retiró esa llamada y se informa que la contratación se habilitará tras el despliegue.
-4. El panel cliente contenía métricas y creatividades de demostración; se retiraron y ahora muestra estados honestos sin conexión o sin datos.
+4. El panel cliente contenía métricas y creatividades de demostración; se retiraron y ahora muestra estados honestos sin conexión o sin datos. La auditoría del 28/12/2026 confirma que las pestañas Meta Ads, Creatividades y Tienda siguen siendo placeholders: no existen endpoints/tablas de campañas, métricas, carga de materiales, aprobaciones ni asignación de proyectos de tienda. No deben presentarse como módulos operativos hasta implementar y probar ese circuito.
 5. El panel administrativo consulta datos reales, permite gestionar altas y activación/desactivación de productos y planes, actualizar tickets y consultas comerciales, suspender/reactivar cuentas de clientes y revocar/reactivar licencias, con auditoría. Las órdenes y suscripciones permanecen en modo lectura hasta integrar Mercado Pago y sus notificaciones verificadas.
 6. El seed apuntaba a un APK no presente en el repositorio y a una versión no verificada; se eliminó la publicación automática. Se añadió descarga privada condicionada a licencia activa, pero no se puede probar hasta publicar un APK verificado.
 7. El proyecto dispone de un script de auditoría que simula comprobaciones; no constituye por sí solo pruebas de integración ni valida las rutas reales.
