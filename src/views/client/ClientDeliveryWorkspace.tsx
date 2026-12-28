@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { BarChart3, Download, FileUp, RefreshCw, ShieldCheck } from 'lucide-react';
 
@@ -100,7 +101,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     finally { setWorking(false); }
   };
 
-  const upload = async (event: React.FormEvent) => {
+  const upload = async (event: FormEvent) => {
     event.preventDefault();
     if (!file || !selectedProjectId || working) return;
     setWorking(true); setError(''); setMessage('');
