@@ -301,6 +301,8 @@ export function registerCreativeAssetRoutes(
       await connection.query('INSERT INTO creative_reviews (asset_id, reviewer_user_id, decision, comment) VALUES (?, ?, ?, ?)',
         [assetId, actorId(req), decision, comment || null]);
       await connection.query('UPDATE creative_assets SET status = ? WHERE id = ?', [decision, assetId]);
+      await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
+        [actorId(req), 'CLIENT_CREATIVE_ASSET_REVIEW', JSON.stringify({ asset_id: assetId, decision })]);
       await connection.commit();
       return res.status(201).json({ message: 'Revisión registrada.', status: decision });
     } catch (error) {
