@@ -68,11 +68,14 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Bloquear login y toda petición autenticada de cuentas suspendidas; los roles admin/soporte/finanzas no se pueden suspender desde este flujo.
 - [ ] Completar acciones administrativas de órdenes y suscripciones después de integrar webhooks verificados de Mercado Pago; los estados de pago no se modificarán manualmente.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta mediante pruebas HTTP multiusuario; las consultas cliente implementadas ya filtran por `client_user_id` en SQL.
+- [x] Implementar API inicial de proyectos, campañas y snapshots de métricas para Portal Cliente y administración; importación manual explícita y rechazo de fuente `meta_api` hasta OAuth verificado.
+- [x] Implementar API de creatividades: carga privada cliente/equipo, validación binaria JPG/PNG/WebP/MP4/PDF, límite 20 MB, UUID, checksum SHA-256, descarga autenticada y registro transaccional de revisiones.
+- [x] Añadir pruebas unitarias de validación de firmas de archivos y fechas; CI 322 aprobó TypeScript, tests, MariaDB y build.
 - [x] Crear modelo MariaDB para proyectos de clientes, campañas Meta, snapshots de métricas, archivos creativos y revisiones (migración 005).
 - [x] Documentar contrato de API, controles multi-tenant, almacenamiento privado y criterios de aceptación de Agencia/Tiendas en docs/CLIENT_DELIVERY_WORKSPACE.md.
 - [ ] Añadir pruebas de integración de aislamiento multiusuario, carga/descarga privada y ciclo de revisión.
 - [x] Añadir pruebas unitarias de fechas ISO y rechazo de fechas imposibles para la API de proyectos/campañas/métricas; CI 319 aprobó TypeScript, tests, MariaDB y build.
-- [ ] Completar los módulos operativos de Agencia en el Portal Cliente: la API inicial de proyectos/campañas/métricas y su registro en Express ya están implementados; faltan pruebas HTTP de aislamiento, endpoints de creatividades/revisiones, almacenamiento privado y pantallas conectadas.
+- [ ] Completar los módulos operativos de Agencia en el Portal Cliente: API inicial de proyectos/campañas/métricas/creatividades/revisiones implementada; faltan pruebas HTTP y de filesystem, controles E2E y pantallas conectadas.
 - [ ] Implementar el módulo de tiendas/servicios contratados en el Portal Cliente: asignación del proyecto, estado, hitos y entregables. El modelo de proyectos admite online_store, pero falta API de asignación/seguimiento y su interfaz.
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
 - [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
