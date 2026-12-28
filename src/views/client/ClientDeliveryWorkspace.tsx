@@ -41,6 +41,8 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
   const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});
   const [historyLoading, setHistoryLoading] = useState<number | null>(null);
   const workspaceRequestId = useRef(0);
+  const selectedProjectRef = useRef(selectedProjectId);
+  const historyRequestId = useRef(0);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
@@ -61,6 +63,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
 
   const loadWorkspace = useCallback(async (projectId: string) => {
     const requestId = ++workspaceRequestId.current;
+    selectedProjectRef.current = projectId;
     if (!projectId) { setCampaigns([]); setMetrics([]); setCreatives([]); return; }
     const requests: Promise<Response>[] = [
       fetch(`/api/client/projects/${projectId}/creatives`, { headers })
@@ -115,6 +118,8 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
   const upload = async (event: FormEvent) => {
     event.preventDefault();
     if (!file || !selectedProjectId || working) return;
+    const targetProjectId = selectedProjectId;
+    const contextRequestId = workspaceRequestId.current;
     setWorking(true); setError(''); setMessage('');
     try {
       const uploadHeaders: Record<string, string> = {
@@ -124,20 +129,23 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
       };
       if (campaignId) uploadHeaders['X-Campaign-Id'] = campaignId;
       if (revisionOfAssetId) uploadHeaders['X-Revision-Of-Asset-Id'] = revisionOfAssetId;
-      const response = await fetch(`/api/client/projects/${selectedProjectId}/creatives`, {
+      const response = await fetch(`/api/client/projects/${targetProjectId}/creatives`, {
         method: 'POST', headers: uploadHeaders, body: await file.arrayBuffer()
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || t('clientPage.delivery.uploadError'));
+      if (selectedProjectRef.current !== targetProjectId || workspaceRequestId.current !== contextRequestId) return;
       setFile(null); setCampaignId(''); setRevisionOfAssetId('');
       setMessage(t('clientPage.delivery.uploadSuccess'));
-      await loadWorkspace(selectedProjectId);
-    } catch (err) { setError(err instanceof Error ? err.message : t('clientPage.delivery.uploadError')); }
+      await loadWorkspace(targetProjectId);
+    } catch (err) { if (selectedProjectRef.current === targetProjectId && workspaceRequestId.current === contextRequestId) setError(err instanceof Error ? err.message : t('clientPage.delivery.uploadError')); }
     finally { setWorking(false); }
   };
 
   const review = async (assetId: number, decision: 'approved' | 'changes_requested') => {
     if (working) return;
+    const targetProjectId = selectedProjectId;
+    const contextRequestId = workspaceRequestId.current;
     setWorking(true); setError(''); setMessage('');
     try {
       const response = await fetch(`/api/client/creatives/${assetId}/reviews`, {
@@ -147,10 +155,11 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || t('clientPage.delivery.reviewError'));
+      if (selectedProjectRef.current !== targetProjectId || workspaceRequestId.current !== contextRequestId) return;
       setMessage(t('clientPage.delivery.reviewSuccess'));
       setReviewHistory(current => { const next = { ...current }; delete next[assetId]; return next; });
-      await loadWorkspace(selectedProjectId);
-    } catch (err) { setError(err instanceof Error ? err.message : t('clientPage.delivery.reviewError')); }
+      await loadWorkspace(targetProjectId);
+    } catch (err) { if (selectedProjectRef.current === targetProjectId && workspaceRequestId.current === contextRequestId) setError(err instanceof Error ? err.message : t('clientPage.delivery.reviewError')); }
     finally { setWorking(false); }
   };
 
@@ -158,16 +167,21 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     if (historyOpen[assetId]) { setHistoryOpen(current => ({ ...current, [assetId]: false })); return; }
     setHistoryOpen(current => ({ ...current, [assetId]: true }));
     if (reviewHistory[assetId]) return;
+    const targetProjectId = selectedProjectRef.current;
+    const requestId = ++historyRequestId.current;
     setHistoryLoading(assetId);
     try {
       const response = await fetch(`/api/client/creatives/${assetId}/reviews`, { headers });
       const result = await response.json();
+      if (requestId !== historyRequestId.current || selectedProjectRef.current !== targetProjectId || !creatives.some(item => item.id === assetId)) return;
       if (!response.ok) throw new Error(result.error || t('clientPage.delivery.loadError'));
       setReviewHistory(current => ({ ...current, [assetId]: result.reviews || [] }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('clientPage.delivery.loadError'));
-      setHistoryOpen(current => ({ ...current, [assetId]: false }));
-    } finally { setHistoryLoading(null); }
+      if (requestId === historyRequestId.current && selectedProjectRef.current === targetProjectId) {
+        setError(err instanceof Error ? err.message : t('clientPage.delivery.loadError'));
+        setHistoryOpen(current => ({ ...current, [assetId]: false }));
+      }
+    } finally { if (requestId === historyRequestId.current) setHistoryLoading(null); }
   };
 
   const download = async (assetId: number) => {
@@ -203,7 +217,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
         <>
           <div className={card}>
             <label className="mb-2 block text-xs font-semibold text-slate-300">{t('clientPage.delivery.project')}</label>
-            <select value={selectedProjectId} onChange={(event) => { setSelectedProjectId(event.target.value); setCampaignId(''); setRevisionOfAssetId(''); setFile(null); }} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-4 py-3 text-sm text-white">
+            <select value={selectedProjectId} onChange={(event) => { selectedProjectRef.current = event.target.value; workspaceRequestId.current++; historyRequestId.current++; setReviewHistory({}); setHistoryOpen({}); setHistoryLoading(null); setSelectedProjectId(event.target.value); setCampaignId(''); setRevisionOfAssetId(''); setFile(null); }} className="w-full rounded-xl border border-white/10 bg-[#111d33] px-4 py-3 text-sm text-white">
               {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
             </select>
             {selectedProject && <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-400">
