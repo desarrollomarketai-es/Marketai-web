@@ -160,6 +160,53 @@ export function registerCreativeAssetRoutes(
       } finally { connection?.release(); }
     });
 
+  app.post('/api/admin/projects/:projectId/creatives', authenticateToken, requireAdmin,
+    express.raw({ type: 'application/octet-stream', limit: MAX_CREATIVE_BYTES }), async (req: Request, res: Response) => {
+      const projectId = positiveId(req.params.projectId);
+      const campaignHeader = req.headers['x-campaign-id'];
+      const campaignId = campaignHeader === undefined ? null : positiveId(campaignHeader);
+      const data = Buffer.isBuffer(req.body) ? req.body : null;
+      if (!projectId || (campaignHeader !== undefined && !campaignId) || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
+        return res.status(400).json({ error: 'Archivo o proyecto inválido. Límite: 20 MB.' });
+      }
+      const mimeType = detectCreativeMime(data);
+      if (!mimeType) return res.status(415).json({ error: 'Formato no permitido. Usá JPG, PNG, WebP, MP4 o PDF.' });
+      const originalFilename = safeOriginalName(req.headers['x-file-name']);
+      const key = `${randomUUID()}.${MIME_EXTENSIONS[mimeType]}`;
+      let absolutePath: string | null = null;
+      let connection: mysql.PoolConnection | undefined;
+      try {
+        const [projects] = await pool.query('SELECT id FROM client_projects WHERE id = ? LIMIT 1', [projectId]);
+        if ((projects as any[]).length === 0) return res.status(404).json({ error: 'Proyecto no encontrado.' });
+        if (campaignId) {
+          const [campaigns] = await pool.query(
+            'SELECT id FROM marketing_campaigns WHERE id = ? AND project_id = ? LIMIT 1',
+            [campaignId, projectId]
+          );
+          if ((campaigns as any[]).length === 0) return res.status(404).json({ error: 'Campaña no encontrada en este proyecto.' });
+        }
+        absolutePath = await writePrivateFile(key, data);
+        const checksum = createHash('sha256').update(data).digest('hex');
+        connection = await pool.getConnection();
+        await connection.beginTransaction();
+        const [insert] = await connection.query(
+          `INSERT INTO creative_assets
+           (project_id, campaign_id, uploaded_by, original_filename, storage_key, mime_type, file_size, checksum_sha256, status, client_visible)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'in_review', TRUE)`,
+          [projectId, campaignId, actorId(req), originalFilename, key, mimeType, data.length, checksum]
+        );
+        const assetId = (insert as any).insertId;
+        await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
+          [actorId(req), 'CREATIVE_ASSET_UPLOAD', JSON.stringify({ asset_id: assetId, project_id: projectId, mime_type: mimeType, file_size: data.length })]);
+        await connection.commit();
+        return res.status(201).json({ assetId, status: 'in_review' });
+      } catch (error) {
+        if (connection) await connection.rollback();
+        if (absolutePath) await fs.unlink(absolutePath).catch(() => undefined);
+        return sendFailure(res, error, 'Admin creative upload failed:');
+      } finally { connection?.release(); }
+    });
+
   app.get('/api/client/creatives/:assetId/download', authenticateToken, async (req: Request, res: Response) => {
     const assetId = positiveId(req.params.assetId);
     if (!assetId) return res.status(400).json({ error: 'Archivo inválido.' });
@@ -216,14 +263,15 @@ export function registerCreativeAssetRoutes(
       connection = await pool.getConnection();
       await connection.beginTransaction();
       const [rows] = await connection.query(
-        `SELECT a.id, a.status FROM creative_assets a
+        `SELECT a.id, a.status, a.uploaded_by FROM creative_assets a
          INNER JOIN client_projects p ON p.id = a.project_id
          WHERE a.id = ? AND p.client_user_id = ? AND a.client_visible = TRUE FOR UPDATE`,
         [assetId, actorId(req)]
       );
       const asset = (rows as any[])[0];
       if (!asset) { await connection.rollback(); return res.status(404).json({ error: 'Archivo no encontrado.' }); }
-      if (['rejected', 'approved'].includes(asset.status)) {
+      if (Number(asset.uploaded_by) === actorId(req)) { await connection.rollback(); return res.status(403).json({ error: 'No podés aprobar ni revisar un archivo que vos mismo subiste.' }); }
+      if (!['in_review', 'changes_requested'].includes(asset.status)) {
         await connection.rollback();
         return res.status(409).json({ error: 'Este archivo ya tiene una decisión final.' });
       }
