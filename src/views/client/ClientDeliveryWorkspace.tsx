@@ -173,7 +173,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     try {
       const response = await fetch(`/api/client/creatives/${assetId}/reviews`, { headers });
       const result = await response.json();
-      if (requestId !== historyRequestId.current || selectedProjectRef.current !== targetProjectId || !creatives.some(item => item.id === assetId)) return;
+      if (requestId !== historyRequestId.current || selectedProjectRef.current !== targetProjectId || !creatives.some(item => Number(item.id) === Number(assetId))) return;
       if (!response.ok) throw new Error(result.error || t('clientPage.delivery.loadError'));
       setReviewHistory(current => ({ ...current, [assetId]: result.reviews || [] }));
     } catch (err) {
