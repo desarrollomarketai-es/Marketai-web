@@ -256,16 +256,33 @@ export function registerClientDeliveryRoutes(
         (body.name !== undefined && !name)) {
       return res.status(400).json({ error: 'Datos de campaña inválidos.' });
     }
+    if (Object.keys(body).length === 0) return res.status(400).json({ error: 'No hay campos para actualizar.' });
+    let connection: mysql.PoolConnection | undefined;
     try {
-      const [result] = await pool.query(
-        'UPDATE marketing_campaigns SET name = COALESCE(?, name), status = COALESCE(?, status) WHERE id = ?',
-        [name ?? null, status ?? null, campaignId]
+      connection = await pool.getConnection();
+      await connection.beginTransaction();
+      const [rows] = await connection.query(
+        'SELECT id FROM marketing_campaigns WHERE id = ? FOR UPDATE', [campaignId]
       );
-      if ((result as any).affectedRows === 0) return res.status(404).json({ error: 'Campaña no encontrada.' });
-      await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
+      if ((rows as any[]).length === 0) {
+        await connection.rollback();
+        return res.status(404).json({ error: 'Campaña no encontrada.' });
+      }
+      await connection.query(
+        `UPDATE marketing_campaigns SET
+           name = CASE WHEN ? THEN ? ELSE name END,
+           status = CASE WHEN ? THEN ? ELSE status END
+         WHERE id = ?`,
+        [name !== undefined, name ?? null, status !== undefined, status ?? null, campaignId]
+      );
+      await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
         [actorId(req), 'MARKETING_CAMPAIGN_UPDATE', JSON.stringify({ campaign_id: campaignId, changed_fields: Object.keys(body) })]);
+      await connection.commit();
       return res.json({ message: 'Campaña actualizada.', campaignId });
-    } catch (error) { return sendFailure(res, error, 'Admin campaign update failed:'); }
+    } catch (error) {
+      if (connection) await connection.rollback();
+      return sendFailure(res, error, 'Admin campaign update failed:');
+    } finally { connection?.release(); }
   });
 
   app.post('/api/admin/campaigns/:campaignId/metrics', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
