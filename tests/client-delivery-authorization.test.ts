@@ -70,6 +70,7 @@ test('another client cannot retrieve the same project by guessing its ID', async
 });
 
 test('client project detail requires authentication', async () => {
+  queryLog.length = 0;
   const response = await fetch(`${baseUrl}/api/client/projects/42`);
   assert.equal(response.status, 401);
   assert.equal(queryLog.length, 0);
