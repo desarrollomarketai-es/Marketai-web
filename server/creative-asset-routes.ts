@@ -52,11 +52,22 @@ function storageRoot(): string {
   }
   return configured;
 }
-async function writePrivateFile(key: string, data: Buffer): Promise<string> {
+async function realPrivateStorageRoot(createIfMissing = false): Promise<string> {
   const configuredRoot = storageRoot();
-  await fs.mkdir(configuredRoot, { recursive: true, mode: 0o700 });
-  await fs.chmod(configuredRoot, 0o700);
+  if (createIfMissing) {
+    await fs.mkdir(configuredRoot, { recursive: true, mode: 0o700 });
+    await fs.chmod(configuredRoot, 0o700);
+  }
   const realRoot = await fs.realpath(configuredRoot);
+  const publicConfiguredRoot = path.join(process.cwd(), 'public');
+  const realPublicRoot = await fs.realpath(publicConfiguredRoot).catch(() => path.resolve(publicConfiguredRoot));
+  if (!isPrivateStoragePath(realRoot, realPublicRoot)) {
+    throw new Error('Creative storage resolves inside the public web directory');
+  }
+  return realRoot;
+}
+async function writePrivateFile(key: string, data: Buffer): Promise<string> {
+  const realRoot = await realPrivateStorageRoot(true);
   const target = path.join(realRoot, key);
   if (!target.startsWith(realRoot + path.sep)) throw new Error('Unsafe creative storage path');
   const handle = await fs.open(target, 'wx', 0o600);
@@ -66,7 +77,7 @@ async function writePrivateFile(key: string, data: Buffer): Promise<string> {
 async function resolvePrivateFile(key: unknown): Promise<{ absolutePath: string; size: number } | null> {
   if (typeof key !== 'string' || !/^[a-f0-9-]{36}\.(jpg|png|webp|mp4|pdf)$/.test(key)) return null;
   try {
-    const realRoot = await fs.realpath(storageRoot());
+    const realRoot = await realPrivateStorageRoot(false);
     const candidate = path.join(realRoot, key);
     const realFile = await fs.realpath(candidate);
     if (!realFile.startsWith(realRoot + path.sep)) return null;
