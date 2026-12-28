@@ -187,10 +187,10 @@ export function AdminCreativesPanel({ token }: { token: string }) {
           <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[.06] pt-4">
             <button type="button" onClick={() => download(asset.id)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-200 hover:bg-white/5"><Download className="h-3.5 w-3.5"/>{c.download}</button>
             {asset.status === 'uploaded' && <button type="button" onClick={() => review(asset.id,'approved')} disabled={workingId === asset.id} className="rounded-lg bg-teal-600 px-3 py-2 text-[10px] font-semibold text-white disabled:opacity-50"><ShieldCheck className="mr-1 inline h-3.5 w-3.5"/>{c.approve}</button>}
-            {['uploaded','in_review','changes_requested'].includes(asset.status) && <button type="button" onClick={() => review(asset.id,'changes_requested')} disabled={workingId === asset.id} className="rounded-lg border border-amber-400/20 px-3 py-2 text-[10px] font-semibold text-amber-200 disabled:opacity-50">{c.changes}</button>}
-            {['uploaded','in_review','changes_requested'].includes(asset.status) && <button type="button" onClick={() => review(asset.id,'rejected')} disabled={workingId === asset.id} className="rounded-lg border border-rose-400/20 px-3 py-2 text-[10px] font-semibold text-rose-200 disabled:opacity-50">{c.reject}</button>}
+            {asset.status === 'uploaded' && <button type="button" onClick={() => review(asset.id,'changes_requested')} disabled={workingId === asset.id} className="rounded-lg border border-amber-400/20 px-3 py-2 text-[10px] font-semibold text-amber-200 disabled:opacity-50">{c.changes}</button>}
+            {asset.status === 'uploaded' && <button type="button" onClick={() => review(asset.id,'rejected')} disabled={workingId === asset.id} className="rounded-lg border border-rose-400/20 px-3 py-2 text-[10px] font-semibold text-rose-200 disabled:opacity-50">{c.reject}</button>}
           </div>
-          {['uploaded','in_review','changes_requested'].includes(asset.status) && <textarea value={comments[asset.id] || ''} onChange={event => setComments(current => ({...current,[asset.id]:event.target.value}))} maxLength={5000} rows={2} placeholder={c.comment} className={`mt-3 ${field}`}/>}
+          {asset.status === 'uploaded' && <textarea value={comments[asset.id] || ''} onChange={event => setComments(current => ({...current,[asset.id]:event.target.value}))} maxLength={5000} rows={2} placeholder={c.comment} className={`mt-3 ${field}`}/>}
         </article>)}
       </div> : <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/40 px-5 py-10 text-center text-xs text-slate-500">{c.noFiles}</div>}
     </>}
