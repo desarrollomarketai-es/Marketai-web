@@ -123,8 +123,8 @@ export function registerClientDeliveryRoutes(
     const serviceType = body.service_type as ServiceType;
     const name = cleanText(body.name, 180);
     const description = typeof body.description === 'string' ? body.description.trim() : '';
-    const startDate = validDate(body.start_date);
-    const targetDate = validDate(body.target_date);
+    const startDate = body.start_date === undefined ? null : validDate(body.start_date);
+    const targetDate = body.target_date === undefined ? null : validDate(body.target_date);
     const status = (body.status || 'intake') as ProjectStatus;
     if (!clientUserId || !serviceTypes.includes(serviceType) || !name || description.length > 10000 ||
         startDate === undefined || targetDate === undefined || !projectStatuses.includes(status) ||
