@@ -149,7 +149,8 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url; link.download = 'marketai-entregable'; document.body.appendChild(link);
-      link.click(); link.remove(); URL.revokeObjectURL(url);
+      link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (err) { setError(err instanceof Error ? err.message : t('clientPage.delivery.downloadError')); }
   };
 
