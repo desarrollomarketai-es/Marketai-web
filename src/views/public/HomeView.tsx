@@ -13,7 +13,8 @@ const homeCopy = {
    {title:'Software empresarial',desc:'Sistemas de gestión, plataformas y aplicaciones diseñadas para tu operación.'},
    {title:'Tiendas online',desc:'Creamos tu tienda con Shopify, Tiendanube o WooCommerce.'},
    {title:'Agencia digital',desc:'Campañas Meta Ads para atraer oportunidades y hacer crecer tus ventas.'},
-   {title:'Consultoría tecnológica',desc:'Te ayudamos a definir prioridades, herramientas y el camino adecuado para tu proyecto.'}
+   {title:'Consultoría tecnológica',desc:'Te ayudamos a definir prioridades, herramientas y el camino adecuado para tu proyecto.'},
+   {title:'Apps y productos Android',desc:'Conocé Conductores Pro y las aplicaciones del ecosistema MarketAI.'}
   ],
   platformsKicker:'COMERCIO ELECTRÓNICO SOBRE PLATAFORMAS RECONOCIDAS',platformsDesc:'Elegimos con vos la plataforma que mejor se adapta a tu catálogo, operación y objetivos.',
   productsKicker:'PRODUCTOS MARKETAI',productsTitle:'Ideas propias.',productsAccent:'Tecnología útil.',productsDesc:'Desarrollamos aplicaciones y herramientas digitales para resolver desafíos concretos. Conocé Conductores Pro y nuestro ecosistema de productos.',cleaner:'MarketAI Cleaner',productsVisual:'Aplicaciones móviles MarketAI',heroVisualAlt:'Núcleo de inteligencia artificial MarketAI',engineTitle:'MOTOR DE IA',engineSubtitle:'Capa de inteligencia',connectedTitle:'CONECTADO',connectedSubtitle:'Sistemas en línea',workflowTitle:'FLUJOS INTELIGENTES',workflowSubtitle:'Automatizá lo cotidiano',productVisualTitle:'Experiencias digitales',productVisualSubtitle:'diseñadas para la vida real.',productChip:'APPS ANDROID',agencyScreenLabel:'RENDIMIENTO DE CAMPAÑAS',agencyScreenTitle:'Análisis de audiencia',
@@ -32,7 +33,8 @@ const homeCopy = {
    {title:'Business software',desc:'Management systems, platforms and applications designed around your operation.'},
    {title:'Online stores',desc:'We build your store with Shopify, Tiendanube or WooCommerce.'},
    {title:'Digital agency',desc:'Meta Ads campaigns that attract opportunities and help grow your sales.'},
-   {title:'Technology consulting',desc:'We help define priorities, tools and the right path for your project.'}
+   {title:'Technology consulting',desc:'We help define priorities, tools and the right path for your project.'},
+   {title:'Android apps & products',desc:'Discover Conductores Pro and the applications in the MarketAI ecosystem.'}
   ],
   platformsKicker:'E-COMMERCE ON RECOGNIZED PLATFORMS',platformsDesc:'We help you choose the platform that best fits your catalog, operations and goals.',
   productsKicker:'MARKETAI PRODUCTS',productsTitle:'Original ideas.',productsAccent:'Useful technology.',productsDesc:'We develop apps and digital tools to solve practical challenges. Discover Conductores Pro and our growing product ecosystem.',cleaner:'MarketAI Cleaner',productsVisual:'MarketAI mobile applications',heroVisualAlt:'MarketAI artificial intelligence core',engineTitle:'AI ENGINE',engineSubtitle:'Intelligence layer',connectedTitle:'CONNECTED',connectedSubtitle:'Systems online',workflowTitle:'SMART WORKFLOWS',workflowSubtitle:'Automate the ordinary',productVisualTitle:'Digital experiences',productVisualSubtitle:'built for real life.',productChip:'ANDROID APPS',agencyScreenLabel:'CAMPAIGN PERFORMANCE',agencyScreenTitle:'Audience insights',
@@ -51,7 +53,8 @@ const homeCopy = {
    {title:'Software empresarial',desc:'Sistemas de gestão, plataformas e aplicativos projetados para sua operação.'},
    {title:'Lojas online',desc:'Criamos sua loja com Shopify, Tiendanube ou WooCommerce.'},
    {title:'Agência digital',desc:'Campanhas Meta Ads para atrair oportunidades e aumentar suas vendas.'},
-   {title:'Consultoria tecnológica',desc:'Ajudamos a definir prioridades, ferramentas e o caminho adequado para seu projeto.'}
+   {title:'Consultoria tecnológica',desc:'Ajudamos a definir prioridades, ferramentas e o caminho adequado para seu projeto.'},
+   {title:'Apps e produtos Android',desc:'Conheça o Conductores Pro e os aplicativos do ecossistema MarketAI.'}
   ],
   platformsKicker:'COMÉRCIO ELETRÔNICO EM PLATAFORMAS RECONHECIDAS',platformsDesc:'Ajudamos você a escolher a plataforma mais adequada ao catálogo, operação e objetivos.',
   productsKicker:'PRODUTOS MARKETAI',productsTitle:'Ideias próprias.',productsAccent:'Tecnologia útil.',productsDesc:'Desenvolvemos aplicativos e ferramentas digitais para resolver desafios concretos. Conheça Conductores Pro e nosso ecossistema de produtos.',cleaner:'MarketAI Cleaner',productsVisual:'Aplicativos móveis MarketAI',heroVisualAlt:'Núcleo de inteligência artificial MarketAI',engineTitle:'MOTOR DE IA',engineSubtitle:'Camada de inteligência',connectedTitle:'CONECTADO',connectedSubtitle:'Sistemas online',workflowTitle:'FLUXOS INTELIGENTES',workflowSubtitle:'Automatize tarefas comuns',productVisualTitle:'Experiências digitais',productVisualSubtitle:'feitas para a vida real.',productChip:'APLICATIVOS ANDROID',agencyScreenLabel:'DESEMPENHO DAS CAMPANHAS',agencyScreenTitle:'Insights de público',
@@ -67,7 +70,8 @@ const cardMeta = [
  {n:'02',view:'solution-software',image:'/assets/marketai-software-platform.svg',tag:'CUSTOM SOFTWARE'},
  {n:'03',view:'solution-ecommerce',image:'/assets/marketai-ecommerce-studio.svg',tag:'E-COMMERCE'},
  {n:'04',view:'solution-agency',image:'/assets/marketai-marketing-performance.svg',tag:'GROWTH & ADS'},
- {n:'05',view:'solution-consulting',image:'/assets/marketai-digital-network.svg',tag:'TECH STRATEGY'}
+ {n:'05',view:'solution-consulting',image:'/assets/marketai-digital-network.svg',tag:'TECH STRATEGY'},
+ {n:'06',view:'solution-products',image:'/assets/marketai-mobile-products.svg',tag:'ANDROID PRODUCTS'}
 ];
 
 export function HomeView({setCurrentView}:Props){
