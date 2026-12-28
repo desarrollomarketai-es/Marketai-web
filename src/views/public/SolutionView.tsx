@@ -34,7 +34,7 @@ const content: Record<string, Solution> = {
  'solution-automation': {
   eyebrow:'AUTOMATIZACIÓN',title:'Conectá procesos. Recuperá tiempo.',
   lead:'Unimos herramientas, datos y tareas para reducir trabajo manual, evitar pasos repetidos y dar continuidad a los procesos de tu empresa.',
-  image:'/assets/marketai-digital-network.svg',detailImage:'/assets/marketai-digital-network.svg',tag:'CONNECTED WORKFLOWS / 03',
+  image:'/assets/marketai-digital-network.svg',detailImage:'/assets/marketai-neural-network.svg',tag:'CONNECTED WORKFLOWS / 03',
   problem:'Copiar información entre sistemas, perseguir aprobaciones y repetir tareas simples genera demoras y errores evitables.',
   approach:'Mapeamos el recorrido de la información, detectamos cuellos de botella y conectamos los pasos que puedan automatizarse de forma confiable.',
   points:['Automatización de tareas administrativas repetitivas','Integración de aplicaciones y servicios compatibles','Notificaciones, alertas y asignación de tareas','Flujos de aprobación y validación','Registro de eventos y seguimiento de procesos'],
@@ -57,7 +57,7 @@ const content: Record<string, Solution> = {
  'solution-agency': {
   eyebrow:'AGENCIA DIGITAL · META ADS',title:'Nosotros te llevamos los clientes. Ustedes solo venden.',
   lead:'Planificamos y gestionamos campañas digitales para conectar tu negocio con personas interesadas en tus productos y servicios.',
-  image:'/assets/marketai-marketing-performance.svg',detailImage:'/assets/marketai-software-platform.svg',tag:'GROWTH & PERFORMANCE / 05',
+  image:'/assets/marketai-marketing-performance.svg',detailImage:'/assets/marketai-marketing-performance.svg',tag:'GROWTH & PERFORMANCE / 05',
   problem:'Publicar sin estrategia o invertir en anuncios sin seguimiento dificulta saber qué funciona, dónde se pierde presupuesto y qué oportunidades llegan.',
   approach:'Trabajamos sobre objetivos comerciales, campañas de Facebook e Instagram, piezas creativas y seguimiento de resultados. La estrategia se adapta a tu negocio y al material disponible.',
   points:['Planificación de campañas en Meta Ads','Publicidad en Facebook e Instagram','Definición de objetivos y públicos','Diseño y revisión de piezas publicitarias','Seguimiento de campañas y métricas disponibles','Panel de seguimiento para clientes','Preparación de materiales y piezas publicitarias para campañas'],
@@ -90,7 +90,7 @@ const content: Record<string, Solution> = {
  'solution-products': {
   eyebrow:'ECOSISTEMA MARKETAI',title:'Productos digitales creados para resolver necesidades reales.',
   lead:'Desarrollamos aplicaciones y herramientas propias para acercar tecnología útil a personas y empresas.',
-  image:'/assets/marketai-software-platform.svg',detailImage:'/assets/marketai-digital-network.svg',tag:'PRODUCT ECOSYSTEM / 08',
+  image:'/assets/marketai-mobile-products.svg',detailImage:'/assets/marketai-ai-orb.svg',tag:'PRODUCT ECOSYSTEM / 08',
   problem:'La tecnología es más valiosa cuando responde a una necesidad concreta y puede evolucionar con quienes la utilizan.',
   approach:'Creamos productos digitales propios, con una experiencia enfocada y una evolución guiada por necesidades reales.',
   points:['Conductores Pro para conductores de plataformas','MarketAI Cleaner, producto Android en preparación','Nuevas aplicaciones y herramientas digitales','Información, licencias y soporte desde el ecosistema MarketAI'],
