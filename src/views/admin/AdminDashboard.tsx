@@ -68,7 +68,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
     } finally {
       setLoading(false);
     }
-  }, [token, isAdmin, checkAuth]);
+  }, [token, isAdmin, checkAuth, t]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
@@ -267,7 +267,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
     const isActive = item.account_status !== 'suspended';
     return <tr key={item.id} className="text-slate-300">
       <td className="px-5 py-4 font-semibold text-white">{item.full_name}</td><td className="px-5 py-4">{item.email}</td>
-      <td className="px-5 py-4 uppercase text-slate-400">{item.role}</td><td className="px-5 py-4">{item.account_status === 'suspended' ? t('admin.statuses.suspended') : t('admin.statuses.active')}</td>
+      <td className="px-5 py-4 uppercase text-slate-400">{t(`admin.roles.${item.role}`)}</td><td className="px-5 py-4">{item.account_status === 'suspended' ? t('admin.statuses.suspended') : t('admin.statuses.active')}</td>
       <td className="px-5 py-4">{item.email_verified ? t('admin.ui.verified') : t('admin.ui.pending')}</td><td className="px-5 py-4 text-slate-500">{dateLabel(item.created_at, language)}</td>
       <td className="px-5 py-4"><button type="button" disabled={!isClient || savingUser !== null} onClick={() => updateUserAccount(item.id, isActive ? 'suspended' : 'active')} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-bold hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40">{savingUser === item.id ? t('admin.actions.saving') : !isClient ? '—' : isActive ? t('admin.actions.suspend') : t('admin.actions.reactivate')}</button></td>
     </tr>;
