@@ -96,7 +96,9 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       const response = await fetch(`/api/admin/projects/${selectedId}/creatives`, { headers });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || c.loadError);
-      setCreatives(result.creatives || []);
+      const nextCreatives = result.creatives || [];
+      setCreatives(nextCreatives);
+      setRevisionOfAssetId(current => current && !nextCreatives.some((asset: Creative) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
     } catch (err) { setError(err instanceof Error ? err.message : c.loadError); }
     finally { setLoading(false); }
   }, [headers, projectId, c.loadError]);
