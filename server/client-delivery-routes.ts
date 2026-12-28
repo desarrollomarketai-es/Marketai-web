@@ -117,6 +117,29 @@ export function registerClientDeliveryRoutes(
     } catch (error) { return sendFailure(res, error, 'Admin project list failed:'); }
   });
 
+  app.get('/api/admin/campaigns', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
+    const projectId = req.query.project_id === undefined ? null : positiveId(req.query.project_id);
+    if (req.query.project_id !== undefined && projectId === null) {
+      return res.status(400).json({ error: 'Proyecto inválido.' });
+    }
+    try {
+      const [rows] = await pool.query(
+        `SELECT c.id, c.project_id, p.name AS project_name, p.client_user_id,
+                u.full_name AS client_name, u.email AS client_email,
+                c.name, c.objective, c.status, c.starts_on, c.ends_on,
+                c.created_at, c.updated_at,
+                (SELECT COUNT(*) FROM campaign_metric_snapshots m WHERE m.campaign_id = c.id) AS metric_snapshots
+         FROM marketing_campaigns c
+         INNER JOIN client_projects p ON p.id = c.project_id
+         INNER JOIN users u ON u.id = p.client_user_id
+         WHERE (? IS NULL OR p.id = ?)
+         ORDER BY c.updated_at DESC LIMIT 500`,
+        [projectId, projectId]
+      );
+      return res.json({ campaigns: rows });
+    } catch (error) { return sendFailure(res, error, 'Admin campaign list failed:'); }
+  });
+
   app.post('/api/admin/projects', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
     const body = req.body || {};
     const clientUserId = positiveId(body.client_user_id);
