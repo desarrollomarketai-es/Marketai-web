@@ -3,16 +3,18 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { AdminProjectsPanel } from './AdminProjectsPanel';
 import { AdminCampaignsPanel } from './AdminCampaignsPanel';
-import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, FolderKanban, Megaphone, Headphones, KeyRound, LayoutDashboard, Mail, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
+import { AdminCreativesPanel } from './AdminCreativesPanel';
+import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, FolderKanban, Image, Megaphone, Headphones, KeyRound, LayoutDashboard, Mail, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
 
 interface AdminDashboardProps { setCurrentView: (view: string) => void; }
-type AdminTab = 'overview' | 'clients' | 'projects' | 'campaigns' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support' | 'inquiries';
+type AdminTab = 'overview' | 'clients' | 'projects' | 'campaigns' | 'creatives' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support' | 'inquiries';
 
 const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
   { id: 'clients', label: 'Clientes', icon: Users },
   { id: 'projects', label: 'Proyectos', icon: FolderKanban },
   { id: 'campaigns', label: 'Campañas', icon: Megaphone },
+  { id: 'creatives', label: 'Creatividades', icon: Image },
   { id: 'catalog', label: 'Catálogo', icon: Boxes },
   { id: 'subscriptions', label: 'Suscripciones', icon: BadgeCheck },
   { id: 'payments', label: 'Órdenes', icon: CreditCard },
@@ -338,6 +340,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
         {activeTab === 'clients' && clientsView()}
         {activeTab === 'projects' && token && <AdminProjectsPanel token={token} clients={list(data?.users)} />}
         {activeTab === 'campaigns' && token && <AdminCampaignsPanel token={token} />}
+        {activeTab === 'creatives' && token && <AdminCreativesPanel token={token} />}
         {activeTab === 'catalog' && catalogView()}
         {activeTab === 'subscriptions' && subscriptionsView()}
         {activeTab === 'payments' && paymentsView()}
