@@ -86,19 +86,19 @@
     "tabProducts": "Produtos",
     "tabLicenses": "Licenças",
     "tabOrders": "Vendas e Pagamentos",
-   ,
-      "campaigns": "Campanhas" "tabs": {
+    "tabs": {
       "overview": "Resumo",
       "clients": "Clientes",
+      "projects": "Projetos",
+      "campaigns": "Campanhas",
+      "creatives": "Criativos",
       "catalog": "Catálogo",
       "subscriptions": "Assinaturas",
       "payments": "Pedidos",
       "licenses": "Licenças",
       "support": "Suporte",
-      "inquiries": "Consultas comerciais",
-      "projects": "Projetos"
-    
-    "creatives": "Criativos",},
+      "inquiries": "Consultas comerciais"
+    },
     "metrics": {
       "users": "Usuários registrados",
       "subscriptions": "Assinaturas vigentes",
