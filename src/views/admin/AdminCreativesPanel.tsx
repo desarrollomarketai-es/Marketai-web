@@ -81,6 +81,8 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const projectCreativesRequestId = useRef(0);
+  const selectedProjectRef = useRef(projectId);
+  const historyRequestId = useRef(0);
 
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const load = useCallback(async () => {
@@ -94,6 +96,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       const allProjects = (projectData.projects || []) as Project[];
       setProjects(allProjects);
       const selectedId = allProjects.some(item => String(item.id) === projectId) ? projectId : String(allProjects[0]?.id || '');
+      selectedProjectRef.current = selectedId;
       setProjectId(selectedId);
       if (!selectedId) { setCreatives([]); return; }
       const response = await fetch(`/api/admin/projects/${selectedId}/creatives`, { headers });
@@ -111,6 +114,10 @@ export function AdminCreativesPanel({ token }: { token: string }) {
 
   const loadProjectCreatives = async (id: string) => {
     const requestId = ++projectCreativesRequestId.current;
+    selectedProjectRef.current = id;
+    projectCreativesRequestId.current++;
+    historyRequestId.current++;
+    setReviewHistory({}); setHistoryOpen({}); setHistoryLoading(null);
     setProjectId(id); setRevisionOfAssetId(''); setCreatives([]); setError('');
     if (!id) return;
     try {
@@ -128,23 +135,28 @@ export function AdminCreativesPanel({ token }: { token: string }) {
     if (file.size === 0 || file.size > 20 * 1024 * 1024) {
       setError(c.limit); return;
     }
+    const targetProjectId = projectId;
+    const contextRequestId = projectCreativesRequestId.current;
     setWorking(true); setError(''); setMessage('');
     try {
-      const response = await fetch(`/api/admin/projects/${projectId}/creatives`, {
+      const response = await fetch(`/api/admin/projects/${targetProjectId}/creatives`, {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/octet-stream', 'X-File-Name': file.name.replace(/[^a-zA-Z0-9._-]/g, '_'), ...(revisionOfAssetId ? { 'X-Revision-Of-Asset-Id': revisionOfAssetId } : {}) },
         body: await file.arrayBuffer()
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || c.uploadError);
+      if (selectedProjectRef.current !== targetProjectId || projectCreativesRequestId.current !== contextRequestId) return;
       setFile(null); setRevisionOfAssetId(''); setMessage(c.uploadSuccess);
-      await loadProjectCreatives(projectId);
-    } catch (err) { setError(err instanceof Error ? err.message : c.uploadError); }
+      await loadProjectCreatives(targetProjectId);
+    } catch (err) { if (selectedProjectRef.current === targetProjectId && projectCreativesRequestId.current === contextRequestId) setError(err instanceof Error ? err.message : c.uploadError); }
     finally { setWorking(false); }
   };
 
   const review = async (assetId: number, decision: 'approved' | 'changes_requested' | 'rejected') => {
     if (workingId !== null) return;
+    const targetProjectId = projectId;
+    const contextRequestId = projectCreativesRequestId.current;
     setWorkingId(assetId); setError(''); setMessage('');
     try {
       const response = await fetch(`/api/admin/creatives/${assetId}/reviews`, {
@@ -153,10 +165,11 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || c.reviewError);
+      if (selectedProjectRef.current !== targetProjectId || projectCreativesRequestId.current !== contextRequestId) return;
       setMessage(c.reviewSuccess);
       setReviewHistory(current => { const next = { ...current }; delete next[assetId]; return next; });
-      await loadProjectCreatives(projectId);
-    } catch (err) { setError(err instanceof Error ? err.message : c.reviewError); }
+      await loadProjectCreatives(targetProjectId);
+    } catch (err) { if (selectedProjectRef.current === targetProjectId && projectCreativesRequestId.current === contextRequestId) setError(err instanceof Error ? err.message : c.reviewError); }
     finally { setWorkingId(null); }
   };
 
@@ -164,14 +177,17 @@ export function AdminCreativesPanel({ token }: { token: string }) {
     if (historyOpen[assetId]) { setHistoryOpen(current => ({ ...current, [assetId]: false })); return; }
     setHistoryOpen(current => ({ ...current, [assetId]: true }));
     if (reviewHistory[assetId]) return;
+    const targetProjectId = selectedProjectRef.current;
+    const requestId = ++historyRequestId.current;
     setHistoryLoading(assetId);
     try {
       const response = await fetch(`/api/admin/creatives/${assetId}/reviews`, { headers });
       const result = await response.json();
+      if (requestId !== historyRequestId.current || selectedProjectRef.current !== targetProjectId || !creatives.some(item => item.id === assetId)) return;
       if (!response.ok) throw new Error(result.error || c.reviewError);
       setReviewHistory(current => ({ ...current, [assetId]: result.reviews || [] }));
-    } catch (err) { setError(err instanceof Error ? err.message : c.reviewError); setHistoryOpen(current => ({ ...current, [assetId]: false })); }
-    finally { setHistoryLoading(null); }
+    } catch (err) { if (requestId === historyRequestId.current && selectedProjectRef.current === targetProjectId) { setError(err instanceof Error ? err.message : c.reviewError); setHistoryOpen(current => ({ ...current, [assetId]: false })); } }
+    finally { if (requestId === historyRequestId.current) setHistoryLoading(null); }
   };
 
   const download = async (assetId: number) => {
