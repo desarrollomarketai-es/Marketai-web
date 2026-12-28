@@ -145,6 +145,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || c.reviewError);
       setMessage(c.reviewSuccess);
+      setReviewHistory(current => { const next = { ...current }; delete next[assetId]; return next; });
       await loadProjectCreatives(projectId);
     } catch (err) { setError(err instanceof Error ? err.message : c.reviewError); }
     finally { setWorkingId(null); }
