@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { detectCreativeMime } from '../server/creative-asset-routes';
+import { canAdminReviewCreative, detectCreativeMime } from '../server/creative-asset-routes';
 
 test('detects supported creative formats from file signatures', () => {
   assert.equal(detectCreativeMime(Buffer.from([0xff, 0xd8, 0xff, 0x00])), 'image/jpeg');
@@ -14,4 +14,13 @@ test('rejects unrecognized and potentially active content types', () => {
   assert.equal(detectCreativeMime(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')), null);
   assert.equal(detectCreativeMime(Buffer.from('<script>alert(1)</script>')), null);
   assert.equal(detectCreativeMime(Buffer.alloc(0)), null);
+});
+
+test('admin review is limited to assets awaiting an administrative decision', () => {
+  assert.equal(canAdminReviewCreative('uploaded'), true);
+  assert.equal(canAdminReviewCreative('changes_requested'), true);
+  assert.equal(canAdminReviewCreative('in_review'), false);
+  assert.equal(canAdminReviewCreative('approved'), false);
+  assert.equal(canAdminReviewCreative('rejected'), false);
+  assert.equal(canAdminReviewCreative(undefined), false);
 });
