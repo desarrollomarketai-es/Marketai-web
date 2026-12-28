@@ -9,7 +9,8 @@ type Creative = {
   mime_type: string; file_size: number; status: string; created_at: string;
   latest_decision: string | null; latest_comment: string | null;
 };
-type Review = { id: number; reviewer_user_id: number; decision: string; comment: string | null; created_at: string };\ntype Locale = 'es' | 'en' | 'pt';
+type Review = { id: number; reviewer_user_id: number; decision: string; comment: string | null; created_at: string };
+type Locale = 'es' | 'en' | 'pt';
 
 const copy: Record<Locale, Record<string, string>> = {
   es: {
@@ -69,7 +70,10 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const [projectId, setProjectId] = useState('');
   const [creatives, setCreatives] = useState<Creative[]>([]);
   const [file, setFile] = useState<File | null>(null);
-  const [comments, setComments] = useState<Record<number, string>>({});\n  const [reviewHistory, setReviewHistory] = useState<Record<number, Review[]>>({});\n  const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});\n  const [historyLoading, setHistoryLoading] = useState<number | null>(null);
+  const [comments, setComments] = useState<Record<number, string>>({});
+  const [reviewHistory, setReviewHistory] = useState<Record<number, Review[]>>({});
+  const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});
+  const [historyLoading, setHistoryLoading] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [workingId, setWorkingId] = useState<number | null>(null);
