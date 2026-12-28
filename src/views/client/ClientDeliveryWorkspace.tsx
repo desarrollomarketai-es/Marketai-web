@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { BarChart3, Download, FileUp, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -40,6 +40,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
   const [reviewHistory, setReviewHistory] = useState<Record<number, CreativeReview[]>>({});
   const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});
   const [historyLoading, setHistoryLoading] = useState<number | null>(null);
+  const workspaceRequestId = useRef(0);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
@@ -59,6 +60,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
   }, [headers, serviceType, t]);
 
   const loadWorkspace = useCallback(async (projectId: string) => {
+    const requestId = ++workspaceRequestId.current;
     if (!projectId) { setCampaigns([]); setMetrics([]); setCreatives([]); return; }
     const requests: Promise<Response>[] = [
       fetch(`/api/client/projects/${projectId}/creatives`, { headers })
@@ -74,6 +76,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     const results = await Promise.all(responses.map((response) => response.json()));
     const failed = responses.findIndex((response) => !response.ok);
     if (failed >= 0) throw new Error(results[failed]?.error || t('clientPage.delivery.loadError'));
+    if (requestId !== workspaceRequestId.current) return;
     const nextCreatives = results[0].creatives || [];
     setCreatives(nextCreatives);
     setRevisionOfAssetId((current) => current && !nextCreatives.some((asset: any) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
