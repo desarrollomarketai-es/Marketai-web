@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Download, FileUp, Image, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
@@ -80,13 +80,16 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const [workingId, setWorkingId] = useState<number | null>(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const projectCreativesRequestId = useRef(0);
 
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const load = useCallback(async () => {
+    const requestId = ++projectCreativesRequestId.current;
     setLoading(true); setError('');
     try {
       const projectResponse = await fetch('/api/admin/projects', { headers });
       const projectData = await projectResponse.json();
+      if (requestId !== projectCreativesRequestId.current) return;
       if (!projectResponse.ok) throw new Error(projectData.error || c.loadError);
       const allProjects = (projectData.projects || []) as Project[];
       setProjects(allProjects);
@@ -95,25 +98,28 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       if (!selectedId) { setCreatives([]); return; }
       const response = await fetch(`/api/admin/projects/${selectedId}/creatives`, { headers });
       const result = await response.json();
+      if (requestId !== projectCreativesRequestId.current) return;
       if (!response.ok) throw new Error(result.error || c.loadError);
       const nextCreatives = result.creatives || [];
       setCreatives(nextCreatives);
       setRevisionOfAssetId(current => current && !nextCreatives.some((asset: Creative) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
-    } catch (err) { setError(err instanceof Error ? err.message : c.loadError); }
-    finally { setLoading(false); }
+    } catch (err) { if (requestId === projectCreativesRequestId.current) setError(err instanceof Error ? err.message : c.loadError); }
+    finally { if (requestId === projectCreativesRequestId.current) setLoading(false); }
   }, [headers, projectId, c.loadError]);
 
   useEffect(() => { load(); }, [load]);
 
   const loadProjectCreatives = async (id: string) => {
-    setProjectId(id); setRevisionOfAssetId(''); setError('');
-    if (!id) { setCreatives([]); return; }
+    const requestId = ++projectCreativesRequestId.current;
+    setProjectId(id); setRevisionOfAssetId(''); setCreatives([]); setError('');
+    if (!id) return;
     try {
       const response = await fetch(`/api/admin/projects/${id}/creatives`, { headers });
       const result = await response.json();
+      if (requestId !== projectCreativesRequestId.current) return;
       if (!response.ok) throw new Error(result.error || c.loadError);
       setCreatives(result.creatives || []);
-    } catch (err) { setError(err instanceof Error ? err.message : c.loadError); }
+    } catch (err) { if (requestId === projectCreativesRequestId.current) setError(err instanceof Error ? err.message : c.loadError); }
   };
 
   const upload = async (event: FormEvent) => {
