@@ -104,7 +104,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   useEffect(() => { load(); }, [load]);
 
   const loadProjectCreatives = async (id: string) => {
-    setProjectId(id); setError('');
+    setProjectId(id); setRevisionOfAssetId(''); setError('');
     if (!id) { setCreatives([]); return; }
     try {
       const response = await fetch(`/api/admin/projects/${id}/creatives`, { headers });
