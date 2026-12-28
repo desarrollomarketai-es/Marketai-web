@@ -168,29 +168,48 @@ export function registerClientDeliveryRoutes(
     if (!projectId || (body.name !== undefined && !name) ||
         (body.description !== undefined && description === null) ||
         (status !== undefined && !projectStatuses.includes(status)) ||
-        startDate === undefined && body.start_date !== undefined ||
-        targetDate === undefined && body.target_date !== undefined) {
+        (body.start_date !== undefined && startDate === undefined) ||
+        (body.target_date !== undefined && targetDate === undefined)) {
       return res.status(400).json({ error: 'Datos de actualización inválidos.' });
     }
+    if (Object.keys(body).length === 0) return res.status(400).json({ error: 'No hay campos para actualizar.' });
+
+    let connection: mysql.PoolConnection | undefined;
     try {
-      const [existingRows] = await pool.query('SELECT id, start_date, target_date FROM client_projects WHERE id = ? LIMIT 1', [projectId]);
+      connection = await pool.getConnection();
+      await connection.beginTransaction();
+      const [existingRows] = await connection.query(
+        'SELECT id, start_date, target_date FROM client_projects WHERE id = ? FOR UPDATE', [projectId]
+      );
       const existing = (existingRows as any[])[0];
-      if (!existing) return res.status(404).json({ error: 'Proyecto no encontrado.' });
+      if (!existing) {
+        await connection.rollback();
+        return res.status(404).json({ error: 'Proyecto no encontrado.' });
+      }
       const nextStart = startDate === undefined ? existing.start_date : startDate;
       const nextTarget = targetDate === undefined ? existing.target_date : targetDate;
       if (nextStart && nextTarget && String(nextStart).slice(0, 10) > String(nextTarget).slice(0, 10)) {
+        await connection.rollback();
         return res.status(400).json({ error: 'La fecha objetivo no puede ser anterior al inicio.' });
       }
-      await pool.query(
-        `UPDATE client_projects SET name = COALESCE(?, name), description = COALESCE(?, description),
-         status = COALESCE(?, status), start_date = ?, target_date = ?, updated_by = ? WHERE id = ?`,
-        [name ?? null, body.description === undefined ? null : description, status ?? null,
-         nextStart, nextTarget, actorId(req), projectId]
+      await connection.query(
+        `UPDATE client_projects SET
+           name = CASE WHEN ? THEN ? ELSE name END,
+           description = CASE WHEN ? THEN ? ELSE description END,
+           status = CASE WHEN ? THEN ? ELSE status END,
+           start_date = ?, target_date = ?, updated_by = ?
+         WHERE id = ?`,
+        [name !== undefined, name ?? null, body.description !== undefined, description === '' ? null : description ?? null,
+         status !== undefined, status ?? null, nextStart, nextTarget, actorId(req), projectId]
       );
-      await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
+      await connection.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, ?, ?)',
         [actorId(req), 'CLIENT_PROJECT_UPDATE', JSON.stringify({ project_id: projectId, changed_fields: Object.keys(body) })]);
+      await connection.commit();
       return res.json({ message: 'Proyecto actualizado.', projectId });
-    } catch (error) { return sendFailure(res, error, 'Admin project update failed:'); }
+    } catch (error) {
+      if (connection) await connection.rollback();
+      return sendFailure(res, error, 'Admin project update failed:');
+    } finally { connection?.release(); }
   });
 
   app.post('/api/admin/projects/:projectId/campaigns', authenticateToken, requireAdmin, async (req: Request, res: Response) => {
