@@ -140,6 +140,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || t('clientPage.delivery.reviewError'));
       setMessage(t('clientPage.delivery.reviewSuccess'));
+      setReviewHistory(current => { const next = { ...current }; delete next[assetId]; return next; });
       await loadWorkspace(selectedProjectId);
     } catch (err) { setError(err instanceof Error ? err.message : t('clientPage.delivery.reviewError')); }
     finally { setWorking(false); }
