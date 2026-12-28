@@ -110,10 +110,77 @@ const content: Record<string, Solution> = {
   faqs:[{q:'¿MarketAI vende productos y también servicios?',a:'Sí. La propuesta combina productos digitales propios y servicios tecnológicos/comerciales.'},{q:'¿Trabajan con proyectos a medida?',a:'Sí. Evaluamos necesidades y definimos un alcance específico para cada proyecto.'}]
  }
 };
+const localizedContent: Record<string, Record<string, Partial<Solution>>> = {
+ en: {
+  'solution-ecommerce': {
+   eyebrow:'E-COMMERCE', title:'Your business, ready to sell online.',
+   lead:'We build and configure professional online stores on platforms your customers already know: Shopify, Tiendanube and WooCommerce.',
+   problem:'Selling through social media or messages can become difficult to manage: scattered catalogs, manual orders and an unclear buying experience.',
+   approach:'We help you choose the right platform, design your store and organize the buying journey so customers can find products and place orders.',
+   points:['Online stores with Shopify','Online stores with Tiendanube','WooCommerce stores on WordPress','Visual design, categories and product pages','Available payment methods and shipping options','Platform-based integrations and commerce tools','Preparation and review of the checkout journey'],
+   benefits:['An organized online catalog, available around the clock','A shopping experience consistent with your brand','Orders centralized on your chosen platform','A foundation to grow your digital sales channel'],
+   steps:['Platform: compare needs, operating budget and features.','Structure: define design, categories and catalog.','Setup: configure available payments, shipping, domain and integrations.','Launch: review navigation and checkout before publishing.'],
+   faqs:[
+    {q:'Do you work with Shopify?',a:'Yes. We design and configure Shopify stores according to each project scope.'},
+    {q:'Do you also build Tiendanube stores?',a:'Yes. Tiendanube is one of the platforms available for e-commerce projects.'},
+    {q:'Can you build a WooCommerce store?',a:'Yes. We work with WooCommerce on WordPress and define the required extensions and integrations.'},
+    {q:'Which platform is right for my business?',a:'It depends on your catalog, operations, integrations, budget and desired level of independence. We help you compare options before choosing.'}
+   ]
+  },
+  'solution-agency': {
+   eyebrow:'DIGITAL AGENCY · META ADS', title:'We bring you the customers. You focus on selling.',
+   lead:'We plan and manage digital campaigns to connect your business with people interested in your products and services.',
+   problem:'Posting without a strategy or running ads without tracking makes it difficult to understand what works, where budget is spent and which opportunities arrive.',
+   approach:'We work around business goals, Facebook and Instagram campaigns, creative assets and performance tracking. The strategy adapts to your business and available materials.',
+   points:['Meta Ads campaign planning','Advertising on Facebook and Instagram','Audience and campaign objective definition','Ad creative design and review','Campaign monitoring and available metrics','Client campaign reporting','Preparation of campaign materials and ad assets'],
+   benefits:['An advertising strategy aligned with your business','Organized campaign and asset tracking','Clearer insight into advertising performance','You can focus on serving customers and selling'],
+   steps:['Discovery: understand your business, offer and audience.','Strategy: define goals, campaigns and materials.','Activation: prepare ads and review their publication.','Monitoring: analyze available metrics and suggest improvements.'],
+   faqs:[
+    {q:'Which advertising platforms do you work with?',a:'Our current offer includes Meta Ads campaigns for Facebook and Instagram.'},
+    {q:'Do I need to provide photos and videos?',a:'You can share business materials for campaign preparation. Upload, review and approval features inside the client portal will be enabled once that module is implemented. Production scope is agreed for each service.'},
+    {q:'Will I be able to see the results?',a:'The service includes performance monitoring. The client dashboard and asset-management features are still in preparation; data availability depends on connection and permissions for the advertising accounts.'},
+    {q:'Do you guarantee a specific number of sales?',a:'We do not promise fixed results. Performance depends on the offer, market, budget, materials and other factors.'}
+   ]
+  }
+ },
+ pt: {
+  'solution-ecommerce': {
+   eyebrow:'COMÉRCIO ELETRÔNICO', title:'Seu negócio pronto para vender online.',
+   lead:'Criamos e configuramos lojas virtuais profissionais nas plataformas que seus clientes já conhecem: Shopify, Tiendanube e WooCommerce.',
+   problem:'Vender pelas redes sociais ou mensagens pode ser difícil de administrar: catálogo disperso, pedidos manuais e uma experiência de compra pouco clara.',
+   approach:'Ajudamos você a escolher a plataforma adequada, desenhamos a loja e organizamos a jornada de compra para que seus clientes encontrem produtos e façam pedidos.',
+   points:['Lojas virtuais com Shopify','Lojas virtuais com Tiendanube','Lojas WooCommerce no WordPress','Design visual, categorias e páginas de produtos','Meios de pagamento e opções de envio disponíveis','Integrações e ferramentas comerciais conforme a plataforma','Preparação e revisão da jornada de compra'],
+   benefits:['Catálogo online organizado e disponível','Experiência de compra coerente com sua marca','Pedidos centralizados na plataforma escolhida','Base preparada para ampliar o canal digital'],
+   steps:['Plataforma: comparamos necessidades, orçamento operacional e recursos.','Estrutura: definimos design, categorias e catálogo.','Configuração: pagamentos, envios, domínio e integrações disponíveis.','Lançamento: revisamos navegação e processo de compra antes de publicar.'],
+   faqs:[
+    {q:'Vocês trabalham com Shopify?',a:'Sim. Criamos e configuramos lojas Shopify conforme o escopo de cada projeto.'},
+    {q:'Também fazem lojas com Tiendanube?',a:'Sim. Tiendanube é uma das plataformas consideradas para projetos de comércio eletrônico.'},
+    {q:'Podem criar uma loja WooCommerce?',a:'Sim. Trabalhamos com WooCommerce no WordPress e definimos as extensões e integrações necessárias.'},
+    {q:'Qual plataforma é melhor para mim?',a:'Depende do catálogo, operação, integrações, orçamento e autonomia desejada. Ajudamos a comparar antes da escolha.'}
+   ]
+  },
+  'solution-agency': {
+   eyebrow:'AGÊNCIA DIGITAL · META ADS', title:'Nós levamos os clientes. Você só precisa vender.',
+   lead:'Planejamos e gerenciamos campanhas digitais para conectar seu negócio a pessoas interessadas em seus produtos e serviços.',
+   problem:'Publicar sem estratégia ou investir em anúncios sem acompanhamento dificulta entender o que funciona, onde o orçamento é gasto e quais oportunidades chegam.',
+   approach:'Trabalhamos com objetivos comerciais, campanhas no Facebook e Instagram, peças criativas e acompanhamento de resultados. A estratégia se adapta ao seu negócio e aos materiais disponíveis.',
+   points:['Planejamento de campanhas Meta Ads','Publicidade no Facebook e Instagram','Definição de objetivos e públicos','Criação e revisão de peças publicitárias','Acompanhamento de campanhas e métricas disponíveis','Painel de acompanhamento para clientes','Preparação de materiais e peças para campanhas'],
+   benefits:['Estratégia de anúncios alinhada ao negócio','Acompanhamento organizado de campanhas e materiais','Mais clareza sobre o desempenho da publicidade','Você pode se concentrar em atender e vender'],
+   steps:['Diagnóstico: conhecemos seu negócio, oferta e público.','Estratégia: definimos objetivos, campanhas e materiais.','Ativação: preparamos anúncios e revisamos sua publicação.','Acompanhamento: analisamos métricas disponíveis e sugerimos melhorias.'],
+   faqs:[
+    {q:'Quais plataformas de publicidade vocês utilizam?',a:'A oferta contempla campanhas Meta Ads para Facebook e Instagram.'},
+    {q:'Preciso fornecer fotos e vídeos?',a:'Você pode compartilhar materiais do seu negócio para preparar campanhas. As funções de envio, revisão e aprovação dentro do portal serão habilitadas quando o módulo estiver implementado. O escopo de produção é combinado para cada serviço.'},
+    {q:'Vou conseguir ver os resultados?',a:'O serviço contempla o acompanhamento de métricas. O painel de clientes e a gestão de materiais ainda estão em preparação; a disponibilidade dos dados depende da conexão e das permissões das contas de anúncios.'},
+    {q:'Vocês garantem uma quantidade de vendas?',a:'Não prometemos resultados fixos. O desempenho depende da oferta, mercado, investimento, materiais e outros fatores.'}
+   ]
+  }
+ }
+};
 const fallback = content['solution-ai'];
 export function SolutionView({view,setCurrentView}:Props) {
- const { t } = useLanguage();
- const data=content[view]||fallback;
+ const { t, language } = useLanguage();
+ const baseData=content[view]||fallback;
+ const data={...baseData,...(localizedContent[language]?.[view]||{})};
  const isEcommerce=view==='solution-ecommerce';
  return <div className="ma-solution-page">
   <section className="ma-solution-hero">
