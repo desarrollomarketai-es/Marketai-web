@@ -74,7 +74,9 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     const results = await Promise.all(responses.map((response) => response.json()));
     const failed = responses.findIndex((response) => !response.ok);
     if (failed >= 0) throw new Error(results[failed]?.error || t('clientPage.delivery.loadError'));
-    setCreatives(results[0].creatives || []);
+    const nextCreatives = results[0].creatives || [];
+    setCreatives(nextCreatives);
+    setRevisionOfAssetId((current) => current && !nextCreatives.some((asset: Creative) => String(asset.id) === current && asset.status === 'changes_requested') ? '' : current);
     if (serviceType === 'meta_ads') {
       setCampaigns(results[1].campaigns || []);
       setMetrics(results[2].metrics || []);
