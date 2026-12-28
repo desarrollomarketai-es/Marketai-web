@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Download, FileUp, Image, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 
@@ -75,7 +76,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
@@ -93,7 +94,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
       setCreatives(result.creatives || []);
     } catch (err) { setError(err instanceof Error ? err.message : c.loadError); }
     finally { setLoading(false); }
-  }, [token, projectId, c.loadError]);
+  }, [headers, projectId, c.loadError]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -108,7 +109,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
     } catch (err) { setError(err instanceof Error ? err.message : c.loadError); }
   };
 
-  const upload = async (event: React.FormEvent) => {
+  const upload = async (event: FormEvent) => {
     event.preventDefault();
     if (!file || !projectId || working) return;
     if (file.size === 0 || file.size > 20 * 1024 * 1024) {
@@ -172,7 +173,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
         <select required value={projectId} onChange={event => loadProjectCreatives(event.target.value)} className={field}>
           <option value="">{c.project}</option>{projects.map(item => <option key={item.id} value={item.id}>{item.name} · {item.client_name}</option>)}
         </select>
-        <input required type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf" onChange={event => setFile(event.target.files?.[0] || null)} aria-label={c.chooseFile} className={field}/>
+        <input key={file ? file.name : 'empty'} required type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf" onChange={event => setFile(event.target.files?.[0] || null)} aria-label={c.chooseFile} className={field}/>
         <p className="text-[11px] text-slate-500 md:col-span-2">{c.limit}</p>
         <button disabled={!file || !projectId || working} className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white disabled:opacity-50">{working ? c.uploading : c.upload}</button>
       </form>
