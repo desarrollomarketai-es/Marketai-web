@@ -3,7 +3,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, Headphones, KeyRound, LayoutDashboard, Mail, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
 
-interface AdminDashboardProps { setCurrentView: (view: string) ={ void; }
+interface AdminDashboardProps { setCurrentView: (view: string) => void; }
 type AdminTab = 'overview' | 'clients' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support' | 'inquiries';
 
 const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
