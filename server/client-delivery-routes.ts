@@ -19,9 +19,9 @@ function cleanText(value: unknown, max: number): string | null {
   const text = value.trim();
   return text.length > 0 && text.length <= max ? text : null;
 }
-function validDate(value: unknown): string | null | undefined {
+export function validDate(value: unknown): string | null | undefined {
   if (value === null || value === '') return null;
-  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return undefined;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
   const parsed = new Date(value + 'T00:00:00Z');
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : undefined;
 }
