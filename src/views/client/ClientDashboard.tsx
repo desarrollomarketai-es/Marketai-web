@@ -127,10 +127,10 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
   }
 
   return (
-    <div className="mx-auto max-w-[1320px] px-4 py-10 sm:px-6 lg:px-8 space-y-8 text-slate-100">
+    <div className="ma-client-shell mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 space-y-8 text-slate-100">
       
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-[26px] border border-blue-300/15 bg-[radial-gradient(ellipse_at_90%_10%,rgba(49,92,245,.2),transparent_42%),linear-gradient(125deg,#121e39,#0b1222)] p-8 shadow-[0_22px_70px_rgba(0,0,0,.22)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="ma-client-hero relative overflow-hidden rounded-[26px] border border-blue-300/15 bg-[radial-gradient(ellipse_at_90%_10%,rgba(49,92,245,.2),transparent_42%),linear-gradient(125deg,#121e39,#0b1222)] p-8 shadow-[0_22px_70px_rgba(0,0,0,.22)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-2">
           <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400">
             {user?.role.toUpperCase()} · {t('clientPage.privatePortal')}
