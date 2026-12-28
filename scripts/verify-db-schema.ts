@@ -162,7 +162,8 @@ try {
     const [revisionColumnRows] = await connection.query(
       "SELECT COLUMN_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'creative_assets' AND COLUMN_NAME = 'revision_of_asset_id'"
     );
-    if (String((revisionColumnRows as any[])[0]?.COLUMN_TYPE || '').toLowerCase() !== 'bigint unsigned') {
+    const revisionColumnType = String((revisionColumnRows as any[])[0]?.COLUMN_TYPE || '').toLowerCase();
+    if (!/^bigint(?:\\(\\d+\\))? unsigned$/.test(revisionColumnType)) {
       throw new Error('creative_assets.revision_of_asset_id must be BIGINT UNSIGNED');
     }
     const [revisionFkRows] = await connection.query(
