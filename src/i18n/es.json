@@ -533,6 +533,7 @@
     "downloadError": "No se pudo descargar el archivo",
     "productFallback": "Producto MarketAI",
     "downloadRetry": "Error al descargar el archivo",
-    "portalLoadError": "No se pudo cargar tu portal"
+    "portalLoadError": "No se pudo cargar tu portal",
+    "creativesPortalPending": "La carga, revisión y aprobación de creatividades desde este portal todavía no está habilitada. Coordiná los materiales y las entregas con el equipo MarketAI."
   }
 }
