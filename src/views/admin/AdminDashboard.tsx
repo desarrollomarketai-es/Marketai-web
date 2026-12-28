@@ -1,14 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
-import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, Headphones, KeyRound, LayoutDashboard, Mail, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
+import { AdminProjectsPanel } from './AdminProjectsPanel';
+import { Activity, ArrowUpRight, BadgeCheck, Boxes, CreditCard, FolderKanban, Headphones, KeyRound, LayoutDashboard, Mail, RefreshCw, Shield, Users, Wallet } from 'lucide-react';
 
 interface AdminDashboardProps { setCurrentView: (view: string) => void; }
-type AdminTab = 'overview' | 'clients' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support' | 'inquiries';
+type AdminTab = 'overview' | 'clients' | 'projects' | 'catalog' | 'subscriptions' | 'payments' | 'licenses' | 'support' | 'inquiries';
 
 const tabs: { id: AdminTab; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Resumen', icon: LayoutDashboard },
   { id: 'clients', label: 'Clientes', icon: Users },
+  { id: 'projects', label: 'Proyectos', icon: FolderKanban },
   { id: 'catalog', label: 'Catálogo', icon: Boxes },
   { id: 'subscriptions', label: 'Suscripciones', icon: BadgeCheck },
   { id: 'payments', label: 'Órdenes', icon: CreditCard },
@@ -332,6 +334,7 @@ export function AdminDashboard({ setCurrentView }: AdminDashboardProps) {
 
         {activeTab === 'overview' && <div className="space-y-5"><div className="flex items-center justify-between"><h2 className="font-['Space_Grotesk'] text-xl font-semibold">{t('admin.ui.recentActivity')}</h2><button onClick={() => setActiveTab('payments')} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-300">{t('admin.ui.viewOrders')} <ArrowUpRight size={14}/></button></div>{paymentsView()}</div>}
         {activeTab === 'clients' && clientsView()}
+        {activeTab === 'projects' && token && <AdminProjectsPanel token={token} clients={list(data?.users)} />}
         {activeTab === 'catalog' && catalogView()}
         {activeTab === 'subscriptions' && subscriptionsView()}
         {activeTab === 'payments' && paymentsView()}
