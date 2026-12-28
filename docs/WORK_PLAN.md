@@ -68,8 +68,11 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Bloquear login y toda petición autenticada de cuentas suspendidas; los roles admin/soporte/finanzas no se pueden suspender desde este flujo.
 - [ ] Completar acciones administrativas de órdenes y suscripciones después de integrar webhooks verificados de Mercado Pago; los estados de pago no se modificarán manualmente.
 - [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
-- [ ] Implementar los módulos operativos de Agencia en el Portal Cliente: campañas y métricas reales, carga de materiales/creatividades, revisión, aprobación o solicitud de cambios y seguimiento. Hoy las pestañas son estados informativos sin conexión a datos ni endpoints de campaña.
-- [ ] Implementar el módulo de tiendas/servicios contratados en el Portal Cliente: asignación del proyecto, estado, hitos y entregables. Hoy la pestaña Tienda muestra un estado vacío/no asignado y no tiene API propia.
+- [x] Crear modelo MariaDB para proyectos de clientes, campañas Meta, snapshots de métricas, archivos creativos y revisiones (migración 005).
+- [x] Documentar contrato de API, controles multi-tenant, almacenamiento privado y criterios de aceptación de Agencia/Tiendas en docs/CLIENT_DELIVERY_WORKSPACE.md.
+- [ ] Añadir pruebas de integración de aislamiento multiusuario, carga/descarga privada y ciclo de revisión.
+- [ ] Implementar los módulos operativos de Agencia en el Portal Cliente: campañas y métricas reales, carga de materiales/creatividades, revisión, aprobación o solicitud de cambios y seguimiento. La migración 005 y el contrato de API/seguridad están preparados; todavía faltan endpoints, almacenamiento privado y pantallas conectadas.
+- [ ] Implementar el módulo de tiendas/servicios contratados en el Portal Cliente: asignación del proyecto, estado, hitos y entregables. El modelo de proyectos admite online_store, pero falta API de asignación/seguimiento y su interfaz.
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
 - [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
 - [x] Crear endpoint de descarga privada con autenticación, licencia activa/vigente, suscripción asociada vigente, validación de ruta y protección contra symlinks.
