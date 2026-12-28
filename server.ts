@@ -766,11 +766,17 @@ app.patch('/api/admin/products/:productId', authenticateToken, requireAdmin, asy
   }
   try {
     const pool = getDbPool();
-    const [existing] = await pool.query('SELECT id FROM products WHERE id = ? LIMIT 1', [productId]);
-    if ((existing as any[]).length === 0) return res.status(404).json({ error: 'Producto no encontrado.' });
+    const [existing] = await pool.query('SELECT id, slug FROM products WHERE id = ? LIMIT 1', [productId]);
+    const existingProduct = (existing as any[])[0];
+    if (!existingProduct) return res.status(404).json({ error: 'Producto no encontrado.' });
+    // Product slugs are entitlement identifiers; changing one would disconnect existing
+    // subscriptions, licenses and orders from their original catalog product.
+    if (String(existingProduct.slug) !== slug) {
+      return res.status(409).json({ error: 'El identificador del producto es inmutable para preservar suscripciones, licencias y órdenes existentes.' });
+    }
     await pool.query(
-      'UPDATE products SET name = ?, slug = ?, tagline = ?, description = ?, is_active = ? WHERE id = ?',
-      [name, slug, tagline || null, description || null, body.is_active, productId]
+      'UPDATE products SET name = ?, tagline = ?, description = ?, is_active = ? WHERE id = ?',
+      [name, tagline || null, description || null, body.is_active, productId]
     );
     await pool.query('INSERT INTO audit_logs (user_id, action, details) VALUES (?, "ADMIN_PRODUCT_UPDATE", ?)', [
       req.user?.id, JSON.stringify({ product_id: productId, is_active: body.is_active })
