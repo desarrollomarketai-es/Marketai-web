@@ -256,7 +256,7 @@ export function registerCreativeAssetRoutes(
     try {
       const [rows] = await pool.query(
         `SELECT a.id, a.project_id, a.campaign_id, a.uploaded_by, a.original_filename, a.mime_type,
-                a.file_size, a.status, a.client_visible, a.created_at,
+                a.file_size, a.status, a.client_visible, a.created_at, c.name AS campaign_name,
                 (SELECT r.decision FROM creative_reviews r WHERE r.asset_id = a.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS latest_decision,
                 (SELECT r.comment FROM creative_reviews r WHERE r.asset_id = a.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1) AS latest_comment
          FROM creative_assets a LEFT JOIN marketing_campaigns c ON c.id = a.campaign_id AND c.project_id = a.project_id
