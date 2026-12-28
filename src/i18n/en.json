@@ -358,7 +358,10 @@
     "nameInputPlaceholder": "Your name",
     "companyInputPlaceholder": "Your business name",
     "subjectPlaceholder": "How can we help?",
-    "subjectLabel": "Subject"
+    "subjectLabel": "Subject",
+    "consentPrefix": "Read our",
+    "honeypotLabel": "Leave empty",
+    "emailInputPlaceholder": "name@company.com"
   },
   "conductoresPage": {
     "eyebrow": "TECHNOLOGY FOR DRIVERS",
