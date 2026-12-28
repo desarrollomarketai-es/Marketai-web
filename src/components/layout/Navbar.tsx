@@ -42,16 +42,16 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
   const navigate = (view: string) => { setCurrentView(view); setMobileMenuOpen(false); setActiveMenu(null); };
   const active = (view: string) => currentView === view ? 'text-white' : 'text-slate-300 hover:text-white';
 
-  return <header className="ma-navbar">
+  return <header className="ma-navbar" onKeyDown={event => { if (event.key === 'Escape') { setActiveMenu(null); setLangMenuOpen(false); setThemeMenuOpen(false); setMobileMenuOpen(false); } }}>
     <div className="ma-nav-inner">
       <button onClick={() => navigate('home')} className="ma-brand" aria-label={`MarketAI ${labels.home}`}>
         <span className="ma-brand-mark"><Sparkles size={21}/></span>
         <span><b>Market<span>AI</span></b><small>INTELLIGENCE IN MOTION</small></span>
       </button>
       <nav className="ma-nav-links" aria-label={language==='en'?'Main navigation':language==='pt'?'Navegação principal':'Navegación principal'}>
-        <button className={active('home')} onClick={() => navigate('home')}>{labels.home}</button>
+        <button className={active('home')} onClick={() => navigate('home')} aria-current={currentView === 'home' ? 'page' : undefined}>{labels.home}</button>
         {menus.map(menu => <div className="ma-nav-menu" key={menu.label} onMouseEnter={() => setActiveMenu(menu.label)} onMouseLeave={() => setActiveMenu(null)}>
-          <button className={menu.items.some(i => i.view === currentView) ? 'text-white' : ''} onClick={() => setActiveMenu(activeMenu === menu.label ? null : menu.label)} aria-expanded={activeMenu === menu.label}>{menu.label}<ChevronDown size={13}/></button>
+          <button className={menu.items.some(i => i.view === currentView) ? 'text-white' : ''} onClick={() => setActiveMenu(activeMenu === menu.label ? null : menu.label)} aria-haspopup="true" aria-expanded={activeMenu === menu.label}>{menu.label}<ChevronDown size={13}/></button>
           {activeMenu === menu.label && <div className="ma-mega-menu">{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}><span>{item.title}</span><small>{item.desc}</small><ArrowUpRight size={15}/></button>)}</div>}
         </div>)}
         <button className={active('solution-agency')} onClick={() => navigate('solution-agency')}>{labels.agency}</button>
@@ -60,19 +60,19 @@ export function Navbar({ currentView, setCurrentView }: NavbarProps) {
       </nav>
       <div className="ma-nav-actions">
         <div className="ma-nav-tool">
-          <button aria-label="Cambiar idioma" onClick={() => setLangMenuOpen(!langMenuOpen)}><Globe size={15}/>{language.toUpperCase()}<ChevronDown size={12}/></button>
+          <button aria-label="Cambiar idioma" aria-expanded={langMenuOpen} onClick={() => {setLangMenuOpen(!langMenuOpen);setThemeMenuOpen(false);setActiveMenu(null);}}><Globe size={15}/>{language.toUpperCase()}<ChevronDown size={12}/></button>
           {langMenuOpen && <div className="ma-nav-pop">{(['es','en','pt'] as const).map(lang => <button key={lang} onClick={() => {setLanguage(lang);setLangMenuOpen(false);}}>{lang==='es'?'Español':lang==='en'?'English':'Português'} {language===lang?'✓':''}</button>)}</div>}
         </div>
         <div className="ma-nav-tool">
-          <button aria-label="Cambiar tema" onClick={() => setThemeMenuOpen(!themeMenuOpen)}>{theme==='light'?<Sun size={15}/>:theme==='dark'?<Moon size={15}/>:<Monitor size={15}/>}</button>
+          <button aria-label="Cambiar tema" aria-expanded={themeMenuOpen} onClick={() => {setThemeMenuOpen(!themeMenuOpen);setLangMenuOpen(false);setActiveMenu(null);}}>{theme==='light'?<Sun size={15}/>:theme==='dark'?<Moon size={15}/>:<Monitor size={15}/>}</button>
           {themeMenuOpen && <div className="ma-nav-pop">{(['dark','light','system'] as const).map(mode => <button key={mode} onClick={() => {setTheme(mode);setThemeMenuOpen(false);}}>{mode==='dark'?labels.dark:mode==='light'?labels.light:labels.system}</button>)}</div>}
         </div>
         {isAuthenticated ? <><button className="ma-account" onClick={() => navigate('client-dashboard')}><User size={14}/><span>{user?.full_name || labels.account}</span></button><button className="ma-icon-action" onClick={logout} aria-label={labels.logout}><LogOut size={16}/></button></> : <><button className="ma-login" onClick={() => navigate('login')}>{labels.login}</button><button className="ma-nav-cta" onClick={() => navigate('register')}>{labels.account} <ArrowUpRight size={15}/></button></>}
         {isAdmin && <button className="ma-icon-action" onClick={() => navigate('admin-dashboard')} aria-label={labels.admin}><Shield size={16}/></button>}
       </div>
-      <button className="ma-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label={language==='en'?'Open menu':language==='pt'?'Abrir menu':'Abrir menú'}>{mobileMenuOpen?<X/>:<Menu/>}</button>
+      <button className="ma-mobile-toggle" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-expanded={mobileMenuOpen} aria-controls="ma-mobile-navigation" aria-label={language==='en'?'Open menu':language==='pt'?'Abrir menu':'Abrir menú'}>{mobileMenuOpen?<X/>:<Menu/>}</button>
     </div>
-    {mobileMenuOpen && <div className="ma-mobile-panel">
+    {mobileMenuOpen && <div className="ma-mobile-panel" id="ma-mobile-navigation">
       <button onClick={() => navigate('home')}>{labels.home}</button>
       {menus.map(menu => <section key={menu.label}><b>{menu.label}</b>{menu.items.map(item => <button key={item.title} onClick={() => navigate(item.view)}>{item.title}<small>{item.desc}</small></button>)}</section>)}
       <button onClick={() => navigate('solution-agency')}>{labels.agency}</button><button onClick={() => navigate('solution-company')}>{labels.company}</button><button onClick={() => navigate('support')}>{labels.contact}</button>
