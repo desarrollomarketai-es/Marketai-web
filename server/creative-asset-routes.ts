@@ -25,7 +25,7 @@ function positiveId(value: unknown): number | null {
 function actorId(req: Request): number {
   return Number((req as UserRequest).user?.id);
 }
-function detectCreativeMime(buffer: Buffer): string | null {
+export function detectCreativeMime(buffer: Buffer): string | null {
   if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'image/jpeg';
   if (buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) return 'image/png';
   if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') return 'image/webp';
@@ -113,9 +113,10 @@ export function registerCreativeAssetRoutes(
   app.post('/api/client/projects/:projectId/creatives', authenticateToken,
     express.raw({ type: 'application/octet-stream', limit: MAX_CREATIVE_BYTES }), async (req: Request, res: Response) => {
       const projectId = positiveId(req.params.projectId);
-      const campaignId = req.headers['x-campaign-id'] ? positiveId(req.headers['x-campaign-id']) : null;
+      const campaignHeader = req.headers['x-campaign-id'];
+      const campaignId = campaignHeader === undefined ? null : positiveId(campaignHeader);
       const data = Buffer.isBuffer(req.body) ? req.body : null;
-      if (!projectId || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
+      if (!projectId || (campaignHeader !== undefined && !campaignId) || !data || data.length === 0 || data.length > MAX_CREATIVE_BYTES) {
         return res.status(400).json({ error: 'Archivo o proyecto inválido. Límite: 20 MB.' });
       }
       const mimeType = detectCreativeMime(data);
