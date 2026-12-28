@@ -10,7 +10,7 @@ type UserRequest = Request & { user?: { id: number; role: string } };
 type ReviewDecision = 'approved' | 'changes_requested' | 'rejected';
 
 export function canAdminReviewCreative(status: unknown): boolean {
-  return status === 'uploaded' || status === 'changes_requested';
+  return status === 'uploaded';
 }
 
 const MAX_CREATIVE_BYTES = 20 * 1024 * 1024;
@@ -300,7 +300,7 @@ export function registerCreativeAssetRoutes(
       const asset = (rows as any[])[0];
       if (!asset) { await connection.rollback(); return res.status(404).json({ error: 'Archivo no encontrado.' }); }
       if (Number(asset.uploaded_by) === actorId(req)) { await connection.rollback(); return res.status(403).json({ error: 'No podés aprobar ni revisar un archivo que vos mismo subiste.' }); }
-      if (!['in_review', 'changes_requested'].includes(asset.status)) {
+      if (asset.status !== 'in_review') {
         await connection.rollback();
         return res.status(409).json({ error: 'Este archivo ya tiene una decisión final.' });
       }
