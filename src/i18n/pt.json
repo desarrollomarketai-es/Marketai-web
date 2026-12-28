@@ -358,7 +358,10 @@
     "nameInputPlaceholder": "Seu nome",
     "companyInputPlaceholder": "Nome da sua empresa",
     "subjectPlaceholder": "Como podemos ajudar?",
-    "subjectLabel": "Assunto"
+    "subjectLabel": "Assunto",
+    "consentPrefix": "Consulte nossa",
+    "honeypotLabel": "Deixe vazio",
+    "emailInputPlaceholder": "nome@empresa.com"
   },
   "conductoresPage": {
     "eyebrow": "TECNOLOGIA PARA MOTORISTAS",
