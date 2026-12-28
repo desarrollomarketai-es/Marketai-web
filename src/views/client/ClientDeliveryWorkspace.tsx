@@ -35,6 +35,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
   const [message, setMessage] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [campaignId, setCampaignId] = useState('');
+  const [revisionOfAssetId, setRevisionOfAssetId] = useState('');
   const [reviewComments, setReviewComments] = useState<Record<number, string>>({});
   const [reviewHistory, setReviewHistory] = useState<Record<number, CreativeReview[]>>({});
   const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});
@@ -116,12 +117,13 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
         'X-File-Name': file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
       };
       if (campaignId) uploadHeaders['X-Campaign-Id'] = campaignId;
+      if (revisionOfAssetId) uploadHeaders['X-Revision-Of-Asset-Id'] = revisionOfAssetId;
       const response = await fetch(`/api/client/projects/${selectedProjectId}/creatives`, {
         method: 'POST', headers: uploadHeaders, body: await file.arrayBuffer()
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || t('clientPage.delivery.uploadError'));
-      setFile(null); setCampaignId('');
+      setFile(null); setCampaignId(''); setRevisionOfAssetId('');
       setMessage(t('clientPage.delivery.uploadSuccess'));
       await loadWorkspace(selectedProjectId);
     } catch (err) { setError(err instanceof Error ? err.message : t('clientPage.delivery.uploadError')); }
@@ -228,6 +230,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} className="w-full rounded-xl border border-white/10 bg-[#111d33] p-3 text-xs text-slate-300"/>
                   {campaigns.length > 0 && <select value={campaignId} onChange={(e) => setCampaignId(e.target.value)} className="rounded-xl border border-white/10 bg-[#111d33] px-3 py-3 text-xs text-white"><option value="">{t('clientPage.delivery.noCampaign')}</option>{campaigns.map((campaign) => <option key={campaign.id} value={campaign.id}>{campaign.name}</option>)}</select>}
+                  {creatives.some((asset) => asset.status === 'changes_requested') && <select value={revisionOfAssetId} onChange={(e) => setRevisionOfAssetId(e.target.value)} aria-label={language === 'en' ? 'Previous version' : language === 'pt' ? 'Versão anterior' : 'Versión anterior'} className="rounded-xl border border-amber-400/20 bg-[#111d33] px-3 py-3 text-xs text-white"><option value="">{language === 'en' ? 'New asset (not a revision)' : language === 'pt' ? 'Novo material (não é revisão)' : 'Material nuevo (no es una revisión)'}</option>{creatives.filter((asset) => asset.status === 'changes_requested').map((asset) => <option key={asset.id} value={asset.id}>#{asset.id} · {asset.original_filename}</option>)}</select>}
                 </div>
                 <p className="text-[11px] text-slate-500">{t('clientPage.delivery.allowedFiles')}</p>
                 <button disabled={!file || working} className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs font-bold text-white disabled:opacity-50"><FileUp className="h-4 w-4"/>{t('clientPage.delivery.upload')}</button>
@@ -237,7 +240,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
                 {creatives.length ? creatives.map((asset) => (
                   <article key={asset.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div><p className="text-sm font-semibold text-white">{asset.original_filename}</p><p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{language === 'en' ? 'Campaign' : language === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}</div>
+                      <div><p className="text-sm font-semibold text-white">{asset.original_filename}</p>{asset.revision_of_asset_id && <p className="mt-1 text-[10px] text-amber-200/80">{language === 'en' ? 'Revision of' : language === 'pt' ? 'Revisão de' : 'Versión de'} #{asset.revision_of_asset_id}</p>}<p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{language === 'en' ? 'Campaign' : language === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}</div>
                       <div className="flex items-center gap-2"><span className={`rounded-full border px-3 py-1 text-[10px] font-semibold ${statusTone(asset.status)}`}>{t(`clientPage.delivery.status.${asset.status}`)}</span><button type="button" onClick={() => download(asset.id)} className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/5" aria-label={t('clientPage.delivery.download')}><Download className="h-4 w-4"/></button></div>
                     </div>
                     <button type="button" onClick={() => toggleHistory(asset.id)} className="mt-3 text-[11px] font-semibold text-blue-300 hover:text-blue-200">{historyOpen[asset.id] ? (language === 'en' ? 'Hide history' : language === 'pt' ? 'Ocultar histórico' : 'Ocultar historial') : (language === 'en' ? 'View history' : language === 'pt' ? 'Ver histórico' : 'Ver historial')}</button>
