@@ -241,6 +241,12 @@
       "viewOrders": "Ver órdenes",
       "loading": "Cargando información real de MarketAI…",
       "session": "Sesión"
+    },
+    "roles": {
+      "client": "Cliente",
+      "admin": "Administrador",
+      "support": "Soporte",
+      "finance": "Finanzas"
     }
   },
   "footer": {
