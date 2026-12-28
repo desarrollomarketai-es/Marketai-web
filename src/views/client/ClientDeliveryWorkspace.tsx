@@ -5,7 +5,7 @@ import { BarChart3, Download, FileUp, RefreshCw, ShieldCheck } from 'lucide-reac
 
 type ServiceType = 'meta_ads' | 'online_store' | 'custom_software' | 'other';
 type WorkspaceMode = 'metrics' | 'creatives' | 'store';
-type CreativeReview = { id: number; reviewer_user_id: number; decision: string; comment: string | null; created_at: string };
+type CreativeReview = { id: number; reviewer_user_id: number; reviewer_name: string; reviewer_role: string; decision: string; comment: string | null; created_at: string };
 
 interface ClientDeliveryWorkspaceProps {
   token: string;
@@ -243,7 +243,7 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
                     {historyOpen[asset.id] && <div className="mt-2 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
                       {historyLoading === asset.id ? <p className="text-xs text-slate-500">{language === 'en' ? 'Loading history…' : language === 'pt' ? 'Carregando histórico…' : 'Cargando historial…'}</p> : reviewHistory[asset.id]?.length ? reviewHistory[asset.id].map((item) => <div key={item.id} className="border-l-2 border-blue-400/40 py-1 pl-3">
                         <p className="text-[11px] font-semibold text-slate-200">{language === 'en' ? 'Decision' : language === 'pt' ? 'Decisão' : 'Decisión'}: {item.decision === 'approved' ? (language === 'en' ? 'Approved' : language === 'pt' ? 'Aprovado' : 'Aprobado') : item.decision === 'changes_requested' ? (language === 'en' ? 'Changes requested' : language === 'pt' ? 'Alterações solicitadas' : 'Cambios solicitados') : item.decision === 'rejected' ? (language === 'en' ? 'Rejected' : language === 'pt' ? 'Rejeitado' : 'Rechazado') : item.decision}</p>
-                        <p className="mt-1 text-[10px] text-slate-500">{language === 'en' ? 'Reviewed by user' : language === 'pt' ? 'Revisado pelo usuário' : 'Revisó usuario'} #{item.reviewer_user_id} · {new Date(item.created_at).toLocaleString(language === 'en' ? 'en-US' : language === 'pt' ? 'pt-BR' : 'es-AR')}</p>
+                        <p className="mt-1 text-[10px] text-slate-500">{language === 'en' ? 'Reviewed by' : language === 'pt' ? 'Revisado por' : 'Revisó'} {item.reviewer_name} ({item.reviewer_role}) · {new Date(item.created_at).toLocaleString(language === 'en' ? 'en-US' : language === 'pt' ? 'pt-BR' : 'es-AR')}</p>
                         {item.comment && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-400">{item.comment}</p>}
                       </div>) : <p className="text-xs text-slate-500">{language === 'en' ? 'No reviews yet.' : language === 'pt' ? 'Ainda não há revisões.' : 'Todavía no hay revisiones.'}</p>}
                     </div>}
