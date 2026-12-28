@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAuth } from '../../context/AuthContext';
 import { resolveClientEntitlements } from '../../utils/entitlements';
+import { ClientDeliveryWorkspace } from './ClientDeliveryWorkspace';
 import { User, CreditCard, Key, Download, Headphones, Shield, CheckCircle2, Clock, AlertCircle, BarChart2, Share2, ShoppingBag, FileText, Send } from 'lucide-react';
 
 interface ClientDashboardProps {
@@ -253,69 +254,16 @@ export function ClientDashboard({ setCurrentView }: ClientDashboardProps) {
           </div>
         )}
 
-        {activeTab === 'marketing' && hasAdsModule && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('clientPage.marketingTitle')}</h3>
-                <p className="text-xs text-slate-500">{t('clientPage.marketingPending')}</p>
-              </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">{t('clientPage.notConnected')}</span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                <span className="text-xs text-slate-500">{t('clientPage.adSpend')}</span>
-                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
-              </div>
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                <span className="text-xs text-slate-500">{t('clientPage.reach')}</span>
-                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
-              </div>
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                <span className="text-xs text-slate-500">{t('clientPage.clicks')}</span>
-                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
-              </div>
-              <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-1">
-                <span className="text-xs text-slate-500">{t('clientPage.leads')}</span>
-                <p className="text-lg font-semibold text-slate-400">{t('clientPage.noData')}</p>
-              </div>
-            </div>
-          </div>
+        {activeTab === 'marketing' && hasAdsModule && token && user?.id && (
+          <ClientDeliveryWorkspace token={token} userId={Number(user.id)} serviceType="meta_ads" mode="metrics" />
         )}
 
-        {activeTab === 'social' && hasAdsModule && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-6">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('clientPage.creativesTitle')}</h3>
-              <p className="text-xs text-slate-500">{t('clientPage.creativesPending')}</p>
-            </div>
-
-            <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/30 px-6 py-10 text-center">
-              <Share2 className="mx-auto mb-3 h-8 w-8 text-slate-500" />
-              <h4 className="text-sm font-semibold text-slate-200">{t('clientPage.noCreatives')}</h4>
-              <p className="mx-auto mt-2 max-w-md text-xs leading-6 text-slate-500">{t('clientPage.creativesPortalPending')}</p>
-            </div>
-          </div>
+        {activeTab === 'social' && hasAdsModule && token && user?.id && (
+          <ClientDeliveryWorkspace token={token} userId={Number(user.id)} serviceType="meta_ads" mode="creatives" />
         )}
 
-        {activeTab === 'store' && hasStoreModule && (
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 shadow-sm space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('clientPage.storeTitle')}</h3>
-                <p className="text-xs text-slate-500">{t('clientPage.storePending')}</p>
-              </div>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">{t('clientPage.unassigned')}</span>
-            </div>
-            <div className="p-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 flex items-center justify-between">
-              <div>
-                <h4 className="font-bold text-slate-900 dark:text-white">Tienda online</h4>
-                <p className="text-xs text-slate-500">{t('clientPage.storeEmpty')}</p>
-              </div>
-              <span className="text-xs text-slate-500">{t('clientPage.unavailable')}</span>
-            </div>
-          </div>
+        {activeTab === 'store' && hasStoreModule && token && user?.id && (
+          <ClientDeliveryWorkspace token={token} userId={Number(user.id)} serviceType="online_store" mode="store" />
         )}
 
         {activeTab === 'downloads' && hasDownloads && (
