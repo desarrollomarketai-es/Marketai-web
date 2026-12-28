@@ -18,7 +18,7 @@ test('rejects unrecognized and potentially active content types', () => {
 
 test('admin review is limited to assets awaiting an administrative decision', () => {
   assert.equal(canAdminReviewCreative('uploaded'), true);
-  assert.equal(canAdminReviewCreative('changes_requested'), true);
+  assert.equal(canAdminReviewCreative('changes_requested'), false);
   assert.equal(canAdminReviewCreative('in_review'), false);
   assert.equal(canAdminReviewCreative('approved'), false);
   assert.equal(canAdminReviewCreative('rejected'), false);
