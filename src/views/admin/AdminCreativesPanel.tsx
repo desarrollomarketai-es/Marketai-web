@@ -9,7 +9,7 @@ type Creative = {
   mime_type: string; file_size: number; status: string; created_at: string;
   latest_decision: string | null; latest_comment: string | null;
 };
-type Locale = 'es' | 'en' | 'pt';
+type Review = { id: number; reviewer_user_id: number; decision: string; comment: string | null; created_at: string };\ntype Locale = 'es' | 'en' | 'pt';
 
 const copy: Record<Locale, Record<string, string>> = {
   es: {
@@ -24,7 +24,7 @@ const copy: Record<Locale, Record<string, string>> = {
     download: 'Descargar archivo', status: 'Estado', client: 'Cliente', date: 'Fecha', uploader: 'Subido por usuario',
     approve: 'Aprobar', changes: 'Solicitar cambios', reject: 'Rechazar',
     comment: 'Comentario para el cliente (opcional)', emptyComment: 'Sin comentarios.',
-    statuses: 'Estado de revisión', bytes: 'KB', adminUpload: 'Material compartido por MarketAI'
+    statuses: 'Estado de revisión', bytes: 'KB', adminUpload: 'Material compartido por MarketAI', history: 'Ver historial', hideHistory: 'Ocultar historial', historyLoading: 'Cargando historial…', noHistory: 'Todavía no hay revisiones.', reviewer: 'Revisó usuario', decision: 'Decisión'
   },
   en: {
     title: 'Assets and creatives', description: 'Review client uploads and share new assets for approval.',
@@ -38,7 +38,7 @@ const copy: Record<Locale, Record<string, string>> = {
     download: 'Download file', status: 'Status', client: 'Client', date: 'Date', uploader: 'Uploaded by user',
     approve: 'Approve', changes: 'Request changes', reject: 'Reject',
     comment: 'Comment for the client (optional)', emptyComment: 'No comments.',
-    statuses: 'Review status', bytes: 'KB', adminUpload: 'Asset shared by MarketAI'
+    statuses: 'Review status', bytes: 'KB', adminUpload: 'Asset shared by MarketAI', history: 'View history', hideHistory: 'Hide history', historyLoading: 'Loading history…', noHistory: 'No reviews yet.', reviewer: 'Reviewed by user', decision: 'Decision'
   },
   pt: {
     title: 'Materiais e criativos', description: 'Revise os arquivos enviados pelos clientes e compartilhe novas peças para aprovação.',
@@ -52,7 +52,7 @@ const copy: Record<Locale, Record<string, string>> = {
     download: 'Baixar arquivo', status: 'Status', client: 'Cliente', date: 'Data', uploader: 'Enviado pelo usuário',
     approve: 'Aprovar', changes: 'Solicitar alterações', reject: 'Rejeitar',
     comment: 'Comentário para o cliente (opcional)', emptyComment: 'Sem comentários.',
-    statuses: 'Status da revisão', bytes: 'KB', adminUpload: 'Material compartilhado pela MarketAI'
+    statuses: 'Status da revisão', bytes: 'KB', adminUpload: 'Material compartilhado pela MarketAI', history: 'Ver histórico', hideHistory: 'Ocultar histórico', historyLoading: 'Carregando histórico…', noHistory: 'Ainda não há revisões.', reviewer: 'Revisado pelo usuário', decision: 'Decisão'
   }
 };
 const labels: Record<Locale, Record<string, string>> = {
@@ -69,7 +69,7 @@ export function AdminCreativesPanel({ token }: { token: string }) {
   const [projectId, setProjectId] = useState('');
   const [creatives, setCreatives] = useState<Creative[]>([]);
   const [file, setFile] = useState<File | null>(null);
-  const [comments, setComments] = useState<Record<number, string>>({});
+  const [comments, setComments] = useState<Record<number, string>>({});\n  const [reviewHistory, setReviewHistory] = useState<Record<number, Review[]>>({});\n  const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});\n  const [historyLoading, setHistoryLoading] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [workingId, setWorkingId] = useState<number | null>(null);
@@ -146,6 +146,20 @@ export function AdminCreativesPanel({ token }: { token: string }) {
     finally { setWorkingId(null); }
   };
 
+  const toggleHistory = async (assetId: number) => {
+    if (historyOpen[assetId]) { setHistoryOpen(current => ({ ...current, [assetId]: false })); return; }
+    setHistoryOpen(current => ({ ...current, [assetId]: true }));
+    if (reviewHistory[assetId]) return;
+    setHistoryLoading(assetId);
+    try {
+      const response = await fetch(`/api/admin/creatives/${assetId}/reviews`, { headers });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || c.reviewError);
+      setReviewHistory(current => ({ ...current, [assetId]: result.reviews || [] }));
+    } catch (err) { setError(err instanceof Error ? err.message : c.reviewError); setHistoryOpen(current => ({ ...current, [assetId]: false })); }
+    finally { setHistoryLoading(null); }
+  };
+
   const download = async (assetId: number) => {
     try {
       const response = await fetch(`/api/admin/creatives/${assetId}/download`, { headers });
@@ -184,6 +198,14 @@ export function AdminCreativesPanel({ token }: { token: string }) {
             <span className="shrink-0 rounded-full border border-blue-400/20 bg-blue-400/10 px-3 py-1 text-[10px] font-semibold text-blue-200">{labels[lang][asset.status] || asset.status}</span>
           </div>
           {asset.latest_comment && <p className="mt-3 whitespace-pre-wrap rounded-xl border border-white/5 bg-white/[0.025] p-3 text-xs text-slate-400">{asset.latest_comment}</p>}
+          <button type="button" onClick={() => toggleHistory(asset.id)} className="mt-3 text-[11px] font-semibold text-blue-300 hover:text-blue-200">{historyOpen[asset.id] ? c.hideHistory : c.history}</button>
+          {historyOpen[asset.id] && <div className="mt-2 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
+            {historyLoading === asset.id ? <p className="text-xs text-slate-500">{c.historyLoading}</p> : reviewHistory[asset.id]?.length ? reviewHistory[asset.id].map(item => <div key={item.id} className="border-l-2 border-blue-400/40 pl-3 py-1">
+              <p className="text-[11px] font-semibold text-slate-200">{c.decision}: {labels[lang][item.decision] || item.decision}</p>
+              <p className="mt-1 text-[10px] text-slate-500">{c.reviewer} #{item.reviewer_user_id} · {new Date(item.created_at).toLocaleString(lang === 'en' ? 'en-US' : lang === 'pt' ? 'pt-BR' : 'es-AR')}</p>
+              {item.comment && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-400">{item.comment}</p>}
+            </div>) : <p className="text-xs text-slate-500">{c.noHistory}</p>}
+          </div>}
           <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[.06] pt-4">
             <button type="button" onClick={() => download(asset.id)} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-[10px] font-semibold text-slate-200 hover:bg-white/5"><Download className="h-3.5 w-3.5"/>{c.download}</button>
             {asset.status === 'uploaded' && <button type="button" onClick={() => review(asset.id,'approved')} disabled={workingId === asset.id} className="rounded-lg bg-teal-600 px-3 py-2 text-[10px] font-semibold text-white disabled:opacity-50"><ShieldCheck className="mr-1 inline h-3.5 w-3.5"/>{c.approve}</button>}
