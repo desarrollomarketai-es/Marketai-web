@@ -533,6 +533,7 @@
     "downloadError": "The file could not be downloaded",
     "productFallback": "MarketAI product",
     "downloadRetry": "Download failed",
-    "portalLoadError": "Your portal could not be loaded"
+    "portalLoadError": "Your portal could not be loaded",
+    "creativesPortalPending": "Uploading, reviewing and approving creative assets through this portal is not available yet. Coordinate materials and deliverables with the MarketAI team."
   }
 }
