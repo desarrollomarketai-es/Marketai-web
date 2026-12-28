@@ -94,7 +94,8 @@
       "payments": "Pedidos",
       "licenses": "Licenças",
       "support": "Suporte",
-      "inquiries": "Consultas comerciais"
+      "inquiries": "Consultas comerciais",
+      "projects": "Projetos"
     },
     "metrics": {
       "users": "Usuários registrados",
@@ -247,6 +248,37 @@
       "admin": "Administrador",
       "support": "Suporte",
       "finance": "Financeiro"
+    },
+    "projects": {
+      "title": "Projetos de clientes",
+      "description": "Organize os serviços contratados e o trabalho de cada cliente em um só lugar.",
+      "loadError": "Não foi possível carregar os projetos.",
+      "createError": "Não foi possível criar o projeto.",
+      "updateError": "Não foi possível atualizar o projeto.",
+      "created": "Projeto criado com sucesso.",
+      "updated": "Status do projeto atualizado.",
+      "newProject": "Criar projeto de serviço",
+      "selectClient": "Selecione um cliente",
+      "projectName": "Nome do projeto",
+      "projectDescription": "Descrição e escopo do trabalho",
+      "create": "Criar projeto",
+      "noClients": "É necessária primeiro uma conta de cliente ativa.",
+      "empty": "Ainda não há projetos de clientes.",
+      "status": "Status",
+      "services": {
+        "meta_ads": "Meta Ads e publicidade",
+        "online_store": "Loja online",
+        "custom_software": "Software personalizado",
+        "other": "Outro serviço"
+      },
+      "statuses": {
+        "intake": "Entrada",
+        "in_progress": "Em andamento",
+        "waiting_client": "Aguardando o cliente",
+        "paused": "Pausado",
+        "completed": "Concluído",
+        "cancelled": "Cancelado"
+      }
     }
   },
   "footer": {
