@@ -5,6 +5,7 @@ import { BarChart3, Download, FileUp, RefreshCw, ShieldCheck } from 'lucide-reac
 
 type ServiceType = 'meta_ads' | 'online_store' | 'custom_software' | 'other';
 type WorkspaceMode = 'metrics' | 'creatives' | 'store';
+type CreativeReview = { id: number; reviewer_user_id: number; decision: string; comment: string | null; created_at: string };
 
 interface ClientDeliveryWorkspaceProps {
   token: string;
@@ -35,6 +36,9 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
   const [file, setFile] = useState<File | null>(null);
   const [campaignId, setCampaignId] = useState('');
   const [reviewComments, setReviewComments] = useState<Record<number, string>>({});
+  const [reviewHistory, setReviewHistory] = useState<Record<number, CreativeReview[]>>({});
+  const [historyOpen, setHistoryOpen] = useState<Record<number, boolean>>({});
+  const [historyLoading, setHistoryLoading] = useState<number | null>(null);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
@@ -141,6 +145,22 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
     finally { setWorking(false); }
   };
 
+  const toggleHistory = async (assetId: number) => {
+    if (historyOpen[assetId]) { setHistoryOpen(current => ({ ...current, [assetId]: false })); return; }
+    setHistoryOpen(current => ({ ...current, [assetId]: true }));
+    if (reviewHistory[assetId]) return;
+    setHistoryLoading(assetId);
+    try {
+      const response = await fetch(`/api/client/creatives/${assetId}/reviews`, { headers });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || t('clientPage.delivery.loadError'));
+      setReviewHistory(current => ({ ...current, [assetId]: result.reviews || [] }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('clientPage.delivery.loadError'));
+      setHistoryOpen(current => ({ ...current, [assetId]: false }));
+    } finally { setHistoryLoading(null); }
+  };
+
   const download = async (assetId: number) => {
     try {
       const response = await fetch(`/api/client/creatives/${assetId}/download`, { headers });
@@ -219,6 +239,14 @@ export function ClientDeliveryWorkspace({ token, userId, serviceType, mode }: Cl
                       <div><p className="text-sm font-semibold text-white">{asset.original_filename}</p><p className="mt-1 text-[11px] text-slate-500">{asset.mime_type} · {Math.ceil(asset.file_size / 1024)} KB</p>{asset.campaign_name && <p className="mt-1 text-[11px] text-blue-200/80">{language === 'en' ? 'Campaign' : language === 'pt' ? 'Campanha' : 'Campaña'}: {asset.campaign_name}</p>}</div>
                       <div className="flex items-center gap-2"><span className={`rounded-full border px-3 py-1 text-[10px] font-semibold ${statusTone(asset.status)}`}>{t(`clientPage.delivery.status.${asset.status}`)}</span><button type="button" onClick={() => download(asset.id)} className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/5" aria-label={t('clientPage.delivery.download')}><Download className="h-4 w-4"/></button></div>
                     </div>
+                    <button type="button" onClick={() => toggleHistory(asset.id)} className="mt-3 text-[11px] font-semibold text-blue-300 hover:text-blue-200">{historyOpen[asset.id] ? (language === 'en' ? 'Hide history' : language === 'pt' ? 'Ocultar histórico' : 'Ocultar historial') : (language === 'en' ? 'View history' : language === 'pt' ? 'Ver histórico' : 'Ver historial')}</button>
+                    {historyOpen[asset.id] && <div className="mt-2 space-y-2 rounded-xl border border-white/10 bg-white/[0.02] p-3">
+                      {historyLoading === asset.id ? <p className="text-xs text-slate-500">{language === 'en' ? 'Loading history…' : language === 'pt' ? 'Carregando histórico…' : 'Cargando historial…'}</p> : reviewHistory[asset.id]?.length ? reviewHistory[asset.id].map((item) => <div key={item.id} className="border-l-2 border-blue-400/40 py-1 pl-3">
+                        <p className="text-[11px] font-semibold text-slate-200">{language === 'en' ? 'Decision' : language === 'pt' ? 'Decisão' : 'Decisión'}: {item.decision === 'approved' ? (language === 'en' ? 'Approved' : language === 'pt' ? 'Aprovado' : 'Aprobado') : item.decision === 'changes_requested' ? (language === 'en' ? 'Changes requested' : language === 'pt' ? 'Alterações solicitadas' : 'Cambios solicitados') : item.decision === 'rejected' ? (language === 'en' ? 'Rejected' : language === 'pt' ? 'Rejeitado' : 'Rechazado') : item.decision}</p>
+                        <p className="mt-1 text-[10px] text-slate-500">{language === 'en' ? 'Reviewed by user' : language === 'pt' ? 'Revisado pelo usuário' : 'Revisó usuario'} #{item.reviewer_user_id} · {new Date(item.created_at).toLocaleString(language === 'en' ? 'en-US' : language === 'pt' ? 'pt-BR' : 'es-AR')}</p>
+                        {item.comment && <p className="mt-1 whitespace-pre-wrap text-xs text-slate-400">{item.comment}</p>}
+                      </div>) : <p className="text-xs text-slate-500">{language === 'en' ? 'No reviews yet.' : language === 'pt' ? 'Ainda não há revisões.' : 'Todavía no hay revisiones.'}</p>}
+                    </div>}
                     {asset.latest_decision && <p className="mt-3 text-[11px] text-slate-500">{language === 'en' ? 'Latest review' : language === 'pt' ? 'Última revisão' : 'Última revisión'}: {asset.latest_decision === 'approved' ? (language === 'en' ? 'Approved' : language === 'pt' ? 'Aprovado' : 'Aprobado') : asset.latest_decision === 'changes_requested' ? (language === 'en' ? 'Changes requested' : language === 'pt' ? 'Alterações solicitadas' : 'Cambios solicitados') : asset.latest_decision === 'rejected' ? (language === 'en' ? 'Rejected' : language === 'pt' ? 'Rejeitado' : 'Rechazado') : asset.latest_decision}</p>}{asset.latest_comment && <p className="mt-2 whitespace-pre-wrap text-xs text-slate-400">{asset.latest_comment}</p>}
                     {asset.uploaded_by !== userId && asset.status === 'in_review' && (
                       <div className="mt-4 space-y-3 border-t border-white/5 pt-4">
