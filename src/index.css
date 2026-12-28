@@ -287,7 +287,7 @@ button { cursor: pointer; }
 @media(max-width:720px){.ma-admin-shell,.ma-client-shell{padding-left:14px;padding-right:14px}.ma-admin-shell .ma-admin-hero{padding:24px!important;border-radius:20px!important}.ma-client-shell{padding-top:26px}.ma-client-hero{border-radius:20px!important}.ma-admin-shell table{min-width:760px}}
 
 /* Five-area solutions grid: keep the final card balanced on wide screens. */
-@media (min-width: 900px) {
+@media (min-width: 641px) {
   .ma-home-card-grid > .ma-home-card:nth-child(5) {
     grid-column: 1 / -1;
     width: calc(50% - 10px);
