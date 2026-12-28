@@ -67,11 +67,12 @@ Convertir MarketAI en una plataforma comercial tecnológica de nivel profesional
 - [x] Incorporar estado de cuenta active/suspended, migración MariaDB 004 y suspensión/reactivación administrativa de clientes con auditoría.
 - [x] Bloquear login y toda petición autenticada de cuentas suspendidas; los roles admin/soporte/finanzas no se pueden suspender desde este flujo.
 - [ ] Completar acciones administrativas de órdenes y suscripciones después de integrar webhooks verificados de Mercado Pago; los estados de pago no se modificarán manualmente.
-- [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta.
+- [ ] Verificar aislamiento de datos por cliente y autorización en cada ruta mediante pruebas HTTP multiusuario; las consultas cliente implementadas ya filtran por `client_user_id` en SQL.
 - [x] Crear modelo MariaDB para proyectos de clientes, campañas Meta, snapshots de métricas, archivos creativos y revisiones (migración 005).
 - [x] Documentar contrato de API, controles multi-tenant, almacenamiento privado y criterios de aceptación de Agencia/Tiendas en docs/CLIENT_DELIVERY_WORKSPACE.md.
 - [ ] Añadir pruebas de integración de aislamiento multiusuario, carga/descarga privada y ciclo de revisión.
-- [ ] Implementar los módulos operativos de Agencia en el Portal Cliente: campañas y métricas reales, carga de materiales/creatividades, revisión, aprobación o solicitud de cambios y seguimiento. La migración 005 y el contrato de API/seguridad están preparados; todavía faltan endpoints, almacenamiento privado y pantallas conectadas.
+- [x] Añadir pruebas unitarias de fechas ISO y rechazo de fechas imposibles para la API de proyectos/campañas/métricas; CI 319 aprobó TypeScript, tests, MariaDB y build.
+- [ ] Completar los módulos operativos de Agencia en el Portal Cliente: la API inicial de proyectos/campañas/métricas y su registro en Express ya están implementados; faltan pruebas HTTP de aislamiento, endpoints de creatividades/revisiones, almacenamiento privado y pantallas conectadas.
 - [ ] Implementar el módulo de tiendas/servicios contratados en el Portal Cliente: asignación del proyecto, estado, hitos y entregables. El modelo de proyectos admite online_store, pero falta API de asignación/seguimiento y su interfaz.
 - [x] Añadir pruebas automatizadas de regresión para reglas de expiración y vinculación de suscripciones/licencias (seis casos ejecutados en CI).
 - [ ] Añadir pruebas de integración para expiración de sesiones, revocación de roles y acceso a rutas privadas.
